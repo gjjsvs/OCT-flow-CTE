@@ -1,0 +1,222 @@
+# Handover: OCT decorrelation under multiple forward scattering and flow
+
+Written 20 Oct 2026 at the end of Perplexity Computer session 90d79c33-835a-48bb-8a92-9953f726569c
+(load that session in a new task for the full discussion). The session sandbox has been unavailable since
+19 Oct; everything below lives on verasonics3 in this folder.
+
+## Working arrangement (updated 24 Nov 2026)
+
+- Machine: HPZ4Calculator (Windows 11, RTX 3090 24 GB, 12 CPU cores). verasonics3 is retired; its data and code were copied to
+  `D:\Users\Gijs\Flow`.
+- Python: Miniforge environment `D:\Users\Gijs\Flow\flowenv` (Python 3.12, NumPy 2.5, SciPy 1.17, Matplotlib 3.11, CuPy 14.2,
+  CUDA runtime 13.2), created by `D:\Users\Gijs\Flow\setup_env.bat`. Every run_*.bat starts with
+  `call D:\users\Gijs\Flow\env.bat`, which activates it. The old `octsim` venv is unused (it pointed to Anaconda on verasonics3).
+- Checks: `check_env.bat` (writes env_report.txt), `run_bench.bat` (GPU smoke test; nk=96 bench about 8 s vs 10 s on the A4500).
+- Assistant: Claude (claude.ai project "Flow"), since 24 Nov 2026. It can read and write this folder but cannot run anything on
+  HPZ4Calculator; Gijs runs the .bat files. Claude runs Python (CPU) in its own workspace on staged copies of the data.
+- Batch files: CRLF, `@echo off`, `call D:\users\Gijs\Flow\env.bat || (pause & exit /b 1)`, `cd /d "%~dp0"`, end with `pause`.
+- Style: no emojis, no exclamation points, candour about errors.
+- The Perplexity sessions are transcribed as Claude docs ("Perplexity thread 1: Rytov-EHF formalism ...", 44 exchanges, session
+  90d79c33; "Perplexity thread 2: Monte Carlo validation ...", session 80d3d4c2), plus a review doc
+  ("OCT flow decorrelation: review of the Perplexity approach").
+
+## Problem setting
+
+- Gaussian beam, w0 = 30 um, f = 10 mm, lambda = 1.31 um, n = 1.326 (k = 6.3599 um^-1), zR = 2862 um, focus zf = 1000 um.
+- 2 mm channel, parabolic transverse flow, vmax = 5 mm/s. Monochromatic (nk = 1), no coherence gate, double backscattering ignored.
+- Media: PS-like spheres g = 0.98 with mus = 1, 5, 10 /mm; whole blood mus = 35 /mm, g = 0.96.
+- Phase screens: Gaussian-correlated, variance mus*dz per layer, correlation exp(-s^2/rho0^2), rho0 = 2/(k sqrt(2(1-g))) = 1.572 um (g 0.98), 1.11 um (g 0.96).
+- Geometry: screen j at (j+1/2)dz; backscattering plane at (j+1)dz moves with v[j]. dz = 10 um, nz = 200 (blood: dz = 5 um, zmax = 600 um). Lx = 4096 um, absorber edge at 0.8 Lx/2.
+- Lags: 0 plus 26 log-spaced from 2 us to 20 ms. Rate = 1/tau at the 1/e crossing of |g| (NaN below about 50 s^-1).
+- Regime bands in mus z: single < 0.09, weak 0.09-0.3, gap 0.3-2.5, EHF small-angle 2.5 to Theta^2 = 2 mus(1-g)z = 0.4, transport beyond. Blood: EHF band 70-140 um.
+
+## Code
+
+| file | role |
+|---|---|
+| `splitstep_gpu.py` | Split-step simulation. `--focus {virtual,true}` (default virtual for reproducibility; use true), `--zmax`, `--prop {parax,wide}`, `--pair corr indep` (shared vs independent in/out screens). npz stores focus, dz, w0, zf, Dch, vmax, Lx. |
+| `ehf_core.py` | Shared module: `EHF(mus,g,dz,nz,w0,zf,focus,xp).curve(j,v,taus,kinds=('full','quad'))`, `meta`, `rate`, `bands`, `medium_label`. |
+| `compare_focus.py` | Full / quadratic EHF vs split-step, focused beam. Output in `results_focus/`. |
+| `invert_peel.py` | Layer-peeling flow retrieval with EHF forward model (see results: fails). |
+| `analyse*.py`, `ehf_model.py`, `ehf_diag.py` | Earlier analyses (cutoff sweep, wide angle, regimes, EHF vs sim, mus = 10 diagnostic). |
+| `run_focus.bat`, `run_compare_focus.bat`, `run_inverse.bat` | Latest runs. Older: run_sweep, run_thcut, bench_thcut, run_wide, run_regimes, run_ehf, run_diag. |
+
+## Bugs found and fixed (do not reuse affected results)
+
+1. Half screen variance in the first sandbox runs: "mus = 5" was effectively 2.5 (see README.md).
+2. Beam: U0 = exp(-ikx^2/2q0) with q0 = -zf + i zR made the beam diverge from a virtual waist at -1 mm (widths 31.8/36.6/43.5 um at 0/1/2 mm instead of 31.8/30/31.8). Fixed by `--focus true` (q0 = zf + i zR). Focused vs virtual: rates up to 26% lower at mus = 1, 1.9 mm.
+3. Old "closed form" in analyse.py was a reduced formula (sqrt(P mus/rho0^2 Sum w (y-cs)^2), linear shear removed, no beam/ballistic terms, no in/out coupling, P = 4 by hand), compared against the half-variance sandbox run. That explains the old split-step vs closed-form discrepancy.
+4. N = 8192, mus = 10: spurious g dips at 55 and 80 us lags make a jump at 1.63-1.68 mm (cause unidentified; not the absorber window). Retire N = 8192 mus = 10 results deeper than about 1.3 mm; N = 16384 is clean.
+
+## Key results (results_focus, focused beam, N = 16384 / 32768 blood)
+
+Forward model (SUMMARY_compare_focus.md):
+- Full-structure-function EHF vs independent-screen simulation: rate within 0.3-3% in all bands for mus 1, 5, 10 and blood (paraxial); power within about 1.5%. Self-test of the model passes exactly.
+- Quadratic structure function / simulation: about 6-7x at mus = 1; 1.25-1.37 in the EHF band; about 1.1 in transport. Empirical error roughly (1.5-2)/(mus z), not the 1/(4 mus z) estimated earlier.
+- Shared / independent screens: rate 1.22-1.29 in the gap (mus 1-5), 1.00-1.04 in the EHF band; power ratio tends to 2 (reciprocal path pairs). The model has no shared-path term.
+- Blood: wide / paraxial rate 0.92 in the EHF band, 0.72 in transport; EHF full / wide 1.05 and 1.40. Paraxial physics is inadequate beyond about 0.14 mm.
+
+Inversion (SUMMARY_invert_full.md, layer peeling, full SF, prior sv = 2000 um/s):
+- mus = 1 independent: median error +0.5% of vmax, rms 7.8%; degrades only near 1.6 mm. Shared: +16% bias in the gap (missing shared-path term).
+- mus = 5, 10: breaks down from 0.1-0.3 mm. Noise-free self-test (mus = 10, 40 layers) also failed, max error 3.1 mm/s.
+- Blood: -4% up to 0.14 mm; transport -12% (paraxial run), -35% (wide-angle run).
+- Diagnosis: at depth the rate is set by velocity of the scatterer relative to shallower screens (mus 5, 1.6 mm: rate 3314 s^-1 vs v/w0 = 108 s^-1). This gives (a) a near-degenerate constant offset, fixed only by the small transit term v/w0, and (b) two solutions per layer (above/below the weighted mean of shallower layers), with vanishing sensitivity near the centreline. mus = 5 indep shows the true shape shifted by an almost constant -1.9 to -2.25 mm/s around the centre, then a branch switch deeper. At mus = 1 the transit term is comparable to the shear term, so peeling works.
+
+Earlier results worth keeping: regime-mixture prediction holds in the weak band (1.02-1.06), fails in the gap (0.6-0.76); F_b 0.78-0.87 in the single-scattering band; wide/paraxial and gated/ungated within about 5% for PS spheres; wide-angle effect about 5% deep at mus = 5. Terminology: Thrane's shower-curtain effect is distinct from the double-passage (shared-screen) correlation.
+
+## Update 20 Oct 2026 (session 80d3d4c2-7705-4913-8588-81ce189cdfb3): 2D vs 3D, Monte Carlo stage A
+
+The sandbox works again (file transfer and Python in the sandbox; still no Python on verasonics3 from the assistant).
+
+- Both splitstep_gpu.py and the EHF model so far are 2D: one transverse coordinate x plus depth z. Not flagged earlier.
+- `ehf_core.EHF(..., geom='3d')` adds two transverse coordinates (isotropic screens, flow along x). Default stays '2d'
+  (bit-identical code path; pre-change copy in `ehf_core_before3d.py`). Quadratic SF gives identical rates in 2D and 3D,
+  as it must (x and y separate).
+- `mc_core.py`: phase-space (Wigner) Monte Carlo, independent in/out photon populations, G = Int A_in A_det d^2x,
+  phase per path psi = K_x0 v_j + Sum dK_x,l (v_j - v_l). Stage A physics = split-step physics (paraxial rays, Gaussian
+  kernel, Poisson(mus dz) kicks at the screen planes, var 2/rho0^2 per axis). `mc_stageA.py` / `run_mc_stageA.bat`.
+- Sandbox CPU test (1e5 photons, every 10th plane): MC vs EHF within about 1% in rate and power in 2D and 3D,
+  for mus 1, 5, 10 and blood, including absolute power. So the 3D EHF result is confirmed independently.
+- 3D / 2D rate (full EHF; MC agrees): mus 1: 0.97 (0.2 mm), 0.84 (0.5), 0.81 (1.0), 0.60 (1.5), 0.07 (1.9; g has a
+  slow plateau, 1/e metric exaggerates). mus 5: 0.74 (0.2), 0.60 (0.5), 0.81 (1.0), 0.94 (1.5), 0.98 (1.9).
+  mus 10: 0.86 (0.2), 0.81 (0.3), 0.96 (1.0), 0.99 (1.9). Blood: 0.93-0.95 to 0.2 mm, 0.99 at 0.6 mm.
+  Cause: in 3D scattered light dilutes over two transverse axes, so unscattered / low-order light keeps a larger signal
+  share (unscattered share mus 1, 1.5 mm: 0.57 in 3D vs 0.26 in 2D).
+- Consequences: gap-regime numbers, regime boundaries and the mus = 1 inversion success are 2D-specific. Deep EHF band /
+  transport results hold within a few percent. Split-step vs EHF agreement is a consistency check of one model
+  (EHF = exact second moment of the split-step), not validation; inversion of indep split-step data with EHF is close
+  to an inverse crime.
+- Monte Carlo cannot represent double passage (shared screens, wave effect): split-step stays the reference in the gap.
+
+Plan agreed: stage A (validate MC; done in sandbox, full run on verasonics3 optional), stage B (exact 3D kinematics:
+rotation at fixed |k|, backward light), stage C (real phase functions: HG / Mie spheres g 0.98, Mie or Gegenbauer
+for blood), then rerun inversion tests on MC data.
+
+### Stage B code (written 20 Oct, sandbox-tested on CPU at 1e5 photons, every 20th plane; not yet run on verasonics3)
+
+- `mc_transport.py` (class MCT): continuous-path 3D Monte Carlo. kin='parax' = continuum limit of the screens
+  (events anywhere, local v(z), plane moves with v(Z)); kin='exact' = 3D rays, rotation at fixed |k| with the exact
+  scalar Born phase function of the Gaussian-correlated medium, p(q) ~ q exp(-q^2 rho0^2/4), q = 2k sin(theta/2)
+  (same g as the screens), path-length event rate, upward light, fluence weight 1/|s_z|. Photons below zstop dropped.
+- `mc_stageB.py` / `run_mc_stageB.bat`: A (screens, = stage A 3D) vs P (continuous paraxial) vs X (exact), plus EHF 3D.
+- Free beam: P and X reproduce EHF within 1% (offset from plane velocity v(Z) vs v(Z - dz/2)).
+- Layering error (P/A, confirmed by EHF with dz 10 -> 1.25 um, first order in dz): the 10 um screen model lets the
+  plane move with the last layer velocity v(Z - dz/2); shallow rates too low by about 12% at 0.1 mm (mus 5, 10),
+  4% at 0.3 mm, none at 1 mm, about 2% at 2 mm. Affects split-step and EHF alike; fix = plane velocity v(Z) or smaller dz.
+- Kinematics (X/P, preliminary): rms angle saturates (about 0.72 rad at mus 10, 2 mm vs 0.90 paraxial; 0.75-0.8 in blood).
+  Rate X/P: mus 1 within 1%; mus 5 about 0.97-1.0 deep; mus 10 0.95-0.97, 0.90 at 2 mm; blood 0.96 in the EHF band,
+  0.82 median in transport, 0.64 at 0.6 mm (0.69 with zstop 1500). Power X/P up to 1.13 (mus 10), 1.2-1.3 (blood).
+
+### Stage B run (verasonics3, 20 Oct, 1e6 photons, stride 2): see results_mc/SUMMARY_mc_stageB.md
+
+A/EHF within 0.2%. Layering P/A: +15% at 0.1 mm (mus 5), +12% (mus 10), +24% at 30 um (blood), ~1% deep.
+Kinematics X/P: mus 5 0.97-0.99, mus 10 0.96-0.98 (0.89 at 2 mm), blood 0.965 / 0.83 / 0.65 at 0.6 mm.
+
+### Stage C (21 Oct, session 80d3d4c2): realistic phase functions, results_mcC/SUMMARY_mc_stageC.md
+
+New: phasefn.py (GaussBorn, HG, GK with exact inverse CDF, Mie table, verified against miepython), mc_stageC.py,
+run_mc_stageC.bat, fit_effective_ehf.py; ehf_core curve(..., vplane=) (layering fix); mc_transport pf=, mua=.
+4 um PS: n_PS 1.5744 (Ma 2003), n_m 1.326, cv 2%: Mie g = 0.925 (earlier 'sphere' runs used g = 0.98!).
+Blood: GK alpha = 1 (Roggan 1999), gGK = 0.874 for <cos> = 0.96. Same mus and g for all phase functions of a medium.
+- P/EHF (EHF 3D with plane velocity v(Z)) = 1.000 +- 0.002 everywhere: layering fix verified.
+- At fixed g, the shape dominates. Rate ratio XM/XG (realistic / Gauss-Born, both exact): PS mus 1: 1.05-1.09;
+  PS mus 5: 1.2 in the gap, then 0.44-0.65 deep; PS mus 10: 0.73-0.76; blood GK: 0.67-0.79 (HG: 0.42-0.54).
+- Total error of the paraxial Gaussian EHF forward model, XM/EHF: PS mus 1: 1.04-1.14; PS mus 5: 1.2-1.3 (0.2-0.5 mm),
+  0.44 at 1 mm, 0.6 deep; PS mus 10: 0.47-0.76; blood: 0.57-0.69. Signal power XM/EHF up to 2.2-2.5.
+- rms sin(theta) at the plane saturates at 0.75-0.8 for all exact models, yet rates differ 2x: the rate is set by
+  which paths reach the detection overlap (forward peak keeps light quasi-ballistic), not by the angle spread.
+- Effective paraxial EHF (fit_effective_ehf.py, fit mus_eff and g_eff to XM): PS mus 1 0.7% rms (0.90 mus, g 0.985);
+  blood 4% rms (0.75 mus, g 0.977); PS mus 5: 10% rms, max 20%; PS mus 10: 14% rms, max 48%. One-parameter
+  (g_eff only): PS1 2%, blood 5%, PS5/10 18-22%. Similarity scaling (mus(1-g) fixed) fails.
+- Blood result depends on the GK alpha: HG-like shape (Hammer 2001, alpha 0.49) gives about 0.6-0.7x the GK rate.
+
+## Update 24 Nov 2026 (Claude): real phase function in EHF, global inversion
+
+### Forward model: the stage C discrepancy was the Gaussian kernel, not EHF
+
+The EHF formalism (session 90d79c33, first answer) has per-layer structure function 1 - b(rho), with b the 2D Fourier (Hankel)
+transform of the small-angle phase function. The code only ever used b = exp(-rho^2/rho0^2) (Gaussian-Born screens). With the real
+b (forward hemisphere; backward fraction acts as loss), the paraxial 3D EHF with plane velocity v(Z) matches the stage C
+exact-kinematics MC:
+
+| medium | old Gaussian EHF / XM | real-b EHF / XM |
+|---|---|---|
+| PS mus 5 (0.2-1.9 mm) | 0.78-2.29 | 0.94-1.05 |
+| PS mus 10 (0.1-1.5 mm) | 1.31-2.14 | 0.88-1.02 |
+| blood GK alpha 1 (30-300 um) | 1.46-1.60 | 0.94-1.04 |
+| deepest planes (PS mus 10 1.9 mm, blood 0.6 mm) | 1.7-1.8 | 1.30-1.33 |
+
+HG against XH agrees equally well. Remaining error is exact kinematics (angle saturation), deep in the transport band. Signal power
+excess at moderate depth is largely reproduced; deep power is underpredicted. Files: `ehf_phasefn.py` (direct 3D evaluation,
+NumPy only, CPU), `run_ehf_phasefn.bat`, `results_ehfpf/SUMMARY_ehf_phasefn.md`.
+
+`ehf_fast.py`: same model with b fitted as a sum of 20 Gaussians (max error < 0.01), which keeps the 3D integral separable as a
+matrix product; reproduces the direct evaluation (e.g. PS mus 5, 1 mm: 1901 s^-1 both) and ehf_core 3D exactly for the Gaussian
+kernel. About 0.05 s per g(tau) curve on CPU.
+
+### Global inversion from whole g(tau) curves (`invert_global.py`)
+
+All planes fitted at once (every 5th MC plane, all 26 lags), |g| residuals weighted by MC noise (from Im g) plus a 0.005 floor.
+v(z) = clamped cubic B-spline, 10 inner knots, v = 0 at the wall(s) (blood: z = 0 only); weak second-difference penalty.
+Levenberg-Marquardt with finite-difference Jacobian, started from a one-parameter generic shape (amplitude by grid search) and
+grown in depth (shallow third, two thirds, all planes). The true profile is used only for scoring.
+
+Error v_est - v_true, % of v_max, median (rms) per band in mus z:
+
+| data | model | < 2.5 | 2.5-10 | > 10 |
+|---|---|---|---|---|
+| PS mus 5, EHF-real synthetic + noise 0.01 | EHF real | -0.4 (0.4) | -0.3 (0.4) | - |
+| PS mus 1 MC (Mie) | EHF real | -0.0 (0.1) | - | - |
+| PS mus 5 MC (Mie) | EHF real | -1.7 (1.8) | -1.0 (1.9) | - |
+| PS mus 10 MC (Mie) | EHF real | -6.1 (6.0) | -7.9 (7.6) | +8.1 (30.5) |
+| blood MC (GK alpha 1) | EHF real | -2.5 (2.5) | -3.0 (3.1) | -8.3 (9.5) |
+| blood MC (GK alpha 0.49) | EHF real alpha 0.49 | -3.4 (3.5) | -3.7 (3.6) | -5.5 (6.4) |
+| PS mus 5 MC paraxial Gaussian (P) | EHF Gaussian | -0.0 (0.0) | -0.1 (0.1) | - |
+| PS mus 5 MC (Mie) | EHF Gaussian (old) | -1.8 (2.1) | -30.2 (29.7) | - |
+| blood MC (GK alpha 1) | EHF Gaussian (old) | +0.6 (1.2) | -8.6 (11.2) | -61.9 (65.9) |
+| blood MC (GK alpha 0.49) | EHF real assuming alpha 1 | +2.9 (3.1) | -6.8 (9.7) | -51.6 (53.6) |
+
+- Peeling failed because of the optimiser, not missing information: in the self-test chi2/n is 0.80 for the true profile and 5.99
+  for true - 1 mm/s, so the absolute level is fixed by the data. A plain global LM fit from a flat start stalled at chi2/n about 10
+  (12% errors); the depth continuation reaches the true solution.
+- Remaining errors coincide with exact-kinematics effects: PS mus 10 fails from about 1.4 mm; blood drifts to -16% at 0.6 mm.
+- The blood phase-function shape (GK alpha) matters deep: alpha mismatch gives > 50% error beyond mus z about 10.
+- Files: `invert_global.py`, `plot_invglobal.py`, `run_invert_global.bat`, `results_invglobal/` (invert_global.png,
+  SUMMARY_invert_global.md, invg_*.npz). CPU only; serial on Windows (no fork), roughly 10-30 min for all cases.
+- Not yet inverted: `results_mcC_zstop` (blood with the medium continuing below 0.6 mm; commented line in the batch file).
+
+## Open next steps (updated 24 Nov 2026)
+
+1. Kinematic (wide-angle) correction to the real-b EHF for the transport band (mus z above about 10; blood beyond about 0.3 mm),
+   then rerun the global inversion. Invert `results_mcC_zstop` as well.
+2. Coherence gate / axial blur with realistic scattering: add path-length tracking to the MC (mc_transport.py) and assign signal by
+   optical path, before inverting real data. The only gating test so far (results_thcut) used paraxial Gaussian screens.
+3. Blood phase function: fit GK alpha (or g2) together with v(z), or constrain it independently.
+4. Optional: shared-path (double-passage) term for the gap regime (about +25% in rate at mus z 0.3-2.5).
+5. Not yet checked on HPZ4Calculator: that old results reproduce with NumPy 2.5 / CuPy 14.2 (e.g. rerun run_ehf_phasefn.bat or
+   run_invert_global.bat and compare). analyse*.py, ehf_diag.py, mc_stageA.py were not checked for NumPy 2 issues.
+6. mc_stageC.py still lacks the `--zmax` option for a deeper blood run (edit given in Perplexity thread 2, exchange 9).
+
+Superseded items from the 20-21 Oct list: global inversion and extended self-test (done, above); the forward model for the
+inversion now includes the phase function analytically, so the MC path library is not needed for mus z up to about 10.
+The verbatim transcript of session 90d79c33 now exists as a Claude doc (without figures).
+
+## Key references
+
+- Thrane et al., JOSA A 17, 484 (2000): https://pubmed.ncbi.nlm.nih.gov/10708029/
+- Thrane thesis: https://backend.orbit.dtu.dk/ws/files/7810773/827B3d01.pdf
+- Yura: https://pubmed.ncbi.nlm.nih.gov/20119152/
+- Charnotskii: https://pubmed.ncbi.nlm.nih.gov/26367166/
+- Yakushkin / Dashen path-integral treatment: https://www.arxiv.org/pdf/quant-ph/0604213
+- Rytov review: https://link.springer.com/article/10.1007/s10712-015-9319-1
+- Strong-fluctuation transition (GJI): https://academic.oup.com/gji/article/155/1/139/711276
+- Lewis moments (Geant4 manual): https://geant4.web.cern.ch/documentation/dev/prm_html/PhysicsReferenceManual/electromagnetic/elastic_scattering/msc.html
+- Boas & Yodh, JOSA A 14, 192 (1997): https://web.sas.upenn.edu/yodh-lab/files/2019/11/JOSAA_vol14p192_1997.pdf
+- Correlation transfer review: https://pmc.ncbi.nlm.nih.gov/articles/PMC8838687/
+- Yadlowsky: https://pubmed.ncbi.nlm.nih.gov/21060400/
+- Karamata et al., JOSA A 22, 1369: https://opg.optica.org/josaa/abstract.cfm?uri=josaa-22-7-1369
+- Knepp 1983 (phase-screen simulation): https://sites.bc.edu/ies2015/wp-content/uploads/sites/196/2015/05/038-Knepp-Paper.pdf
+- Schmidt, Numerical Simulation of Optical Wave Propagation (2010): https://www.spiedigitallibrary.org/ebooks/PM/Numerical-Simulation-of-Optical-Wave-Propagation-with-Examples-in-MATLAB/eISBN-9780819483270/10.1117/3.866274
+- Sampling limits for split-step: https://arxiv.org/pdf/2208.03831
+- Bosschaart et al., blood optical properties: https://repub.eur.nl/pub/126176/Repub_126176_O-A.pdf
+- Full list: see session 90d79c33.

@@ -1,0 +1,99 @@
+"""Driver for the coherence-gated OCT Monte Carlo (mc_gated.py, junction estimator).
+
+Output: <out>/mcC_GX_<medium>[_static].npz  (GX = gated, exact kinematics, real phase function), loadable with
+        invert_global.load(base, '<out>', 'GX', '<medium>[_static]', stride), plus a log of run statistics.
+Media (same as mc_stageC): ps5, ps10 (4 um PS, Mie, g = 0.925), blood (Gegenbauer kernel, alpha from --gk-alpha,
+g = 0.96, mus = 35/mm). Beam w0 = 30 um at zf = 1000 um, 2 mm channel, parabolic flow vmax = 5 mm/s.
+Source: Gaussian spectrum, FWHM --dlam (um) around 1.31 um -> |gamma_c|^2 FWHM 4.0 um in depth for 0.100 um.
+Bottom: --bottom matched (index-matched, non-scattering) or static (same scattering medium, no motion).
+
+--check: single-scattering limit (PS, mus = 0.05/mm): G(Z,0) against the analytic confocal result and g(tau)
+         against the EHF transit decay. Run this first on a new machine/library version.
+--pconst: diagnostic only; the junction uses p(180 deg) for every turn angle (direction-independent backscatter,
+          as in the EHF and the plane-model MC).
+Usage: python run_mc_gated.py [--media ps5 ps10 blood] [--nphot 10000000] [--batch 32768] [--bottom matched]
+          [--gk-alpha 0.49] [--dlam 0.1] [--out results_mcG] [--check] [--pconst] [--cpu]
+"""
+import os, time, math, argparse
+import numpy as np
+from ehf_core import get_xp
+from mc_core import LAM0, NIDX
+from phasefn import GK, mie_table
+from mc_gated import MCG
+
+p = argparse.ArgumentParser()
+p.add_argument('--media', nargs='+', default=['ps5', 'ps10', 'blood'])
+p.add_argument('--nphot', type=int, default=10000000)
+p.add_argument('--batch', type=int, default=32768)
+p.add_argument('--bottom', default='matched', choices=['matched', 'static'])
+p.add_argument('--gk-alpha', type=float, default=0.49)
+p.add_argument('--blood-g', type=float, default=0.96)
+p.add_argument('--dlam', type=float, default=0.100)
+p.add_argument('--dzj', type=float, default=5.0)
+p.add_argument('--cap-deg', type=float, default=0.0, help='cap the junction phase function at p(cap_deg) for turns below cap_deg (removes spikes; 0 = off)')
+p.add_argument('--zgmax', type=float, default=2000.0, help='deepest gate depth tallied (um); paths up to ~2*zgmax')
+p.add_argument('--out', default='results_mcG')
+p.add_argument('--seed', type=int, default=1)
+p.add_argument('--check', action='store_true')
+p.add_argument('--pconst', action='store_true')
+p.add_argument('--cpu', action='store_true')
+a = p.parse_args()
+xp = get_xp(a.cpu)
+os.makedirs(a.out, exist_ok=True)
+TAUS = np.concatenate([[0], np.logspace(np.log10(2e-6), np.log10(2e-2), 26)])
+n_ps = 1.5725 + 0.0031080 / LAM0 ** 2 + 0.00034779 / LAM0 ** 4
+PF_MIE = mie_table(4.0, n_ps, NIDX, LAM0, cv=0.02)
+log = open(os.path.join(a.out, 'run_mc_gated.log'), 'a', encoding='utf-8')
+
+
+def say(s):
+    print(s, flush=True); log.write(s + '\n'); log.flush()
+
+
+def check():
+    from ehf_fast import EHFfast
+    from invert_global import vtrue
+    from mc_gated import pdf_table
+    Zp = np.array([200., 600., 1000., 1400., 1800.]); mus = 0.05
+    M = MCG(mus, Zp, PF_MIE, dlam=a.dlam, xp=xp)
+    t0 = time.time(); o = M.run(TAUS, 400000, 8192, verbose=False)
+    V = M.w0 ** 2 / 4 + (1 / (M.k * M.w0)) ** 2 * (Zp - M.zf) ** 2
+    pb = pdf_table(PF_MIE, M.k)[1][-1]
+    G0a = mus * 1e-3 * pb * M.etendue * np.exp(-2 * mus * 1e-3 * Zp) * M.sig_gate * math.sqrt(2 * math.pi) / (4 * math.pi * V)
+    say(f'CHECK single scattering ({time.time() - t0:.0f} s): G(Z,0) MC/analytic ' +
+        ' '.join(f'{x:.3f}' for x in o['P0'] / G0a) + '  (+-' + ' '.join(f'{x:.3f}' for x in o['sigG'][:, 0].real / o['P0']) + ')')
+    E = EHFfast(1e-9, 0.9, 10.0, 200)
+    dev = []
+    for i, z in enumerate(Zp):
+        j = int(round(z / 10)) - 1; v = float(vtrue(z))
+        gm, _ = E.g1([j], np.full(j + 1, v), [v], TAUS)
+        gmc = np.abs(o['G'][i]) / abs(o['G'][i, 0])
+        dev.append(np.max(np.abs(gmc - gm[0])))
+    say('CHECK g(tau) max |MC - EHF| per depth: ' + ' '.join(f'{x:.3f}' for x in dev) + '  (expect < 0.02)')
+
+
+if a.check:
+    check()
+
+for name in a.media:
+    if name == 'blood':
+        pf = GK.matched(a.gk_alpha, a.blood_g); mus = 35.0; dz = 5.0
+    else:
+        pf = PF_MIE; mus = float(name[2:]); dz = 10.0
+    Zp = np.arange(dz, a.zgmax + 1e-6, dz)
+    tag = name + ('_static' if a.bottom == 'static' else '') + ('_pconst' if a.pconst else '') + (f'_zg{a.zgmax:g}' if a.zgmax != 2000.0 else '') + (f'_cap{a.cap_deg:g}' if a.cap_deg > 0 else '')
+    M = MCG(mus, Zp, pf, bottom=a.bottom, dlam=a.dlam, xp=xp)
+    if a.pconst:
+        pb = float(M.p_of(xp.asarray([-1.0]))[0]); M.p_of = lambda ct: xp.full_like(ct, pb)
+    say(f'{tag}: {pf.name if hasattr(pf, "name") else pf}, mus {mus}/mm, bottom {a.bottom}, gate FWHM {M.fwhm_gate:.2f} um, '
+        f'{a.nphot} walk pairs, batch {a.batch}')
+    t0 = time.time()
+    o = M.run(TAUS, a.nphot, a.batch, seed=a.seed + 17 * len(tag) + int(mus), dzj=a.dzj, verbose=True, cap_deg=a.cap_deg)
+    o.update(seconds=time.time() - t0, nphot=a.nphot, mus=mus, pf=getattr(pf, 'name', ''), w0=M.w0, zf=M.zf,
+             Dch=M.Dch, vmax=M.vmax, dlam=a.dlam, gk_alpha=a.gk_alpha if name == 'blood' else np.nan)
+    f = os.path.join(a.out, f'mcC_GX_{tag}.npz'); np.savez(f, **o)
+    rel = o['sigG'][:, 0].real / np.maximum(o['P0'], 1e-300)
+    say(f'  done in {o["seconds"]:.0f} s -> {f}; first crossings per walk {o["crossings_per_walk"].mean():.0f}, '
+        f'pairs per walk {o["pairs_per_walk"]:.0f}; rel. error of G(Z,0) at 0.5/1/1.5/2 mm: ' +
+        ' '.join(f'{np.interp(z, Zp, rel):.3f}' for z in (500, 1000, 1500, 2000)) + (f'; at 3/4/6 mm: ' + ' '.join(f'{np.interp(z, Zp, rel):.3f}' for z in (3000, 4000, 6000)) if a.zgmax > 2000 else ''))
+log.close()

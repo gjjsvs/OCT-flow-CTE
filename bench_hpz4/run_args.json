@@ -1,0 +1,33 @@
+{
+ "mus": [
+  5.0
+ ],
+ "g": 0.98,
+ "pair": [
+  "corr"
+ ],
+ "nk": 96,
+ "lc": 10.0,
+ "nreal": 4,
+ "batch": 4,
+ "N": 8192,
+ "Lx": 4096.0,
+ "dz": 10.0,
+ "Dch": 2000.0,
+ "vmax": 5000.0,
+ "w0": 30.0,
+ "zf": 1000.0,
+ "blur_back": 400.0,
+ "ntau": 26,
+ "taumin": 2e-06,
+ "taumax": 0.02,
+ "thcut": [
+  0.0
+ ],
+ "thtaper": 0.05,
+ "prop": "parax",
+ "focus": "virtual",
+ "zmax": 0.0,
+ "seed": 1,
+ "out": "bench_hpz4"
+}

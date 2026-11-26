@@ -1,0 +1,12 @@
+python 3.12.16 | packaged by conda-forge | (main, Oct 26 2026, 11:29:01) [MSC v.1944 64 bit (AMD64)]
+executable D:\Users\Gijs\Flow\flowenv\python.exe
+platform Windows-11-10.0.26300-SP0
+numpy 2.5.5
+scipy 1.17.1
+matplotlib 3.11.2
+cupy 14.2.0
+GPU NVIDIA GeForce RTX 3090 , 24.0 GB, CUDA runtime 13020
+GPU matmul 4096^2 x10: 4.95 s
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 595.95, 24576 MiB
+cpu count 12
