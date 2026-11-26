@@ -9,6 +9,7 @@ independent in/out screens). Used by compare_focus.py and invert_peel.py.
 """
 import math
 import numpy as np
+from typing import Any
 
 LAM0, NIDX = 1.31, 1.326
 MMAX = 60000
@@ -26,7 +27,7 @@ def get_xp(cpu=False):
         return np
 
 
-def meta(z):
+def meta(z) -> dict[str, Any]:
     """Run parameters from a splitstep_gpu.py npz (with defaults for older files)."""
     fl = z.files
     g = lambda key, d: (z[key].item() if hasattr(z[key], 'item') else z[key]) if key in fl else d
@@ -110,6 +111,7 @@ class EHF:
                 M = MMAX; self.nclip += 1
             xi = xd + xp.arange(-M, M + 1, dtype=xp.float64) * dxi
             env = -gam * xi ** 2 / 4 - (s * xi - u) ** 2 / (4 * gam)
+            q: Any = None                                   # set and used only when mus > 0
             if self.mus > 0:
                 rho = xi[None, :] * (1 - zl / Z) + (xd * zl / Z + vl * tau)
                 q = (rho / self.rho0) ** 2

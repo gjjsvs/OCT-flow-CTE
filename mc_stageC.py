@@ -23,6 +23,7 @@ Usage: python mc_stageC.py [--media ps1 ps5 ps10 blood] [--nphot 1000000] [--bat
 """
 import os, glob, time, math, argparse
 import numpy as np
+from typing import Any
 from ehf_core import EHF, get_xp, meta, rate, bands
 from mc_core import LAM0, NIDX
 from mc_transport import MCT
@@ -58,7 +59,7 @@ PF_MIE = mie_table(a.d, n_ps, a.nm, LAM0, cv=a.cv)
 def setup(name):
     blood = name == 'blood'
     mus = 35.0 if blood else float(name[2:])
-    pr = dict(mus=mus, dz=5.0 if blood else 10.0, w0=30.0, zf=1000.0, Dch=2000.0, vmax=5e3,
+    pr: dict[str, Any] = dict(mus=mus, dz=5.0 if blood else 10.0, w0=30.0, zf=1000.0, Dch=2000.0, vmax=5e3,
               taus=np.concatenate([[0], np.logspace(np.log10(2e-6), np.log10(2e-2), 26)]))
     pr['nz'] = int(round((600.0 if blood else 2000.0) / pr['dz']))
     l = [f for f in sorted(glob.glob(os.path.join(a.src, f'mus{mus:g}_indep_nk1_*_ftrue.npz'))) if '_wide' not in f]
@@ -93,7 +94,7 @@ for name in a.media:
         planes.append(pr['nz'] - 1)
     planes = np.array(planes); Zp = (planes + 1) * pr['dz']
     zstop = a.zstop if a.zstop > 0 else Zp.max()
-    R = dict(pr=pr, Z=Zp, zstop=zstop)
+    R: dict[str, Any] = dict(pr=pr, Z=Zp, zstop=zstop)
     for mode, kin in (('P', 'parax'), ('XG', 'exact'), ('XH', 'exact'), ('XM', 'exact')):
         f = os.path.join(a.out, f'mcC_{mode}_{name}.npz')
         if os.path.exists(f) and not a.rerun and np.array_equal(np.load(f)['Z'], Zp):

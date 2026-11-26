@@ -15,6 +15,7 @@ files = sorted(glob.glob(os.path.join(d, 'mus*_*_nk*.npz')))
 R = {}
 for f in files:
     m = re.search(r'mus([\d.]+)_(corr|indep)_nk(\d+)', f)
+    assert m is not None, f
     R[(float(m.group(1)), m.group(2), int(m.group(3)))] = np.load(f)
 
 

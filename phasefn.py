@@ -13,7 +13,7 @@ mie_table(d, n_p, n_m, lam0, cv)  Lorenz-Mie (Bohren & Huffman series) for spher
 import math
 import numpy as np
 
-_trapz = getattr(np, 'trapezoid', None) or np.trapz      # numpy 1.x and 2.x
+_trapz = getattr(np, 'trapezoid', None) or getattr(np, 'trapz')     # numpy 1.x and 2.x
 
 
 def _moments(theta, p):
@@ -26,6 +26,8 @@ _TH = np.pi * np.linspace(0, 1, 40001) ** 2          # fine near forward
 
 
 class Table:
+    x: float          # size parameter k d / 2, set by mie_table for Mie tables
+
     def __init__(self, theta, p, name='table'):
         theta = np.asarray(theta, float); p = np.asarray(p, float)
         w = p * np.sin(theta)

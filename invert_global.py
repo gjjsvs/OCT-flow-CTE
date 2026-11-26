@@ -12,6 +12,7 @@ Usage: python invert_global.py [--base .] [--cases ps5:XM:real ...] [--selftest]
 """
 import os, math, time, argparse
 import numpy as np
+from typing import Any
 import multiprocessing as mp
 from ehf_fast import EHFfast, K0
 from ehf_core import NIDX, LAM0, rate
@@ -214,7 +215,7 @@ def run_case(base, case, out, sigfloor, nknots, lam, stride, verbose):
     ct = np.linalg.lstsq(F.Bl, vtrue(med.zc), rcond=None)[0]
     rt = F.resid(ct); r1 = F.resid(ct - 1000.0 * np.linalg.lstsq(F.Bl, (vtrue(med.zc) > 0).astype(float), rcond=None)[0])
     n = gd[:, 1:].size
-    res = dict(case=case, medium=mname, mode=mode, kernel=kernel, sub=sub, Z=Zp, zc=med.zc, v_est=vl, v_true=vtrue(med.zc),
+    res: dict[str, Any] = dict(case=case, medium=mname, mode=mode, kernel=kernel, sub=sub, Z=Zp, zc=med.zc, v_est=vl, v_true=vtrue(med.zc),
                g_data=gd, g_fit=gfit, taus=taus, chi2=f, chi2_true=rt @ rt, chi2_shift=r1 @ r1, n=n, err=e, bands=bands,
                sig_mc=float(np.median(sig_mc)), sec=time.time() - t0, rate_data=rate(gd, taus), rate_fit=rate(gfit, taus),
                pf=med.pfname, alpha=alpha)

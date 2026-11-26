@@ -12,7 +12,7 @@ from ehf_core import EHF, rate, NIDX, LAM0
 from phasefn import GaussBorn, GK, HG, mie_table, _TH
 
 k = 2 * math.pi * NIDX / LAM0
-_trapz = getattr(np, 'trapezoid', None) or np.trapz
+_trapz = getattr(np, 'trapezoid', None) or getattr(np, 'trapz')
 
 
 def j0(x):

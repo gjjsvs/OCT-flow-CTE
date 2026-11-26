@@ -20,4 +20,5 @@ for n,(mus,g,dz,nz) in media.items():
             r=rate(C/C[:,:1],taus); e=np.log(rX[ok]/r); ep=np.log(PX[ok]/C[:,0])
             s=float(np.sqrt(np.nanmean(e**2)))
             if best is None or s<best[0]: best=(s,fm,ge,float(np.nanmax(np.abs(e))),float(np.nanmean(ep)),float(np.nanstd(ep)))
+    assert best is not None
     print(f'{n}: best mus_eff/mus={best[1]:.2f} g_eff={best[2]:.4f}  rate rms log err={best[0]:.3f} max={best[3]:.3f}; power log offset {best[4]:.2f} sd {best[5]:.2f}  ({time.time()-t:.0f}s)',flush=True)

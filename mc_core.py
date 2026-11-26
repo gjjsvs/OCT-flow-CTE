@@ -19,6 +19,7 @@ within Monte Carlo noise.
 """
 import math
 import numpy as np
+from typing import Any
 
 LAM0, NIDX = 1.31, 1.326
 
@@ -68,7 +69,7 @@ class MC:
         idx = ib[0] if X.shape[0] == 1 else ib[0] * self.nb1 + ib[1]
         return xp.where(ok, idx, 0), ok
 
-    def run(self, planes, taus, nphot, batch, seed=1, verbose=True):
+    def run(self, planes, taus, nphot, batch, seed=1, verbose=True) -> dict[str, Any]:
         """Returns dict with G (nplanes, ntau) complex, P0, lost fraction. planes: indices j."""
         xp = self.xp
         planes = list(planes); jmax = max(planes); pos = {j: i for i, j in enumerate(planes)}

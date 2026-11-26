@@ -18,6 +18,7 @@ Usage: python mc_stageB.py [--mus 1 5 10 35] [--nphot 1000000] [--batch 262144] 
 """
 import os, glob, time, argparse
 import numpy as np
+from typing import Any
 from ehf_core import EHF, get_xp, meta, rate, bands, medium_label
 from mc_core import MC
 from mc_transport import MCT
@@ -41,7 +42,7 @@ os.makedirs(a.out, exist_ok=True)
 
 def setup(mus):
     blood = mus > 20
-    pr = dict(g=0.96 if blood else 0.98, dz=5.0 if blood else 10.0, w0=30.0, zf=1000.0, Dch=2000.0, vmax=5e3,
+    pr: dict[str, Any] = dict(g=0.96 if blood else 0.98, dz=5.0 if blood else 10.0, w0=30.0, zf=1000.0, Dch=2000.0, vmax=5e3,
               taus=np.concatenate([[0], np.logspace(np.log10(2e-6), np.log10(2e-2), 26)]))
     pr['nz'] = int(round((600.0 if blood else 2000.0) / pr['dz']))
     l = [f for f in sorted(glob.glob(os.path.join(a.src, f'mus{mus:g}_indep_nk1_*_ftrue.npz'))) if '_wide' not in f]
@@ -62,7 +63,7 @@ for mus in a.mus:
         planes.append(pr['nz'] - 1)
     planes = np.array(planes); Zp = (planes + 1) * pr['dz']
     zstop = a.zstop if a.zstop > 0 else Zp.max()
-    R = dict(pr=pr, planes=planes, Z=Zp, zstop=zstop)
+    R: dict[str, Any] = dict(pr=pr, planes=planes, Z=Zp, zstop=zstop)
     # A: screens (stage A file if available)
     fA = os.path.join(a.out, f'mc_3d_mus{mus:g}.npz')
     if os.path.exists(fA) and not a.rerun and np.array_equal(np.load(fA)['planes'], planes):

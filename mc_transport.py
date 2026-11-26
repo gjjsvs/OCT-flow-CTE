@@ -20,6 +20,7 @@ kin='exact' : 3D rays with unit direction s, exponential free paths, rotation at
 """
 import math
 import numpy as np
+from typing import Any
 from mc_core import sinh_edges, LAM0, NIDX
 from phasefn import GaussBorn
 
@@ -95,7 +96,7 @@ class MCT:
         sn = ct * s + st * (xp.cos(ph) * e1 + xp.sin(ph) * e2)
         return sn / xp.sqrt((sn ** 2).sum(axis=0))
 
-    def run(self, taus, nphot, batch, seed=1, chunk_elems=1 << 23, verbose=True):
+    def run(self, taus, nphot, batch, seed=1, chunk_elems=1 << 23, verbose=True) -> dict[str, Any]:
         xp, k = self.xp, self.k
         Zp = xp.asarray(self.Zp); vp = self.v(Zp); P = len(self.Zp)
         T = len(taus); TA = xp.asarray(np.asarray(taus, float))

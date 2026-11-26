@@ -57,6 +57,7 @@ class EHFback(EHFfast):
         self.lobe_err = 0.0
         if back is not None or lobe is not None:
             if lobe is None:
+                assert back is not None
                 b0, p1, self.lobe_err = fit_lobe(*back)
             else:
                 b0, p1 = lobe
@@ -116,7 +117,10 @@ class EHFback(EHFfast):
         return out
 
     def curve(self, j, v, vplane, taus):
-        return sum(wt * self.curve_sep(j, v, vplane, taus, dx, dy) for wt, dx, dy in self.nodes)
+        out = np.zeros(len(taus))
+        for wt, dx, dy in self.nodes:
+            out = out + wt * self.curve_sep(j, v, vplane, taus, dx, dy)
+        return out
 
 
 def lobe_kernel(psi, prel, psimax_deg=40.0, ntab=4000, rmax=40.0):

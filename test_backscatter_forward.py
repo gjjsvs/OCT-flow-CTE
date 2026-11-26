@@ -2,6 +2,7 @@
 with and without the lobe at a few depths. Usage: python test_backscatter_forward.py ps5 200,500,1000 4/1.0/4
 (nodes per config nang/panel_um/nodes_per_panel). Writes nothing; prints one line per depth and config."""
 import sys, time, math, numpy as np
+from typing import Any
 from invert_global import Medium, vtrue
 from ehf_backscatter import EHFback, lobe_from_pf, lobe_kernel, panel_nodes
 from ehf_core import rate
@@ -11,7 +12,7 @@ k = 2 * math.pi * NIDX / LAM0
 n_ps = 1.5725 + 0.0031080 / LAM0 ** 2 + 0.00034779 / LAM0 ** 4
 pf = mie_table(4.0, n_ps, NIDX, LAM0, cv=0.02)
 name = sys.argv[1]; zs = [float(x) for x in sys.argv[2].split(',')]
-cfgs = [dict(nang=int(a), panel=float(p), npan=int(n)) for a, p, n in (c.split('/') for c in sys.argv[3].split(','))]
+cfgs: list[dict[str, Any]] = [dict(nang=int(a), panel=float(p), npan=int(n)) for a, p, n in (c.split('/') for c in sys.argv[3].split(','))]
 med = Medium(name); E = EHFback(med.mus, med.g, med.dz, med.nz, kernel=med.table)
 LK = lobe_kernel(*lobe_from_pf(pf, k))
 o = np.load(f'results_mcG/mcC_GX_{name}.npz'); taus = o['taus']

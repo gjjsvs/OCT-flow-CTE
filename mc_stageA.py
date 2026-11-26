@@ -20,6 +20,7 @@ Usage: python mc_stageA.py [--mus 1 5 10 35] [--geom 2d 3d] [--nphot 1000000] [-
 """
 import os, glob, time, argparse
 import numpy as np
+from typing import Any
 from ehf_core import EHF, get_xp, meta, rate, bands, medium_label
 from mc_core import MC
 
@@ -41,7 +42,7 @@ os.makedirs(a.out, exist_ok=True)
 GD = {'2d': 2, '3d': 3}
 
 
-def splitstep_run(mus):
+def splitstep_run(mus) -> dict[str, Any] | None:
     l = [f for f in sorted(glob.glob(os.path.join(a.src, f'mus{mus:g}_indep_nk1_*_ftrue.npz'))) if '_wide' not in f]
     if not l:
         return None
@@ -50,7 +51,7 @@ def splitstep_run(mus):
                 G=np.abs(z['acc'] / z['p0'][:, None]))
 
 
-def defaults(mus):
+def defaults(mus) -> dict[str, Any]:
     blood = mus > 20
     g, dz, zmax = (0.96, 5.0, 600.0) if blood else (0.98, 10.0, 2000.0)
     nz = int(round(zmax / dz)); zc = (np.arange(nz) + 0.5) * dz
@@ -69,7 +70,7 @@ for mus in a.mus:
     planes = list(range(a.stride - 1, pr['nz'], a.stride))
     if pr['nz'] - 1 not in planes:
         planes.append(pr['nz'] - 1)
-    R = dict(pr=pr, ss=ss, planes=np.array(planes))
+    R: dict[str, Any] = dict(pr=pr, ss=ss, planes=np.array(planes))
     for geom in a.geom:
         fmc = os.path.join(a.out, f'mc_{geom}_mus{mus:g}.npz')
         if os.path.exists(fmc) and not a.rerun:

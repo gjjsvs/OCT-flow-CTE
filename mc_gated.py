@@ -44,6 +44,7 @@ Statistical errors: contributions are split into ngroups independent groups (bat
 """
 import math
 import numpy as np
+from typing import Any, Callable, ClassVar
 from mc_core import LAM0, NIDX
 from mc_transport import _scatter_add
 from phasefn import _TH, _trapz
@@ -65,6 +66,8 @@ def pdf_table(pf, k):
 
 
 class MCG:
+    _walks_track: ClassVar[Callable[..., Any]]      # defined below the class, bound as MCG._walks_track
+
     def __init__(self, mus, Zp, pf, Dch=2000.0, vmax=5e3, w0=30.0, zf=1000.0, bottom='matched', dlam=0.100,
                  lam0=LAM0, nidx=NIDX, xp=np, hfine=0.5, coarse=20.0, ngroups=8, wide=(30.0, 60.0, 90.0), nwmax=24):
         assert bottom in ('matched', 'static')

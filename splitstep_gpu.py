@@ -146,6 +146,7 @@ def run_batch(rng, B, mus_um, indep, Phalf):
         Ua *= xp.exp(1j * scale[None, None] * pa[:, :, None, :])
         Ua = xp.fft.ifft(xp.fft.fft(Ua, axis=-1) * Phalf, axis=-1) * WIN
         if indep:
+            assert Ub is not None
             Bs = screen()
             pb = xp.real(xp.fft.ifft(Bs[:, None, :] * sh[None], axis=-1)).astype(f32)
             Ub = xp.fft.ifft(xp.fft.fft(Ub, axis=-1) * Phalf, axis=-1)

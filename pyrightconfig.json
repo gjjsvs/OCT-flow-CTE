@@ -1,0 +1,7 @@
+{
+  "venvPath": "D:/Users/Gijs/Flow",
+  "venv": "flowenv",
+  "include": ["*.py"],
+  "typeCheckingMode": "standard",
+  "reportPossiblyUnboundVariable": "warning"
+}

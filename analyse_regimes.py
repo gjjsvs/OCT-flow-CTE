@@ -21,6 +21,7 @@ Usage: python analyse_regimes.py [base folder]   -> results_regimes/regimes.png,
 """
 import sys, os, glob, json, math, warnings
 import numpy as np
+from typing import Any
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 warnings.filterwarnings('ignore')
 
@@ -49,13 +50,13 @@ for d in ['results', 'results_thcut', 'results_wide']:
     for f in sorted(glob.glob(os.path.join(base, d, '*.npz'))):
         z = np.load(f, allow_pickle=True); nm = os.path.basename(f); fl = z.files
         N = int(z['N']) if 'N' in fl else 8192
-        r = dict(dir=d, name=nm, mus=float(z['mus']), g=float(z['g']), nk=int(z['nk']),
+        rec: dict[str, Any] = dict(dir=d, name=nm, mus=float(z['mus']), g=float(z['g']), nk=int(z['nk']),
                  th=float(z['thcut']) if 'thcut' in fl else 0.0, N=N,
                  prop=str(z['prop']) if 'prop' in fl else 'parax',
                  pair='indep' if '_indep_' in nm else 'corr', zc=z['zc'], vz=z['vz'], p0=z['p0'],
                  nreal=int(z['nreal']), dx=float(z['dx']) if 'dx' in fl else LX / N, r=rate(z))
-        r['musz'] = r['mus'] * 1e-3 * r['zc']
-        recs.append(r)
+        rec['musz'] = rec['mus'] * 1e-3 * rec['zc']
+        recs.append(rec)
 print(f'loaded {len(recs)} runs')
 
 
