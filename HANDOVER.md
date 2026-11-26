@@ -220,3 +220,84 @@ The verbatim transcript of session 90d79c33 now exists as a Claude doc (without 
 - Sampling limits for split-step: https://arxiv.org/pdf/2208.03831
 - Bosschaart et al., blood optical properties: https://repub.eur.nl/pub/126176/Repub_126176_O-A.pdf
 - Full list: see session 90d79c33.
+
+## Update 26 Nov 2026 (Claude): coherence-gated MC, backscatter lobe, spikes, 12 mm run
+
+Full discussion: Claude artifact https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh
+(replaces the deleted doc "Flow: chat transcript, 24-26 Nov 2026"). Parts 1-2b are verbatim; from part 2b item 3 onward the chat had been
+compacted, so those parts are faithful reconstructions (user messages verbatim, replies condensed).
+
+### Observables and terminology (agreed)
+- G(Z,tau) = <i(t) i*(t+tau)>; G(Z,0) = <|i|^2> (Thrane's mean power); g = G/G(0).
+- OCT measures only the optical path length L; gate depth Z_g = L/(2n). The turnaround depth z_m (deepest point of a path)
+  is not observable. EHF assumes z_m = Z_g; the old plane-model MC (mc_transport, stage B/C) fixes z_m and has no gate.
+  Real OCT fixes only Z_g. Indices: gamma path, e event, l EHF layer, j plane.
+
+### Gated MC (`mc_gated.py`, `run_mc_gated.py`, GPU via CuPy, falls back to NumPy)
+- Gaussian coherence window, 100 nm FWHM at 1310 nm, n = 1.326: |gamma_c|^2 FWHM 4.04 um in depth.
+- Next-event estimator (`run_nee`) failed: variance from the forward peak, p(0)/p(pi) ~ 3e3 (PS Mie), 1e5 (GK blood).
+- Junction estimator (`run`): independent source walk and detector walk (reverse-propagated detection mode), joined at the
+  path's unique deepest vertex z_j. Pair weight mus p(-d_a.d_b) (x track lengths, below), Z_g = (L_a + L_b)/2 (geometric),
+  Omega = Omega_a + Omega_b + k(-d_bx - d_ax) v(z_j). Pairs formed within (junction slab, lateral sinh bin) cells,
+  bin_a = 10 um, bin_dt = 0.05 (0.5 um on axis, 1.6 um at 30 um, 49 um at 1 mm). Random plane offset u0 per batch
+  (removed a comb bias, G0 0.82 of analytic).
+- Default estimator now `estimator='track'`: new-depth flight pieces <= hp = 2.5 um, weight = length; pair weight
+  mus p l_a l_b / (A dz). Junction cap `cap_deg` (15 deg in the 12 mm run): p replaced by p(15 deg) for smaller turns;
+  removed weight in `cap_lost`. Validation: single-scattering G(Z,0) within 1 % of analytic, g within 1.5 % of EHF.
+- Path cut-off: L_max = 2(Z_max + 6 sigma); lateral kill when (r_perp - 150 um) > (L_max - L).
+- Bottom: `bottom='matched'` (transparent, index-matched; current) or `'static'` (same scattering, v = 0; next).
+- Options of run_mc_gated.py: --media --nphot --batch --bottom --gk-alpha --dlam --dzj --cap-deg --zgmax --out --check
+  --pconst (backscatter p = p(180) for every turn, diagnostic) --cpu. Output mcC_GX_<tag>.npz.
+- Results (results_mcG, plane-crossing estimator without cap; treat blood with care, see spikes):
+  shallow PS rates 15-20 % lower than the plane-model MC/EHF, caused by the Mie backscatter angular dependence (confirmed
+  with --pconst). Deep, the gate lowers rates. Signal-weighted <z_m>/Z_g at 1.9 mm: 0.90 (PS 5), 0.74 (PS 10), 0.57 (blood).
+- Kalkman-type shift: present in the signal-weighted <v(z_m)> vs Z_g (peak 1000 -> 1030 um PS 5, 1130 um PS 10; far-wall
+  value 0.42 and 0.73), not visible as such in fitted decorrelation profiles. Ref: Kalkman, Bykov, Faber, van Leeuwen,
+  Opt. Express 18(4), 3883-3892 (2010), doi:10.1364/OE.18.003883.
+
+### Spikes (results_spikes/SUMMARY_spikes.md)
+Single junction pairs carrying 10-60 % of a gate's signal (near-forward turn plus grazing plane crossing) broke the shallow
+blood fit (chi2/n 24.9 vs 23.4 for the true profile). Track estimator + 15 deg cap: planes with plateau excess > 0.03 from
+60 to 4; cap power bias 0.1 / 1.2 / 3.4 / 3.8 % (0-0.5 / 0.5-1 / 1-1.5 / 1.5-2 mm), rates unchanged; fit to 0.6 mm converges
+(chi2/n 4.68, true 27.3; error +0.4 / -0.9 / -6.5 % by mus z band).
+
+### EHF with angle-dependent backscatter (`ehf_backscatter.py`, results_backscatter/SUMMARY_backscatter.md)
+G = Int d2Delta P(Delta) J(x_d + Delta), P = 2D FT of p(pi - psi)/p(pi), J the EHF integral with the 2D separation
+(x_d + Delta_x, Delta_y) at the backscattering plane. PS Mie lobe: radial kernel oscillates, integral 0.245; Gauss-Legendre
+panels of 1 um to 16 um, 2-4 angles (`panel_nodes`), 100-260 J evaluations. Blood (GK 0.49): flat, no correction.
+Forward test MC/(EHF+lobe) 1.00-1.01 where the gate has not moved light (PS 1; PS 5 to ~1 mm; PS 10 to ~0.5 mm).
+Inversion via `iterate_lobe.py`: C = |g_lobe|/|g_EHF| from the plain-EHF estimate, data / C, refit.
+
+Error, % of v_max, median per band (0-0.5 / 0.5-1 / 1-1.5 / 1.5-2 mm), global fits on gated data:
+| case | plain EHF | EHF + lobe |
+|---|---|---|
+| PS 1/mm | -2.7 / -4.9 / -5.2 / -2.5 | 0.0 / +0.1 / +1.9 / +3.1 |
+| PS 5/mm | -10.2 / -12.8 / -8.0 / +41.4 | -4.5 / -4.7 / -5.7 / +7.6 |
+| PS 10/mm (to 1.3 mm) | -6.2 / -10.1 / -6.9 / - | -1.7 / -7.6 / -4.1 / - |
+| blood (to 1 mm) | -2.0 / -16.3 / - / - | (not needed) |
+The remainder is the coherence gate (oblique paths assigned too deep). Peeling on gated data is unstable.
+Full tables: results_invgated/SUMMARY_invgated.md.
+
+### 12 mm run (ready, not yet run): `run_mcG12.bat` -> `run_mcG12.py --jobs 6`
+Gated MC for blood, PS 5, PS 10 with gates to 6 mm (paths to 12 mm), matched backdrop, track estimator, 15 deg cap,
+batch 16384, into results_mcG12; then parallel global fits (results_mcG12/fits), the lobe iteration for PS, and
+plot_mcG12_fits.py. With a transparent backdrop the gates <= 2 mm are unaffected by the extension.
+
+### Code added 25-26 Nov
+`mc_gated.py`, `run_mc_gated.py/.bat`, `plot_mc_gated.py`, `run_invgated.py/.bat`, `plot_invgated.py`, `peel_real.py`
+(5th case field gk_alpha, 6th argv zmax), `invert_global.py` (--zfit; medium tags like ps5_pconst), `ehf_backscatter.py`,
+`test_backscatter_forward.py`, `iterate_lobe.py` (<medium> <start npz> <iterations> [zfit] [stride] [procs] [src_dir]
+[src_tag] [out_dir]), `run_mcG12.py/.bat`, `plot_mcG12_fits.py`.
+
+### Open choices and next steps (26 Nov)
+1. Cap angle (15 deg now; 5 deg halves the power bias but lets more variance through).
+2. Run run_mcG12.bat; check the blood fits to 2 mm and the A-line tail beyond the channel.
+3. Path-length (gate) correction of the small-angle model (candidate A: Fermi-Eyges transport with path delay) for the
+   remaining -5 % (PS 5) and the deep errors; then candidates B-D (wide-angle events, CTE, correlation diffusion) against
+   the gated MC.
+4. Static diffusely scattering backdrop (`--bottom static`) once the matched case is understood.
+5. Faster lobe quadrature if the lobe EHF is used inside the fit rather than as an iterated correction.
+
+### Working arrangement from here
+Recommended: Claude Code on HPZ4Calculator in this folder (it can run the .bat/.py jobs and read logs directly; see
+CLAUDE.md). The folder is a git repository; commit after each validated step.
