@@ -1,0 +1,11 @@
+ps5 real: plane 1/100 Z=20 um, 31 s
+ps5 real: plane 11/100 Z=220 um, 33 s
+ps5 real: plane 21/100 Z=420 um, 37 s
+ps5 real: plane 31/100 Z=620 um, 44 s
+ps5 real: plane 41/100 Z=820 um, 54 s
+ps5 real: plane 51/100 Z=1020 um, 73 s
+ps5 real: plane 61/100 Z=1220 um, 97 s
+ps5 real: plane 71/100 Z=1420 um, 125 s
+ps5 real: plane 81/100 Z=1620 um, 158 s
+ps5 real: plane 91/100 Z=1820 um, 195 s
+ps5: done in 234 s

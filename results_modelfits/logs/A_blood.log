@@ -1,0 +1,6 @@
+A iteration 1: correction in 369 s; |g_model|-|g_EHF| at tau index 20, Z = 0.5/1/1.5 mm: 0.000 -0.000 -0.000
+blood_zg6000_cap15:GXA1:real:results_mcG12_A:0.49: chi2/n = 45.50 (true profile 372.56, true - 1 mm/s 419.02); err % vmax median (rms) by mus z band [<0.3, 0.3-2.5, 2.5-10, >10]: +0.0 (0.0), -0.0 (0.1), -1.3 (1.6), -17.4 (22.3); MC noise 0.0019; 4044 s
+A iteration 1: fit -> results_modelfits/invg_blood_zg6000_cap15_GXA1_real_results_mcG12_A_0.49_z2000.npz
+A iteration 2: correction in 252 s; |g_model|-|g_EHF| at tau index 20, Z = 0.5/1/1.5 mm: 0.000 -0.000 0.000
+blood_zg6000_cap15:GXA2:real:results_mcG12_A:0.49: chi2/n = 46.03 (true profile 428.58, true - 1 mm/s 474.75); err % vmax median (rms) by mus z band [<0.3, 0.3-2.5, 2.5-10, >10]: +0.0 (0.0), -0.0 (0.1), -1.4 (1.8), -18.9 (22.6); MC noise 0.0019; 1682 s
+A iteration 2: fit -> results_modelfits/invg_blood_zg6000_cap15_GXA2_real_results_mcG12_A_0.49_z2000.npz

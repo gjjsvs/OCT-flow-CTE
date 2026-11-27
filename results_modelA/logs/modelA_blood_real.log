@@ -1,0 +1,11 @@
+blood real: plane 1/100 Z=20 um, 30 s
+blood real: plane 11/100 Z=220 um, 32 s
+blood real: plane 21/100 Z=420 um, 40 s
+blood real: plane 31/100 Z=620 um, 53 s
+blood real: plane 41/100 Z=820 um, 79 s
+blood real: plane 51/100 Z=1020 um, 113 s
+blood real: plane 61/100 Z=1220 um, 155 s
+blood real: plane 71/100 Z=1420 um, 207 s
+blood real: plane 81/100 Z=1620 um, 261 s
+blood real: plane 91/100 Z=1820 um, 312 s
+blood: done in 367 s

@@ -1,0 +1,14 @@
+ps5 n=1 plane 1/100, 49 s
+ps5 n=1 plane 21/100, 56 s
+ps5 n=1 plane 41/100, 79 s
+ps5 n=1 plane 61/100, 121 s
+ps5 n=1 plane 81/100, 180 s
+ps5 wide events Zg=50: G2/G1 0.004 G3/G1 0.000, 264 s
+ps5 wide events Zg=300: G2/G1 0.006 G3/G1 0.000, 331 s
+ps5 wide events Zg=550: G2/G1 0.013 G3/G1 0.000, 394 s
+ps5 wide events Zg=800: G2/G1 0.028 G3/G1 0.002, 462 s
+ps5 wide events Zg=1050: G2/G1 0.054 G3/G1 0.005, 540 s
+ps5 wide events Zg=1300: G2/G1 0.086 G3/G1 0.010, 635 s
+ps5 wide events Zg=1550: G2/G1 0.125 G3/G1 0.019, 731 s
+ps5 wide events Zg=1800: G2/G1 0.155 G3/G1 0.028, 815 s
+ps5: done in 909 s

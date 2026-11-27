@@ -1,0 +1,6 @@
+B iteration 1: correction in 372 s; |g_model|-|g_EHF| at tau index 20, Z = 0.5/1/1.5 mm: 0.002 -0.000 -0.000
+ps10_zg6000_cap15:GXB1:real:results_mcG12_B: chi2/n = 1.99 (true profile 21.66, true - 1 mm/s 51.08); err % vmax median (rms) by mus z band [<0.3, 0.3-2.5, 2.5-10, >10]: -0.9 (1.0), -4.5 (4.3), -9.1 (9.7), -11.2 (10.9); MC noise 0.0005; 750 s
+B iteration 1: fit -> results_modelfits/invg_ps10_zg6000_cap15_GXB1_real_results_mcG12_B_z1300.npz
+B iteration 2: correction in 389 s; |g_model|-|g_EHF| at tau index 20, Z = 0.5/1/1.5 mm: 0.002 -0.000 -0.000
+ps10_zg6000_cap15:GXB2:real:results_mcG12_B: chi2/n = 2.04 (true profile 23.48, true - 1 mm/s 52.82); err % vmax median (rms) by mus z band [<0.3, 0.3-2.5, 2.5-10, >10]: -0.9 (1.0), -4.5 (4.3), -9.3 (10.0), -11.6 (11.3); MC noise 0.0005; 1054 s
+B iteration 2: fit -> results_modelfits/invg_ps10_zg6000_cap15_GXB2_real_results_mcG12_B_z1300.npz

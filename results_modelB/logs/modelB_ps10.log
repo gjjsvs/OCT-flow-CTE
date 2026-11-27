@@ -1,0 +1,14 @@
+ps10 n=1 plane 1/100, 49 s
+ps10 n=1 plane 21/100, 57 s
+ps10 n=1 plane 41/100, 84 s
+ps10 n=1 plane 61/100, 129 s
+ps10 n=1 plane 81/100, 192 s
+ps10 wide events Zg=50: G2/G1 0.009 G3/G1 0.000, 279 s
+ps10 wide events Zg=300: G2/G1 0.019 G3/G1 0.001, 349 s
+ps10 wide events Zg=550: G2/G1 0.058 G3/G1 0.006, 421 s
+ps10 wide events Zg=800: G2/G1 0.118 G3/G1 0.019, 500 s
+ps10 wide events Zg=1050: G2/G1 0.182 G3/G1 0.041, 600 s
+ps10 wide events Zg=1300: G2/G1 0.243 G3/G1 0.072, 707 s
+ps10 wide events Zg=1550: G2/G1 0.306 G3/G1 0.113, 797 s
+ps10 wide events Zg=1800: G2/G1 0.368 G3/G1 0.163, 914 s
+ps10: done in 1011 s

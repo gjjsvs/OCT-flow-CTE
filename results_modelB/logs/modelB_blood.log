@@ -1,0 +1,14 @@
+blood n=1 plane 1/100, 43 s
+blood n=1 plane 21/100, 57 s
+blood n=1 plane 41/100, 100 s
+blood n=1 plane 61/100, 173 s
+blood n=1 plane 81/100, 260 s
+blood wide events Zg=50: G2/G1 0.053 G3/G1 0.001, 387 s
+blood wide events Zg=300: G2/G1 0.175 G3/G1 0.017, 463 s
+blood wide events Zg=550: G2/G1 0.492 G3/G1 0.106, 549 s
+blood wide events Zg=800: G2/G1 0.829 G3/G1 0.289, 656 s
+blood wide events Zg=1050: G2/G1 1.103 G3/G1 0.541, 758 s
+blood wide events Zg=1300: G2/G1 1.375 G3/G1 0.880, 866 s
+blood wide events Zg=1550: G2/G1 1.506 G3/G1 1.198, 987 s
+blood wide events Zg=1800: G2/G1 1.602 G3/G1 1.530, 1101 s
+blood: done in 1202 s

@@ -1,0 +1,11 @@
+ps10 real: plane 1/100 Z=20 um, 32 s
+ps10 real: plane 11/100 Z=220 um, 33 s
+ps10 real: plane 21/100 Z=420 um, 38 s
+ps10 real: plane 31/100 Z=620 um, 46 s
+ps10 real: plane 41/100 Z=820 um, 59 s
+ps10 real: plane 51/100 Z=1020 um, 80 s
+ps10 real: plane 61/100 Z=1220 um, 106 s
+ps10 real: plane 71/100 Z=1420 um, 135 s
+ps10 real: plane 81/100 Z=1620 um, 170 s
+ps10 real: plane 91/100 Z=1820 um, 210 s
+ps10: done in 249 s
