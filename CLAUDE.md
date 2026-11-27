@@ -1,0 +1,54 @@
+# CLAUDE.md: OCT flow decorrelation under multiple scattering
+
+Project goal: a physical model of the OCT signal with multiple scattering and flow, and a validated inversion that
+reconstructs the flow profile in blood to about 2 mm depth from g(tau) curves (A-lines up to 6 mm). The coherence-gated
+Monte Carlo (`mc_gated.py`) is the validation standard; the EHF/Rytov model (with real phase function) is the baseline
+inversion model; large-angle models (candidates A-D in HANDOVER.md) are to be benchmarked against the gated MC.
+
+Read HANDOVER.md first (history, results, open choices). The full discussion is in the Claude artifact
+https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
+
+## Environment (HPZ4Calculator, Windows 11, RTX 3090 24 GB, 12 cores)
+- Activate: `call D:\users\Gijs\Flow\env.bat` (Miniforge env `D:\Users\Gijs\Flow\flowenv`: Python 3.12, NumPy 2.5,
+  SciPy 1.17, Matplotlib 3.11, CuPy 14.2, CUDA runtime 13.2). `check_env.bat` writes env_report.txt.
+- No fork on Windows: parallel fits run as separate processes (see run_mcG12.py, `--jobs`), not multiprocessing pools
+  that rely on fork.
+- GPU memory: gated MC batch 16384 is safe; 32768 was used for the plane-crossing estimator. Lean dtypes in
+  `_walks_track` (float32/int16/uint8) are deliberate.
+- Batch files: CRLF, `@echo off`, `call D:\users\Gijs\Flow\env.bat || (pause & exit /b 1)`, `cd /d "%~dp0"`, end with `pause`.
+- Long runs: write logs to `results_*/logs`, check progress there; do not start a second GPU job while one is running.
+
+## Current code
+| file | role |
+|---|---|
+| `mc_gated.py` | Coherence-gated MC, class `MCG`; junction estimator (`run`, default `estimator='track'`, `cap_deg`), NEE (`run_nee`, failed, kept for reference) |
+| `run_mc_gated.py` | CLI for MCG (--media --nphot --batch --bottom --gk-alpha --dlam --dzj --cap-deg --zgmax --out --check --pconst --cpu) |
+| `ehf_fast.py` | 3D paraxial EHF with real phase function (20-Gaussian kernel), plane velocity v(Z) |
+| `ehf_backscatter.py` | EHF with angle-dependent backscatter lobe (`EHFback`, `panel_nodes`) |
+| `invert_global.py` | Global B-spline LM inversion with depth continuation (--zfit) |
+| `iterate_lobe.py` | Iterated lobe correction of gated data, then refit |
+| `peel_real.py` | Layer peeling (unstable on gated data; reference only) |
+| `run_mcG12.py/.bat` | 12 mm gated MC (gates to 6 mm) + fits + plots |
+| `plot_mc_gated.py`, `plot_invgated.py`, `plot_mcG12_fits.py` | Figures |
+| `mc_transport.py`, `mc_stageC.py`, `phasefn.py`, `ehf_core.py` | Plane-model MC (fixed turnaround, no gate), phase functions, older EHF |
+
+## Conventions
+- Units: um, us, um/s internally; v_max = 5 mm/s, channel 2 mm, w0 = 30 um, focus 1000 um, lambda 1.31 um, n = 1.326.
+- Media tags: ps1, ps5, ps10 (4 um PS Mie), blood (GK; alpha 0.49 in the gated runs), suffixes _static, _pconst, _zg<..>, _cap<..>.
+- Symbols (keep consistent): G(Z,tau) = <i(t) i*(t+tau)>, g = G/G(0); Z_g = L/(2n) gate depth; z_m turnaround depth;
+  gamma path, e event, l EHF layer, j plane; Omega path Doppler frequency; x_d = -v(Z) tau; p phase function per sr.
+- Errors are reported as median (rms) of v_est - v_true in % of v_max per depth band 0-0.5 / 0.5-1 / 1-1.5 / 1.5-2 mm.
+
+## Validation habits
+- Every new estimator or model: single-scattering / analytic limit first (`--check`), then compare with the previous
+  estimator on the same walks, then with the EHF where it should hold.
+- Converge quadratures (refine until the result stops changing) before reporting a number.
+- Inversions: score against the true profile only; report chi2/n of the fit and of the true profile.
+- Write a SUMMARY_*.md in each results folder with the numbers and the caveats.
+- Commit to git after each validated step; do not overwrite results that earlier summaries cite.
+
+## Style
+- No emojis, no exclamation marks; candour about errors, including own earlier mistakes.
+- References: give them for scientific claims, never invent one, verify each (DOI or publisher page) before citing.
+- Introduce symbols on first use and keep them consistent with the list above.
+- Ask Gijs before choices that change the physics or cost hours of GPU time (cap angle, backdrop, run length).
