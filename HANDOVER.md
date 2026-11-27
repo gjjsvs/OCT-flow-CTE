@@ -278,7 +278,7 @@ Error, % of v_max, median per band (0-0.5 / 0.5-1 / 1-1.5 / 1.5-2 mm), global fi
 The remainder is the coherence gate (oblique paths assigned too deep). Peeling on gated data is unstable.
 Full tables: results_invgated/SUMMARY_invgated.md.
 
-### 12 mm run (ready, not yet run): `run_mcG12.bat` -> `run_mcG12.py --jobs 6`
+### 12 mm run (done 26 Nov, see below and results_mcG12/SUMMARY_*.md): `run_mcG12.bat` -> `run_mcG12.py --jobs 6`
 Gated MC for blood, PS 5, PS 10 with gates to 6 mm (paths to 12 mm), matched backdrop, track estimator, 15 deg cap,
 batch 16384, into results_mcG12; then parallel global fits (results_mcG12/fits), the lobe iteration for PS, and
 plot_mcG12_fits.py. With a transparent backdrop the gates <= 2 mm are unaffected by the extension.
@@ -297,6 +297,60 @@ plot_mcG12_fits.py. With a transparent backdrop the gates <= 2 mm are unaffected
    the gated MC.
 4. Static diffusely scattering backdrop (`--bottom static`) once the matched case is understood.
 5. Faster lobe quadrature if the lobe EHF is used inside the fit rather than as an iterated correction.
+
+## Update 27 Nov 2026 (Claude): large-angle candidates A-C (results_models/SUMMARY_models.md)
+
+Choices (Gijs): A both versions (exact for a quadratic structure function, Gaussian-cumulant with the real kernel); B split
+at 60 deg, n <= 3 wide events; C full CTE solver. Reference: 12 mm gated MC (results_mcG12, `_zg6000_cap15`, 15 deg cap);
+the 4 mm run (results_mcG) under-samples the far end of the channel for blood and PS 10.
+
+### Models
+- A (`ehf_delay.py`, `run_model_a.py` -> results_modelA): paraxial EHF plus the small-angle path delay
+  sigma = 1/2 int theta_s^2 dz on each leg, so the gate selects L = 2 z_m + 2 sigma. Per start separation xi, mean and
+  variance of the delay from the Rytov generating function; delay density Gaussian (exact Riccati + FFT version for
+  quadratic b); G(Z_g) = int dz_m D(z_m, Z_g - z_m) with the coherence window.
+- B (`model_b.py`, `run_model_b.py` -> results_modelB): n = 1 is A with b_<60; 2 and 3 wide events (> 60 deg) by QMC
+  with paraxially dressed legs, Doppler phase at the wide events, leg decorrelation and beam transit factors.
+  Normalised to the EHF (K = 1.0002).
+- C (`model_c.py`, `SlabCTE`): discrete ordinates in transverse Fourier kappa and path-length Fourier omega.
+  n = 1 matches the EHF to 5-9 %, but n = 2 depends on the azimuth count (ray effects: e^{-i kappa.s_perp l} with
+  kappa l ~ 200 does not cancel as J0 does on a discrete azimuth set; slab/B 3.9-11.7 at 16 azimuths, 0.6-2.4 at 96).
+  Paused by Gijs. Options: P_N in azimuth, or a QMC path integral to all orders.
+
+### Forward results (results_models/models_forward_mcG12.*), rate model / gated MC
+| medium | Z_g (um) | EHF | A | B |
+|---|---|---|---|---|
+| PS 5 | 1000 / 1600 / 1900 | 1.03 / 1.18 / 1.63 | 0.99 / 0.98 / 1.11 | 1.01 / 1.00 / 1.11 |
+| PS 10 | 700 / 1000 / 1300 / 1900 | 1.07 / 1.06 / 0.90 / 2.17 | 1.13 / 1.20 / 1.11 / 1.10 | 1.13 / 1.20 / 1.09 / 1.07 |
+| blood | 1000 / 1600 / 1900 | 1.37 / 1.21 / 2.72 | 1.49 / 1.50 / 1.41 | 1.38 / 1.24 / 1.31 |
+The path delay removes the far-wall rate excess of the EHF; mid-channel in PS 10 and blood A and B raise the rate above
+the MC (also with the exact quadratic delay, so not an artefact of the cumulant approximation). Signal: in blood B reaches
+0.67 (1 mm) and 0.31 (1.9 mm) of the MC, PS 10 0.6 at 1.9 mm; B under-weights multi-wide paths by ~30 % in PS 5 at
+1.7 mm, and its series does not converge in blood (G3/G1 ~ G2/G1 ~ 1.2-1.6). Neither A nor B contains enough large-angle
+scattering.
+
+### Inversions (`iterate_model.py`, results_modelfits, results_models/model_fits.*)
+Additive correction D = |g_model| - |g_EHF| at the current estimate (start: plain-EHF fit), refit of |g| - D with the
+plain EHF, 2 iterations. (A ratio correction, as in iterate_lobe.py, reached its clip value 10 in blood; abandoned.)
+Error, % of v_max, median per band (0-0.5 / 0.5-1 / 1-1.5 / 1.5-2 mm); chi2/n of the true profile:
+| case | plain EHF | EHF + lobe | A | B |
+|---|---|---|---|---|
+| PS 5 | -9.4 / -12.1 / -6.1 / +49.2 (68) | -4.4 / -4.7 / -5.0 / +8.5 | -9.0 / -10.7 / -8.0 / +55.9 (44) | -8.8 / -10.7 / -8.6 / +56.6 (38) |
+| PS 10 (to 1.3 mm) | -6.2 / -10.3 / -7.1 / - (13.7) | -1.8 / -7.8 / -4.3 / - | -5.4 / -11.8 / -12.4 / - (24.5) | -5.2 / -11.8 / -11.6 / - (23.5) |
+| blood (to 2 mm) | -3.4 / -18.0 / -13.3 / +29.0 (228) | - | -2.6 / -21.5 / -23.9 / +7.7 (429) | -2.7 / -17.6 / -33.3 / +21.7 (264) |
+A and B do not improve the retrieval; EHF + lobe remains the best for PS. The PS 5 iteration oscillates at the far wall
+(1.5-2 mm: -12 % at it1, +56 % at it2), not converged.
+
+### Code added 26-27 Nov
+`ehf_delay.py`, `run_model_a.py`, `model_b.py`, `run_model_b.py`, `model_c.py`, `iterate_model.py`
+(<A|B> <medium> <start npz> <nit> [--zfit --stride --procs --src --tag --out --dzc]), `plot_models_fwd.py`,
+`plot_model_fits.py`. Typecheck: `uvx pyright` (pyrightconfig.json, 0 errors).
+
+### Open next steps (27 Nov)
+1. Large-angle multiple scattering is still missing (signal deficit and mid-channel rates in PS 10 and blood): a model to
+   all orders in wide events (QMC path integral, or C with P_N in azimuth).
+2. Damped or converged iteration for PS 5 at the far wall; or a lobe + A combination for PS.
+3. Items 1, 4, 5 of the 26 Nov list (cap angle, static backdrop, faster lobe quadrature) remain open.
 
 ### Working arrangement from here
 Recommended: Claude Code on HPZ4Calculator in this folder (it can run the .bat/.py jobs and read logs directly; see
