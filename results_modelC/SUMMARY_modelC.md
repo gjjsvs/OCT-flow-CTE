@@ -105,3 +105,10 @@ python compare_orders_c.py                 # -> results_modelC/orders_C_vs_MC.md
 Run inside the activated environment (`call D:\users\Gijs\Flow\env.bat`); a bare `flowenv\python.exe` from PowerShell
 crashed with 0xC06D007F (delay-load procedure not found) at the first NumPy matrix product: without activation
 `flowenv\Library\bin` (MKL BLAS) is not on PATH. Not related to the 260-character path limit.
+
+## Later correction (27 Nov, theta_c scan)
+
+The PS reading above ("orders n >= 2 about 1/3 too weak relative to n = 1", hypotheses (a) and (b)) is wrong. On the
+absolute power scale (MC single-scattering normalisation, no fitted factor) the n = 1 term is 1.2-1.5 times the MC,
+because of the Mie backscatter lobe, while the multi-wide terms are 0.9-1.0 at theta_c = 30 deg. The one-scale power
+ratios in this file (MC / EHF over 100-200 um) absorbed that factor. See SUMMARY_thc_scan.md.

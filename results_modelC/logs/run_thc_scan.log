@@ -1,0 +1,13 @@
+n1 exit codes {('ps5', 20.0): 0, ('ps5', 30.0): 0, ('ps5', 60.0): 0, ('ps5', 45.0): 0, ('ps10', 20.0): 0, ('ps10', 30.0): 0, ('ps10', 60.0): 0, ('ps10', 45.0): 0, ('blood', 20.0): 0, ('blood', 45.0): 0, ('blood', 30.0): 0, ('blood', 60.0): 0} ; wide exit code 0 ; 2234 s
+ps5_th60: combined
+ps10_th60: combined
+blood_th60: combined
+ps5_th45: combined
+ps10_th45: combined
+blood_th45: combined
+ps5_th30: combined
+ps10_th30: combined
+blood_th30: combined
+ps5_th20: combined
+ps10_th20: combined
+blood_th20: combined

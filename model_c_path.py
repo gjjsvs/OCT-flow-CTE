@@ -16,7 +16,12 @@ deposited at Z_g = L/2, L = z1 + Sum l_i + zn (in/out legs vertical and undelaye
 Decorrelation per score (as B.G): cos(k tau P_n) gamma_end(z1) gamma_end(zn) Prod gamma_mid(leg), with
   P_n = Sum_{i=1..n} (s_{i,x} - s_{i-1,x}) v(z_i),  s_0 = down, s_n = up.
 Chains die when they leave 0 <= z <= zmed (transparent top and matched bottom) or when L can no longer be <= Lmax.
-n = 1 is not computed here (model A with b_<theta_c, from run_model_b.py / ehf_delay).
+n = 1 is not computed here (model A with b_<theta_c: ehf_delay, see run_model_c.py).
+
+Frozen paths (for inversion): the chain geometry and the tau = 0 weights W do not depend on v(z) or tau. run(nstore=...)
+records the first nstore chains (vertex depths, outgoing direction x-components, leg lengths, scores);
+prune_paths keeps the scores that carry a fraction frac of the weight per Z_g bin; eval_paths evaluates G(Z_g, tau)
+for any v(z) from the stored paths (deterministic and smooth in v; P is linear in v).
 """
 import math
 import numpy as np
@@ -29,6 +34,8 @@ try:
     HAVE_CUPY = True
 except Exception:                                     # pragma: no cover
     cp = None; HAVE_CUPY = False
+
+PATH_KEYS = ('gid', 'n', 'z', 'ell', 'sxo', 'W', 'Zg')
 
 
 class WidePaths:
@@ -51,7 +58,7 @@ class WidePaths:
         u = np.linspace(0, 1, 2 ** 17)
         self.inv_th = xp.asarray(np.interp(u, cdf / cdf[-1], thw))
         # velocity table (1 um)
-        zv = np.arange(0, zmed + 1.0, 1.0); self.v_tab = xp.asarray(vfun(zv)); self.dzv = 1.0
+        self.dzv = 1.0; self.zv = np.arange(0, zmed + 1.0, 1.0); self.v_tab = xp.asarray(vfun(self.zv))
         # dressed intensity table and kappa weights
         self.I_tab = xp.asarray(WE.D.I); self.dzI = WE.D.dz
         kk = WE.D.kap; self.kap = xp.asarray(kk); self.wk = xp.asarray(np.gradient(kk) * kk / (2 * math.pi))
@@ -67,8 +74,8 @@ class WidePaths:
             return tab[i0] * (1 - f) + tab[i0 + 1] * f
         return tab[i0] * (1 - f)[:, None] + tab[i0 + 1] * f[:, None]
 
-    def _v(self, z):
-        return self._lin(self.v_tab, z, self.dzv)
+    def _v(self, z, vtab=None):
+        return self._lin(self.v_tab if vtab is None else vtab, z, self.dzv)
 
     def _p(self, c):
         return self._lin(self.p_th, self.xp.arccos(self.xp.clip(c, -1, 1)), self.dth)
@@ -85,6 +92,31 @@ class WidePaths:
             out[s] = (self._lin(self.I_tab, z1[s], self.dzI) * self._lin(self.I_tab, zn[s], self.dzI) * J
                       * self.wk[None, :]).sum(axis=1)
         return out
+
+    def lge_table(self, vfun, taus):
+        """log gamma_end(z, tau) on zg_tab for the in/out leg to a wide event at depth z (= log of WE._gamma_end)."""
+        WE = self.WE; zz = WE.zz; dz = zz[1] - zz[0]; vz = vfun(zz); ze = self.zg_tab; ve = vfun(ze)
+        m = zz[None, :] <= ze[:, None]
+        out = np.zeros((len(ze), len(taus)))
+        for it, t in enumerate(taus):
+            if t == 0:
+                continue
+            integ = (WE.bf0 - WE._b(t * (ve[:, None] - vz[None, :]))) * m
+            out[:, it] = -WE.mus * integ.sum(axis=1) * dz - (ve * t) ** 2 / (2 * WE.w0 ** 2)
+        return out
+
+    def _lgm(self, za, zb, ell, sx, tau, vtab=None):
+        """log gamma_mid of legs za -> zb (length ell, direction x-component sx) at lag tau; (n,) or (n, ntau)."""
+        xp = self.xp
+        tl = (xp.arange(self.nleg) + 0.5) / self.nleg
+        zl = za[:, None] + (zb - za)[:, None] * tl[None, :]
+        dv = xp.abs(self._v(zb, vtab)[:, None] - self._v(zl.ravel(), vtab).reshape(zl.shape))
+        cs = xp.sqrt(xp.clip(1 - sx ** 2, 0, 1))
+        if getattr(tau, 'ndim', 0) == 0:
+            r = tau * dv * cs[:, None]
+            return -self.mus * ell * (self.bf0 - self._b(r.ravel()).reshape(r.shape)).mean(axis=1)
+        r = tau[None, None, :] * (dv * cs[:, None])[:, :, None]
+        return -self.mus * ell[:, None] * (self.bf0 - self._b(r.ravel()).reshape(r.shape)).mean(axis=1)
 
     def _sample_dir(self, s, rng):
         """New direction at wide angle from s (n, 3), azimuth uniform, theta from the wide inverse CDF."""
@@ -103,28 +135,30 @@ class WidePaths:
         out = xp.stack([nx, ny, nz], 1)
         return out / xp.linalg.norm(out, axis=1, keepdims=True)
 
+    def _host(self, a):
+        return cp.asnumpy(a) if self.xp is not np else a
+
     # ------------------------------------------------------------------ run
-    def run(self, taus, nchain=2 ** 22, batch=2 ** 16, Lmax=4100.0, dZ=10.0, nclass=3, nmax=400, seed=1,
-            mix=0.5, log=None):
+    def run(self, taus, nchain=2 ** 24, batch=2 ** 16, Lmax=4100.0, dZ=10.0, nclass=3, nmax=400, seed=1,
+            mix=0.5, nstore=0, log=None):
         """Returns dict: Zc (bin centres), H (nclass, ntau, nbin) G per unit Z_g for orders 2, 3, ..., >= nclass+1,
-        Hb (nbatch, nclass, nbin) tau = 0 per batch (for errors), nscore, mean order."""
-        xp = self.xp; WE = self.WE
+        Hb (nbatch, nclass, nbin) tau = 0 per batch (for errors), mean order; with nstore > 0 also 'paths' (the first
+        nstore chains, rounded up to whole batches, sorted by chain and vertex) and Hs (H of those chains only)."""
+        xp = self.xp
         taus = np.asarray(taus, float); nt = len(taus)
         tau_d = xp.asarray(taus)
-        # gamma_end table (z, tau), log
-        ge = np.stack([WE._gamma_end(self.zg_tab, t) if t > 0 else np.ones(len(self.zg_tab)) for t in taus], 1)
-        lge = xp.asarray(np.log(np.maximum(ge, 1e-300)))
+        lge = xp.asarray(self.lge_table(self.vfun, taus))
         edges0 = -dZ / 2; nb = int(math.floor((Lmax / 2 - edges0) / dZ))
         Zc = edges0 + dZ * (np.arange(nb) + 0.5)
-        H = xp.zeros((nclass, nt, nb)); nbat = int(math.ceil(nchain / batch))
+        H = xp.zeros((nclass, nt, nb)); Hs = xp.zeros((nclass, nt, nb))
+        nbat = int(math.ceil(nchain / batch)); nsb = int(math.ceil(nstore / batch)) if nstore > 0 else 0
         Hb = np.zeros((nbat, nclass, nb))
+        rec = []
         rng = cp.random.default_rng(seed) if xp is not np else np.random.default_rng(seed)
         lam = self.muw; zs = self.zmed
-        tl = (xp.arange(self.nleg) + 0.5) / self.nleg
-        tot_scores = 0; ord_w = 0.0; w_sum = 0.0
+        ord_w = 0.0; w_sum = 0.0
         for ib in range(nbat):
-            n = batch
-            # z1 from the mixture density f
+            n = batch; store = ib < nsb
             u = rng.random(n); pick = rng.random(n) < mix
             z1 = xp.where(pick, u * zs, -xp.log1p(-u * (1 - math.exp(-lam * zs))) / lam)
             f = mix / zs + (1 - mix) * lam * xp.exp(-lam * z1) / (1 - math.exp(-lam * zs))
@@ -135,6 +169,9 @@ class WidePaths:
             idx = xp.arange(n)
             w0 = 1.0 / (f * self.ppi)
             Hbat = xp.zeros((nclass, nb))
+            if store:
+                rec.append([self._host(a) for a in (idx + ib * batch, xp.ones(n, xp.int32), z1, xp.zeros(n), s[:, 0],
+                                                     xp.zeros(n), xp.zeros(n))])
             for order in range(2, nmax + 1):
                 ell = -xp.log1p(-rng.random(len(idx))) / lam
                 zn = z + ell * s[:, 2]
@@ -144,16 +181,12 @@ class WidePaths:
                 sel = xp.nonzero(ok)[0]
                 idx, z1, f, w0, s, z, zn, x, y, Ls, P, lg, ell = (a[sel] for a in (idx, z1, f, w0, s, z, zn, x, y,
                                                                                      Ls, P, lg, ell))
-                # leg decorrelation (velocity relative to the leg's end)
-                zl = z[:, None] + (zn - z)[:, None] * tl[None, :]
-                dv = xp.abs(self._v(zn)[:, None] - self._v(zl.ravel()).reshape(zl.shape))
-                cs = xp.sqrt(xp.clip(1 - s[:, 0] ** 2, 0, 1))
-                r = tau_d[None, None, :] * (dv * cs[:, None])[:, :, None]
-                lg -= self.mus * ell[:, None] * (self.bf0 - self._b(r.ravel()).reshape(r.shape)).mean(axis=1)
+                lg += self._lgm(z, zn, ell, s[:, 0], tau_d)                   # leg decorrelation
                 x = x + ell * s[:, 0]; y = y + ell * s[:, 1]; z = zn; Ls = Ls + ell
                 # score: final wide event into the up direction
                 cup = -s[:, 2]
                 wide = cup < self.cthc
+                Wall = xp.zeros(len(idx))
                 if bool(wide.any()):
                     k = xp.nonzero(wide)[0]
                     d = xp.sqrt(x[k] ** 2 + y[k] ** 2)
@@ -161,21 +194,94 @@ class WidePaths:
                     Zg = 0.5 * (Ls[k] + z[k])
                     bi = xp.floor((Zg - edges0) / dZ).astype(xp.int64)
                     W = xp.where(bi < nb, W, 0.0); bi = xp.minimum(bi, nb - 1)     # drop scores past the last bin
+                    Wall[k] = W
                     ph = P[k] - s[k, 0] * self._v(z[k])
                     lgt = lg[k] + self._lin(lge, z1[k], 5.0) + self._lin(lge, z[k], 5.0)
                     Wt = W[:, None] * xp.exp(lgt) * xp.cos(K0 * tau_d[None, :] * ph[:, None])
                     c = min(order, nclass + 1) - 2
                     for it in range(nt):
-                        H[c, it] += xp.bincount(bi, weights=Wt[:, it], minlength=nb)
+                        h = xp.bincount(bi, weights=Wt[:, it], minlength=nb)
+                        H[c, it] += h
+                        if store:
+                            Hs[c, it] += h
                     Hbat[c] += xp.bincount(bi, weights=W, minlength=nb)
-                    tot_scores += len(k); ord_w += float((W * order).sum()); w_sum += float(W.sum())
+                    ord_w += float((W * order).sum()); w_sum += float(W.sum())
                 # next wide event
                 sn = self._sample_dir(s, rng)
+                if store:
+                    rec.append([self._host(a) for a in (idx + ib * batch, xp.full(len(idx), order, xp.int32), z, ell,
+                                                         sn[:, 0], Wall, 0.5 * (Ls + z))])
                 P = P + (sn[:, 0] - s[:, 0]) * self._v(z)
                 s = sn
-            Hb[ib] = (cp.asnumpy(Hbat) if xp is not np else Hbat) / (batch * dZ)
-            if log and (ib % 8 == 0 or ib == nbat - 1):
-                log(f'batch {ib + 1}/{nbat}, scores {tot_scores}')
-        Hn = (cp.asnumpy(H) if xp is not np else H) / (nbat * batch * dZ)
-        return dict(Zc=Zc, H=Hn, Hb=Hb, taus=taus, nscore=tot_scores, mean_order=ord_w / max(w_sum, 1e-300),
-                    wide_frac=self.wide_frac, one_minus_bf0=1 - self.bf0)
+            Hb[ib] = self._host(Hbat) / (batch * dZ)
+            if log and (ib % 16 == 0 or ib == nbat - 1):
+                log(f'batch {ib + 1}/{nbat}')
+        out = dict(Zc=Zc, H=self._host(H) / (nbat * batch * dZ), Hb=Hb, taus=taus,
+                   mean_order=ord_w / max(w_sum, 1e-300), wide_frac=self.wide_frac, dZ=dZ, edges0=edges0, nb=nb)
+        if nsb:
+            cols = [np.concatenate([r[i] for r in rec]) for i in range(7)]
+            o = np.lexsort((cols[1], cols[0]))
+            dt = (np.int64, np.int32, np.float32, np.float32, np.float32, np.float64, np.float32)
+            out['paths'] = {kk: cols[i][o].astype(dt[i]) for i, kk in enumerate(PATH_KEYS)}
+            out['paths']['nchain'] = nsb * batch
+            out['Hs'] = self._host(Hs) / (nsb * batch * dZ)
+        return out
+
+    # ------------------------------------------------------------------ frozen paths
+    @staticmethod
+    def prune_paths(paths, edges0, dZ, nb, frac=0.999):
+        """Keep, per Z_g bin, the largest scores carrying a fraction frac of the tau = 0 weight (rescaled to the bin
+        total); drop chain vertices after a chain's last kept score and chains without one."""
+        W = paths['W']; bi = np.clip(np.floor((paths['Zg'] - edges0) / dZ).astype(np.int64), 0, nb - 1)
+        sc = np.nonzero(W > 0)[0]
+        o = sc[np.lexsort((-W[sc], bi[sc]))]                    # by bin, then descending weight
+        b = bi[o]; w = W[o]
+        tot = np.bincount(b, weights=w, minlength=nb)
+        start = np.searchsorted(b, np.arange(nb))
+        cs = np.cumsum(w); base = np.where(start > 0, cs[np.maximum(start - 1, 0)], 0.0)
+        within = cs - base[b]                                    # cumulative weight within the bin
+        keep_o = (within - w) < frac * tot[b]                    # include the score that crosses frac
+        kept = np.bincount(b[keep_o], weights=w[keep_o], minlength=nb)
+        scale = np.where(kept > 0, tot / np.maximum(kept, 1e-300), 0.0)
+        keep = np.zeros(len(W), bool); keep[o[keep_o]] = True
+        Wn = np.where(keep, W * scale[bi], 0.0)
+        first = np.r_[True, paths['gid'][1:] != paths['gid'][:-1]]
+        ch = np.cumsum(first) - 1
+        last = np.zeros(ch[-1] + 1, np.int64)
+        np.maximum.at(last, ch[keep], paths['n'][keep])
+        ret = paths['n'] <= last[ch]
+        out = {kk: paths[kk][ret] for kk in PATH_KEYS}
+        out['W'] = Wn[ret]; out['nchain'] = paths['nchain']
+        return out
+
+    def eval_paths(self, paths, vfun, taus, edges0, dZ, nb, nclass=3):
+        """G(Z_g, tau) per unit Z_g from stored paths for flow profile vfun: (nclass, ntau, nb), as run()['H']."""
+        xp = self.xp
+        taus = np.asarray(taus, float)
+        vtab = xp.asarray(vfun(self.zv))
+        lge = xp.asarray(self.lge_table(vfun, taus))
+        gid = xp.asarray(paths['gid']); n = xp.asarray(paths['n'])
+        z = xp.asarray(paths['z'], dtype=xp.float64); ell = xp.asarray(paths['ell'], dtype=xp.float64)
+        sxo = xp.asarray(paths['sxo'], dtype=xp.float64); W = xp.asarray(paths['W'])
+        first = xp.concatenate([xp.ones(1, bool), gid[1:] != gid[:-1]])
+        pos = xp.arange(len(z)); st = xp.nonzero(first)[0][xp.cumsum(first) - 1]       # chain start index
+        prev = xp.maximum(pos - 1, 0)
+        sprev = xp.where(first, 0.0, sxo[prev])                  # x-component of the incoming direction
+        v = self._v(z, vtab)
+        a = (sxo - sprev) * v
+        ca = xp.cumsum(a); A = ca - (ca[st] - a[st])             # segmented inclusive cumsum
+        Psc = (A - a) - sprev * v                                # Doppler path variable of a score at this vertex
+        sc = xp.nonzero(W > 0)[0]
+        z1 = z[st]
+        bi = xp.clip(xp.floor((xp.asarray(paths['Zg'], dtype=xp.float64)[sc] - edges0) / dZ).astype(xp.int64), 0, nb - 1)
+        cls = xp.minimum(n[sc], nclass + 1) - 2
+        key = cls * nb + bi
+        za = z[prev]
+        out = np.zeros((nclass, len(taus), nb))
+        for it, t in enumerate(taus):
+            lgm = xp.where(first, 0.0, self._lgm(za, z, ell, sprev, float(t), vtab))
+            cl = xp.cumsum(lgm); Lc = cl - (cl[st] - lgm[st])
+            lgt = Lc[sc] + self._lin(lge[:, it], z1[sc], 5.0) + self._lin(lge[:, it], z[sc], 5.0)
+            wt = W[sc] * xp.exp(lgt) * xp.cos(K0 * t * Psc[sc])
+            out[:, it, :] = self._host(xp.bincount(key, weights=wt, minlength=nclass * nb)).reshape(nclass, nb)
+        return out / (paths['nchain'] * dZ)

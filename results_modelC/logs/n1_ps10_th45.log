@@ -1,0 +1,6 @@
+ps10 thc 45 n=1 plane 1/100, 109 s
+ps10 thc 45 n=1 plane 21/100, 117 s
+ps10 thc 45 n=1 plane 41/100, 145 s
+ps10 thc 45 n=1 plane 61/100, 191 s
+ps10 thc 45 n=1 plane 81/100, 256 s
+ps10 thc 45 n=1 done in 338 s

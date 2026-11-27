@@ -380,3 +380,30 @@ discrete azimuths that failed.
    in/out legs for n >= 2, (c) exact kinematics (angle saturation) of the legs for the rate.
 3. Earlier items remain open: damped iteration for PS 5 at the far wall, lobe + A for PS, cap angle, static backdrop,
    faster lobe quadrature.
+
+## Update 27 Nov 2026, evening (Claude Code): theta_c scan of model C (results_modelC/SUMMARY_thc_scan.md)
+
+- Split angle theta_c = 60 / 45 / 30 / 20 deg for PS 5, PS 10 and blood. `run_model_c.py` now computes the n = 1 term
+  itself (model A with b_<theta_c; 12 CPU jobs) and runs the chains on the GPU: 37 min in total.
+- Power is now compared on the absolute scale, from the MC's single-scattering normalisation, with no fitted factor.
+  The earlier one-scale comparisons (MC / EHF over 100-200 um) absorbed a factor 0.81 / 0.74 / 1.10 (PS 5 / PS 10 /
+  blood) of the absolute scale.
+- Blood: the 30-60 deg paraxial band caused the rate excess and the signal deficit. At 30 deg the rate is 1.01-1.13
+  times the MC and the absolute signal 0.90-1.01, from 0.1 to 1.9 mm (60 deg: 1.20-1.35 and 0.54-0.92). At 20 deg the
+  rate is 0.94-1.04. The order mix matches the MC tally.
+- PS: the remaining excess is the n = 1 term (1.2-1.5 times the MC, the Mie backscatter lobe for light within the
+  forward cone). The multi-wide terms are 0.9-1.0 at 30 deg. This corrects the earlier reading of a "multi-wide
+  deficit". PS 10 mid-channel rate: 1.21 (60 deg) -> 1.06 (30) -> 0.96 (20).
+- Not converged in theta_c: from 30 to 20 deg the blood rate drops by another 7-10 %. The statistical error at 20 deg is
+  2-5 % (up to 14 %) with 2^24 chains.
+- Frozen-path libraries (2^22 chains, pruned to 99.9 %) are in results_modelC/paths (2.2 GB, git-ignored, reproducible
+  from the seed). `WidePaths.eval_paths(paths, vfun, taus, ...)` gives G(Z_g, tau) for any v(z). Validated against the run
+  to 3e-5 unpruned and 8e-4 pruned.
+
+### Open next steps (27 Nov, evening)
+1. Settle convergence in theta_c: a quieter 20 deg run (2^26 chains, or variance reduction for the heavy-tailed scores)
+   and 15 deg. Ask Gijs about GPU time.
+2. PS: apply the backscatter-lobe correction (ehf_backscatter.py) to the n = 1 term within the forward cone.
+3. Inversion with C: frozen-path G_wide(v) with an analytic Jacobian inside invert_global.py. The bottleneck is the n = 1
+   term (model A, 5-8 min CPU per evaluation); options are a faster delay quadrature, the fixed-correction iteration of
+   iterate_model.py, or scoring n = 1 from the same chains.

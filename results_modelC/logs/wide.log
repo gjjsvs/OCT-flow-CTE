@@ -1,0 +1,240 @@
+ps5_th60: mu_w 0.1641/mm, wide fraction 0.03283 (1 - b_f(0) = 0.03283)
+ps5_th60: batch 1/256, 111 s
+ps5_th60: batch 17/256, 114 s
+ps5_th60: batch 33/256, 116 s
+ps5_th60: batch 49/256, 119 s
+ps5_th60: batch 65/256, 121 s
+ps5_th60: batch 81/256, 124 s
+ps5_th60: batch 97/256, 126 s
+ps5_th60: batch 113/256, 129 s
+ps5_th60: batch 129/256, 132 s
+ps5_th60: batch 145/256, 134 s
+ps5_th60: batch 161/256, 137 s
+ps5_th60: batch 177/256, 140 s
+ps5_th60: batch 193/256, 143 s
+ps5_th60: batch 209/256, 145 s
+ps5_th60: batch 225/256, 148 s
+ps5_th60: batch 241/256, 151 s
+ps5_th60: batch 256/256, 153 s
+ps5_th60: library 5278212 -> 929166 vertices; max |eval - run| / max: unpruned 2.7e-05, pruned 6.0e-04
+ps5_th60: wide done in 157 s, mean wide order (n >= 2) 2.03
+ps10_th60: mu_w 0.3283/mm, wide fraction 0.03283 (1 - b_f(0) = 0.03283)
+ps10_th60: batch 1/256, 40 s
+ps10_th60: batch 17/256, 43 s
+ps10_th60: batch 33/256, 47 s
+ps10_th60: batch 49/256, 51 s
+ps10_th60: batch 65/256, 55 s
+ps10_th60: batch 81/256, 59 s
+ps10_th60: batch 97/256, 63 s
+ps10_th60: batch 113/256, 67 s
+ps10_th60: batch 129/256, 71 s
+ps10_th60: batch 145/256, 75 s
+ps10_th60: batch 161/256, 79 s
+ps10_th60: batch 177/256, 83 s
+ps10_th60: batch 193/256, 87 s
+ps10_th60: batch 209/256, 91 s
+ps10_th60: batch 225/256, 94 s
+ps10_th60: batch 241/256, 98 s
+ps10_th60: batch 256/256, 102 s
+ps10_th60: library 6374809 -> 2145488 vertices; max |eval - run| / max: unpruned 6.7e-06, pruned 4.9e-04
+ps10_th60: wide done in 108 s, mean wide order (n >= 2) 2.07
+blood_th60: mu_w 0.7342/mm, wide fraction 0.02098 (1 - b_f(0) = 0.02098)
+blood_th60: batch 1/256, 39 s
+blood_th60: batch 17/256, 45 s
+blood_th60: batch 33/256, 51 s
+blood_th60: batch 49/256, 57 s
+blood_th60: batch 65/256, 62 s
+blood_th60: batch 81/256, 68 s
+blood_th60: batch 97/256, 72 s
+blood_th60: batch 113/256, 76 s
+blood_th60: batch 129/256, 81 s
+blood_th60: batch 145/256, 86 s
+blood_th60: batch 161/256, 90 s
+blood_th60: batch 177/256, 95 s
+blood_th60: batch 193/256, 99 s
+blood_th60: batch 209/256, 104 s
+blood_th60: batch 225/256, 108 s
+blood_th60: batch 241/256, 112 s
+blood_th60: batch 256/256, 117 s
+blood_th60: library 9273275 -> 5289627 vertices; max |eval - run| / max: unpruned 3.5e-06, pruned 4.7e-04
+blood_th60: wide done in 127 s, mean wide order (n >= 2) 2.13
+ps5_th45: mu_w 0.2706/mm, wide fraction 0.05411 (1 - b_f(0) = 0.05411)
+ps5_th45: batch 1/256, 37 s
+ps5_th45: batch 17/256, 40 s
+ps5_th45: batch 33/256, 43 s
+ps5_th45: batch 49/256, 46 s
+ps5_th45: batch 65/256, 50 s
+ps5_th45: batch 81/256, 53 s
+ps5_th45: batch 97/256, 56 s
+ps5_th45: batch 113/256, 59 s
+ps5_th45: batch 129/256, 61 s
+ps5_th45: batch 145/256, 64 s
+ps5_th45: batch 161/256, 67 s
+ps5_th45: batch 177/256, 70 s
+ps5_th45: batch 193/256, 72 s
+ps5_th45: batch 209/256, 75 s
+ps5_th45: batch 225/256, 78 s
+ps5_th45: batch 241/256, 81 s
+ps5_th45: batch 256/256, 83 s
+ps5_th45: library 5923274 -> 1798517 vertices; max |eval - run| / max: unpruned 1.4e-05, pruned 6.1e-04
+ps5_th45: wide done in 88 s, mean wide order (n >= 2) 2.05
+ps10_th45: mu_w 0.5411/mm, wide fraction 0.05411 (1 - b_f(0) = 0.05411)
+ps10_th45: batch 1/256, 30 s
+ps10_th45: batch 17/256, 32 s
+ps10_th45: batch 33/256, 35 s
+ps10_th45: batch 49/256, 39 s
+ps10_th45: batch 65/256, 42 s
+ps10_th45: batch 81/256, 45 s
+ps10_th45: batch 97/256, 48 s
+ps10_th45: batch 113/256, 51 s
+ps10_th45: batch 129/256, 54 s
+ps10_th45: batch 145/256, 57 s
+ps10_th45: batch 161/256, 60 s
+ps10_th45: batch 177/256, 63 s
+ps10_th45: batch 193/256, 66 s
+ps10_th45: batch 209/256, 69 s
+ps10_th45: batch 225/256, 71 s
+ps10_th45: batch 241/256, 74 s
+ps10_th45: batch 256/256, 77 s
+ps10_th45: library 7772345 -> 3965629 vertices; max |eval - run| / max: unpruned 4.2e-06, pruned 5.3e-04
+ps10_th45: wide done in 83 s, mean wide order (n >= 2) 2.11
+blood_th45: mu_w 1.1796/mm, wide fraction 0.03370 (1 - b_f(0) = 0.03370)
+blood_th45: batch 1/256, 29 s
+blood_th45: batch 17/256, 34 s
+blood_th45: batch 33/256, 39 s
+blood_th45: batch 49/256, 44 s
+blood_th45: batch 65/256, 49 s
+blood_th45: batch 81/256, 54 s
+blood_th45: batch 97/256, 59 s
+blood_th45: batch 113/256, 63 s
+blood_th45: batch 129/256, 68 s
+blood_th45: batch 145/256, 73 s
+blood_th45: batch 161/256, 78 s
+blood_th45: batch 177/256, 83 s
+blood_th45: batch 193/256, 88 s
+blood_th45: batch 209/256, 93 s
+blood_th45: batch 225/256, 98 s
+blood_th45: batch 241/256, 103 s
+blood_th45: batch 256/256, 107 s
+blood_th45: library 12562123 -> 8664005 vertices; max |eval - run| / max: unpruned 9.7e-07, pruned 4.4e-04
+blood_th45: wide done in 125 s, mean wide order (n >= 2) 2.23
+ps5_th30: mu_w 0.5561/mm, wide fraction 0.11121 (1 - b_f(0) = 0.11123)
+ps5_th30: batch 1/256, 29 s
+ps5_th30: batch 17/256, 32 s
+ps5_th30: batch 33/256, 35 s
+ps5_th30: batch 49/256, 38 s
+ps5_th30: batch 65/256, 41 s
+ps5_th30: batch 81/256, 44 s
+ps5_th30: batch 97/256, 47 s
+ps5_th30: batch 113/256, 49 s
+ps5_th30: batch 129/256, 52 s
+ps5_th30: batch 145/256, 55 s
+ps5_th30: batch 161/256, 58 s
+ps5_th30: batch 177/256, 60 s
+ps5_th30: batch 193/256, 63 s
+ps5_th30: batch 209/256, 66 s
+ps5_th30: batch 225/256, 69 s
+ps5_th30: batch 241/256, 72 s
+ps5_th30: batch 256/256, 75 s
+ps5_th30: library 7649360 -> 3721255 vertices; max |eval - run| / max: unpruned 7.9e-06, pruned 8.0e-04
+ps5_th30: wide done in 81 s, mean wide order (n >= 2) 2.14
+ps10_th30: mu_w 1.1123/mm, wide fraction 0.11121 (1 - b_f(0) = 0.11123)
+ps10_th30: batch 1/256, 29 s
+ps10_th30: batch 17/256, 33 s
+ps10_th30: batch 33/256, 38 s
+ps10_th30: batch 49/256, 43 s
+ps10_th30: batch 65/256, 47 s
+ps10_th30: batch 81/256, 52 s
+ps10_th30: batch 97/256, 56 s
+ps10_th30: batch 113/256, 61 s
+ps10_th30: batch 129/256, 65 s
+ps10_th30: batch 145/256, 70 s
+ps10_th30: batch 161/256, 74 s
+ps10_th30: batch 177/256, 78 s
+ps10_th30: batch 193/256, 83 s
+ps10_th30: batch 209/256, 87 s
+ps10_th30: batch 225/256, 92 s
+ps10_th30: batch 241/256, 97 s
+ps10_th30: batch 256/256, 101 s
+ps10_th30: library 11746476 -> 7729281 vertices; max |eval - run| / max: unpruned 2.5e-06, pruned 6.7e-04
+ps10_th30: wide done in 117 s, mean wide order (n >= 2) 2.26
+blood_th30: mu_w 2.0796/mm, wide fraction 0.05940 (1 - b_f(0) = 0.05942)
+blood_th30: batch 1/256, 27 s
+blood_th30: batch 17/256, 35 s
+blood_th30: batch 33/256, 43 s
+blood_th30: batch 49/256, 51 s
+blood_th30: batch 65/256, 58 s
+blood_th30: batch 81/256, 66 s
+blood_th30: batch 97/256, 73 s
+blood_th30: batch 113/256, 80 s
+blood_th30: batch 129/256, 87 s
+blood_th30: batch 145/256, 95 s
+blood_th30: batch 161/256, 102 s
+blood_th30: batch 177/256, 109 s
+blood_th30: batch 193/256, 117 s
+blood_th30: batch 209/256, 124 s
+blood_th30: batch 225/256, 131 s
+blood_th30: batch 241/256, 138 s
+blood_th30: batch 256/256, 145 s
+blood_th30: library 19697382 -> 13864065 vertices; max |eval - run| / max: unpruned 7.8e-07, pruned 4.4e-04
+blood_th30: wide done in 333 s, mean wide order (n >= 2) 2.42
+ps5_th20: mu_w 1.1905/mm, wide fraction 0.23804 (1 - b_f(0) = 0.23810)
+ps5_th20: batch 1/256, 29 s
+ps5_th20: batch 17/256, 34 s
+ps5_th20: batch 33/256, 39 s
+ps5_th20: batch 49/256, 44 s
+ps5_th20: batch 65/256, 49 s
+ps5_th20: batch 81/256, 53 s
+ps5_th20: batch 97/256, 58 s
+ps5_th20: batch 113/256, 62 s
+ps5_th20: batch 129/256, 67 s
+ps5_th20: batch 145/256, 71 s
+ps5_th20: batch 161/256, 76 s
+ps5_th20: batch 177/256, 80 s
+ps5_th20: batch 193/256, 85 s
+ps5_th20: batch 209/256, 89 s
+ps5_th20: batch 225/256, 94 s
+ps5_th20: batch 241/256, 98 s
+ps5_th20: batch 256/256, 103 s
+ps5_th20: library 11784507 -> 6907515 vertices; max |eval - run| / max: unpruned 6.6e-06, pruned 7.7e-04
+ps5_th20: wide done in 118 s, mean wide order (n >= 2) 2.39
+ps10_th20: mu_w 2.3810/mm, wide fraction 0.23804 (1 - b_f(0) = 0.23810)
+ps10_th20: batch 1/256, 29 s
+ps10_th20: batch 17/256, 38 s
+ps10_th20: batch 33/256, 46 s
+ps10_th20: batch 49/256, 55 s
+ps10_th20: batch 65/256, 63 s
+ps10_th20: batch 81/256, 72 s
+ps10_th20: batch 97/256, 80 s
+ps10_th20: batch 113/256, 88 s
+ps10_th20: batch 129/256, 96 s
+ps10_th20: batch 145/256, 105 s
+ps10_th20: batch 161/256, 113 s
+ps10_th20: batch 177/256, 121 s
+ps10_th20: batch 193/256, 129 s
+ps10_th20: batch 209/256, 137 s
+ps10_th20: batch 225/256, 145 s
+ps10_th20: batch 241/256, 153 s
+ps10_th20: batch 256/256, 161 s
+ps10_th20: library 21572410 -> 13122241 vertices; max |eval - run| / max: unpruned 2.9e-06, pruned 6.7e-04
+ps10_th20: wide done in 372 s, mean wide order (n >= 2) 2.66
+blood_th20: mu_w 3.4223/mm, wide fraction 0.09776 (1 - b_f(0) = 0.09778)
+blood_th20: batch 1/256, 27 s
+blood_th20: batch 17/256, 39 s
+blood_th20: batch 33/256, 51 s
+blood_th20: batch 49/256, 63 s
+blood_th20: batch 65/256, 75 s
+blood_th20: batch 81/256, 87 s
+blood_th20: batch 97/256, 98 s
+blood_th20: batch 113/256, 110 s
+blood_th20: batch 129/256, 121 s
+blood_th20: batch 145/256, 132 s
+blood_th20: batch 161/256, 143 s
+blood_th20: batch 177/256, 154 s
+blood_th20: batch 193/256, 165 s
+blood_th20: batch 209/256, 177 s
+blood_th20: batch 225/256, 188 s
+blood_th20: batch 241/256, 200 s
+blood_th20: batch 256/256, 210 s
+blood_th20: library 30807411 -> 17890938 vertices; max |eval - run| / max: unpruned 4.0e-07, pruned 5.0e-04
+blood_th20: wide done in 510 s, mean wide order (n >= 2) 2.67
