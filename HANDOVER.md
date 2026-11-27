@@ -355,3 +355,28 @@ A and B do not improve the retrieval; EHF + lobe remains the best for PS. The PS
 ### Working arrangement from here
 Recommended: Claude Code on HPZ4Calculator in this folder (it can run the .bat/.py jobs and read logs directly; see
 CLAUDE.md). The folder is a git repository; commit after each validated step.
+
+## Update 27 Nov 2026, later (Claude Code on HPZ4Calculator): model C as a path integral (results_modelC/SUMMARY_modelC.md)
+
+Choice (Gijs): replace the slab CTE solver by a real-space path integral over wide events, to all orders. P_N in azimuth
+was not pursued, because J_m(kappa s_perp l) needs m up to about kappa l ~ 150-200, which is as expensive as the
+discrete azimuths that failed.
+- Code: `model_c_path.py` (`WidePaths`, GPU via CuPy) and `run_model_c.py` (output in results_modelC; n = 1 and the EHF
+  come from results_modelB). `compare_orders_c.py` compares order fractions with the MC tally `Hwide`. `model_c.py`
+  (SlabCTE) is kept for reference.
+- Method: analog Markov chains of wide (> 60 deg) events with the same dressed legs, overlap X, gamma and Doppler
+  factors as B. Each vertex n >= 2 scores into a Z_g histogram. 2^24 chains take about 2 min per medium.
+- Validation: n = 2, 3 reproduce B within the MC error (G and g(tau)); the sampled wide fraction equals 1 - b_f(0).
+- Blood: the wide-order mix now matches the MC at all depths (n >= 4 is 0.49 vs 0.43 at 1.9 mm). Signal / MC goes from
+  0.31 to 0.61 at 1.9 mm and from 0.67 to 0.77 at 1 mm. Rates are unchanged from B (1.27-1.35 times the MC from 0.7 mm).
+- PS: C = B. The multi-wide orders are about 1/3 too weak relative to n = 1 (a per-order normalisation, not truncation).
+- Conclusion: the remaining errors are per order (leg dressing, gamma, overlap), not in the number of wide events.
+  An inversion with C was not run, since its rates equal B's.
+
+### Open next steps (27 Nov, later)
+1. Per-order diagnosis: an MC tally of G(Z_g, tau) split by wide count would show whether the blood rate excess sits in
+   n = 1 or in all orders. This needs an mc_gated.py change and a GPU rerun; ask Gijs about run length.
+2. Test the per-order hypotheses in C: (a) lateral forward spreading of the mid-legs in X, (b) the path delay on the
+   in/out legs for n >= 2, (c) exact kinematics (angle saturation) of the legs for the rate.
+3. Earlier items remain open: damped iteration for PS 5 at the far wall, lobe + A for PS, cap angle, static backdrop,
+   faster lobe quadrature.

@@ -30,6 +30,7 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 | `peel_real.py` | Layer peeling (unstable on gated data; reference only) |
 | `run_mcG12.py/.bat` | 12 mm gated MC (gates to 6 mm) + fits + plots |
 | `plot_mc_gated.py`, `plot_invgated.py`, `plot_mcG12_fits.py` | Figures |
+| `model_c_path.py`, `run_model_c.py`, `compare_orders_c.py` | Model C: wide events to all orders (path integral, GPU); order fractions vs MC |
 | `mc_transport.py`, `mc_stageC.py`, `phasefn.py`, `ehf_core.py` | Plane-model MC (fixed turnaround, no gate), phase functions, older EHF |
 
 ## Conventions
