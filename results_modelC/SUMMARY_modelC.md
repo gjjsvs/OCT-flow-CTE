@@ -103,4 +103,5 @@ python plot_models_fwd.py --ref results_mcG12 --suffix _zg6000_cap15 --out resul
 python compare_orders_c.py                 # -> results_modelC/orders_C_vs_MC.md
 ```
 Run inside the activated environment (`call D:\users\Gijs\Flow\env.bat`); a bare `flowenv\python.exe` from PowerShell
-crashed with 0xC06D007F (DLL entry point) when importing matplotlib.
+crashed with 0xC06D007F (delay-load procedure not found) at the first NumPy matrix product: without activation
+`flowenv\Library\bin` (MKL BLAS) is not on PATH. Not related to the 260-character path limit.

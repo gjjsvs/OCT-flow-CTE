@@ -11,6 +11,8 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 ## Environment (HPZ4Calculator, Windows 11, RTX 3090 24 GB, 12 cores)
 - Activate: `call D:\users\Gijs\Flow\env.bat` (Miniforge env `D:\Users\Gijs\Flow\flowenv`: Python 3.12, NumPy 2.5,
   SciPy 1.17, Matplotlib 3.11, CuPy 14.2, CUDA runtime 13.2). `check_env.bat` writes env_report.txt.
+  Always run Python through env.bat (`cmd /c "call D:\users\Gijs\Flow\env.bat && python ..."`): the bare
+  `flowenv\python.exe` crashes (0xC06D007F) at the first NumPy matrix product, because `Library\bin` (MKL) is not on PATH.
 - No fork on Windows: parallel fits run as separate processes (see run_mcG12.py, `--jobs`), not multiprocessing pools
   that rely on fork.
 - GPU memory: gated MC batch 16384 is safe; 32768 was used for the plane-crossing estimator. Lean dtypes in
