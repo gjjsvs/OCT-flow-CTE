@@ -1,0 +1,5 @@
+n1 jobs: ['blood_th15', 'blood_th25', 'blood_th30']
+n1 exit codes {('blood', 25.0): 0, ('blood', 15.0): 0, ('blood', 30.0): 0} ; wide exit code 0 ; 4416 s
+blood_th15_n26: combined -> modelC_blood_th15_n26.npz
+blood_th25_n26: combined -> modelC_blood_th25_n26.npz
+blood_th30_n26: combined -> modelC_blood_th30_n26.npz

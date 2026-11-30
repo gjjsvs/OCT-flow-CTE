@@ -18,6 +18,19 @@ Decorrelation per score (as B.G): cos(k tau P_n) gamma_end(z1) gamma_end(zn) Pro
 Chains die when they leave 0 <= z <= zmed (transparent top and matched bottom) or when L can no longer be <= Lmax.
 n = 1 is not computed here (model A with b_<theta_c: ehf_delay, see run_model_c.py).
 
+Narrow-angle transport in the chains (options, 1 Dec 2026; both off by default, which reproduces the runs above):
+  leg_diff : the narrow events (< theta_c) also turn the direction between wide events. Each mid leg (arc length l)
+             is flown in nsub sub-steps with small-angle kicks, |dtheta|^2 ~ Exp(mean D_th l / nsub) at the
+             sub-step boundaries (half steps at both ends), D_th = mu_s Int_{theta < theta_c} 2 (1 - cos theta) p dOmega,
+             so that the narrow part adds D_th / 2 to the transport rate (total mu_s (1 - g)). The gate still uses
+             the arc length; the next wide direction and the score angle are taken from the end direction. The
+             narrow Doppler term of a leg is lumped at the end vertex, (s_end - s_start)_x v(z_end), the reference
+             velocity of gamma_mid, so P_n and the library keys (sxo) keep their form: only the geometry changes.
+             Without this option the legs are straight and the chains have transport rate mu_s (1 - g) - D_th / 2.
+  end_delay: path delay of the dressed in/out legs, sigma = (1/2) Int theta_s^2 dz with mean D_th z^2 / 4 (z = z1 or
+             zn), drawn from a gamma distribution with shape 3/2 (mean and variance of the Brownian-angle delay,
+             var = D_th^2 z^4 / 24); Z_g = (L + sigma_1 + sigma_n) / 2. Model A includes this delay for n = 1.
+
 Frozen paths (for inversion): the chain geometry and the tau = 0 weights W do not depend on v(z) or tau. run(nstore=...)
 records the first nstore chains (vertex depths, outgoing direction x-components, leg lengths, scores);
 prune_paths keeps the scores that carry a fraction frac of the weight per Z_g bin; eval_paths evaluates G(Z_g, tau)
@@ -26,7 +39,7 @@ for any v(z) from the stored paths (deterministic and smooth in v; P is linear i
 import math
 import numpy as np
 from model_b import WideEvents, K0
-from phasefn import _TH
+from phasefn import _TH, _trapz
 
 try:
     import cupy as cp
@@ -39,7 +52,8 @@ PATH_KEYS = ('gid', 'n', 'z', 'ell', 'sxo', 'W', 'Zg')
 
 
 class WidePaths:
-    def __init__(self, mus_mm, pdf_theta, vfun, thc_deg=60.0, zmed=2000.0, w0=30.0, nleg=8, gpu=True):
+    def __init__(self, mus_mm, pdf_theta, vfun, thc_deg=60.0, zmed=2000.0, w0=30.0, nleg=8, gpu=True,
+                 leg_diff=False, nsub=8, end_delay=False):
         self.WE = WideEvents(mus_mm, pdf_theta, vfun, thc_deg=thc_deg, zmed=zmed, w0=w0, nleg=nleg)
         WE = self.WE
         self.xp = cp if (gpu and HAVE_CUPY) else np
@@ -47,6 +61,9 @@ class WidePaths:
         self.mus, self.muw, self.bf0, self.ppi = WE.mus, WE.muw, WE.bf0, WE.pi
         self.thc = math.radians(thc_deg); self.cthc = math.cos(self.thc); self.zmed = zmed; self.nleg = nleg
         self.vfun = vfun
+        mn = _TH <= self.thc                                          # narrow-angle diffusion (per um path)
+        self.Dth = float(self.mus * 2 * math.pi * _trapz((2 * (1 - np.cos(_TH)) * WE.p * np.sin(_TH))[mn], _TH[mn]))
+        self.leg_diff, self.nsub, self.end_delay = bool(leg_diff), int(nsub), bool(end_delay)
         # p per sr on a uniform theta grid (lookup), inverse CDF of the wide part p sin(theta), theta > thc
         th = np.linspace(0, math.pi, 40001)
         p = np.interp(th, _TH, WE.p)
@@ -123,6 +140,36 @@ class WidePaths:
         xp = self.xp; n = s.shape[0]
         u = rng.random(n); idx = (u * (len(self.inv_th) - 1)).astype(xp.int64)
         th = self.inv_th[idx]; ph = 2 * math.pi * rng.random(n)
+        return self._rotate(s, th, ph)
+
+    def _leg(self, s, x, y, z, ell, rng):
+        """Flight of arc length ell from (x, y, z) in direction s. Returns end direction, end position and whether the
+        flight stayed in 0 <= z <= zmed. Straight without leg_diff; with it, nsub sub-steps with narrow-angle kicks
+        (|dtheta|^2 ~ Exp(mean Dth ell / nsub), azimuth uniform) between them and half steps at both ends."""
+        xp = self.xp; zs = self.zmed
+        if not self.leg_diff:
+            zn = z + ell * s[:, 2]
+            return s, x + ell * s[:, 0], y + ell * s[:, 1], zn, (zn >= 0) & (zn <= zs)
+        m = self.nsub; h = ell / m; n = len(z)
+        x = x + 0.5 * h * s[:, 0]; y = y + 0.5 * h * s[:, 1]; z = z + 0.5 * h * s[:, 2]
+        ok = (z >= 0) & (z <= zs)
+        for i in range(m):
+            th = xp.sqrt(-self.Dth * h * xp.log1p(-rng.random(n)))
+            s = self._rotate(s, th, 2 * math.pi * rng.random(n))
+            st = h if i < m - 1 else 0.5 * h
+            x = x + st * s[:, 0]; y = y + st * s[:, 1]; z = z + st * s[:, 2]
+            ok &= (z >= 0) & (z <= zs)
+        return s, x, y, z, ok
+
+    def _delay(self, z, rng):
+        """Delay of a dressed in/out leg to depth z: gamma(3/2) with mean Dth z^2 / 4 (Exp(1) + N(0,1)^2 / 2)."""
+        xp = self.xp; n = len(z)
+        g = -xp.log1p(-rng.random(n)) + 0.5 * rng.standard_normal(n) ** 2
+        return (self.Dth * z * z / 4) * g / 1.5
+
+    def _rotate(self, s, th, ph):
+        """Directions s (n, 3) turned by polar angle th about s, azimuth ph."""
+        xp = self.xp
         ct, st = xp.cos(th), xp.sin(th); cph, sph = xp.cos(ph), xp.sin(ph)
         ux, uy, uz = s[:, 0], s[:, 1], s[:, 2]
         den = xp.sqrt(xp.clip(1 - uz * uz, 0, None)); pole = den < 1e-6
@@ -164,6 +211,7 @@ class WidePaths:
             f = mix / zs + (1 - mix) * lam * xp.exp(-lam * z1) / (1 - math.exp(-lam * zs))
             s = self._sample_dir(xp.tile(xp.asarray([0.0, 0.0, 1.0]), (n, 1)), rng)
             z = z1.copy(); x = xp.zeros(n); y = xp.zeros(n); Ls = z1.copy()
+            d1 = self._delay(z1, rng) if self.end_delay else xp.zeros(n)     # in-leg delay
             P = s[:, 0] * self._v(z1)
             lg = xp.zeros((n, nt))
             idx = xp.arange(n)
@@ -174,24 +222,25 @@ class WidePaths:
                                                      xp.zeros(n), xp.zeros(n))])
             for order in range(2, nmax + 1):
                 ell = -xp.log1p(-rng.random(len(idx))) / lam
-                zn = z + ell * s[:, 2]
-                ok = (zn >= 0) & (zn <= zs) & (Ls + ell + zn <= Lmax)
+                se, xn, yn, zn, inside = self._leg(s, x, y, z, ell, rng)       # se: direction at the leg's end
+                ok = inside & (Ls + ell + zn + d1 <= Lmax)
                 if not bool(ok.any()):
                     break
                 sel = xp.nonzero(ok)[0]
-                idx, z1, f, w0, s, z, zn, x, y, Ls, P, lg, ell = (a[sel] for a in (idx, z1, f, w0, s, z, zn, x, y,
-                                                                                     Ls, P, lg, ell))
+                idx, z1, f, w0, s, se, z, zn, xn, yn, Ls, P, lg, ell, d1 = (
+                    a[sel] for a in (idx, z1, f, w0, s, se, z, zn, xn, yn, Ls, P, lg, ell, d1))
                 lg += self._lgm(z, zn, ell, s[:, 0], tau_d)                   # leg decorrelation
-                x = x + ell * s[:, 0]; y = y + ell * s[:, 1]; z = zn; Ls = Ls + ell
+                x = xn; y = yn; z = zn; Ls = Ls + ell
                 # score: final wide event into the up direction
-                cup = -s[:, 2]
+                cup = -se[:, 2]
                 wide = cup < self.cthc
-                Wall = xp.zeros(len(idx))
+                Wall = xp.zeros(len(idx)); Zrec = 0.5 * (Ls + z + d1)
                 if bool(wide.any()):
                     k = xp.nonzero(wide)[0]
                     d = xp.sqrt(x[k] ** 2 + y[k] ** 2)
                     W = w0[k] * self._p(cup[k]) * self._X(z1[k], z[k], d)
-                    Zg = 0.5 * (Ls[k] + z[k])
+                    Zg = Zrec[k] + (0.5 * self._delay(z[k], rng) if self.end_delay else 0.0)
+                    Zrec[k] = Zg
                     bi = xp.floor((Zg - edges0) / dZ).astype(xp.int64)
                     W = xp.where(bi < nb, W, 0.0); bi = xp.minimum(bi, nb - 1)     # drop scores past the last bin
                     Wall[k] = W
@@ -206,11 +255,12 @@ class WidePaths:
                             Hs[c, it] += h
                     Hbat[c] += xp.bincount(bi, weights=W, minlength=nb)
                     ord_w += float((W * order).sum()); w_sum += float(W.sum())
-                # next wide event
-                sn = self._sample_dir(s, rng)
+                # next wide event (from the leg's end direction; the Doppler update below uses the start direction s,
+                # i.e. the narrow kicks of the leg are lumped at this vertex, see the module docstring)
+                sn = self._sample_dir(se, rng)
                 if store:
                     rec.append([self._host(a) for a in (idx + ib * batch, xp.full(len(idx), order, xp.int32), z, ell,
-                                                         sn[:, 0], Wall, 0.5 * (Ls + z))])
+                                                         sn[:, 0], Wall, Zrec)])
                 P = P + (sn[:, 0] - s[:, 0]) * self._v(z)
                 s = sn
             Hb[ib] = self._host(Hbat) / (batch * dZ)

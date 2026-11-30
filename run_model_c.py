@@ -157,9 +157,11 @@ def stage_wide(a, name, thc):
     t0 = time.time()
     pdf, med = _medium(name, a.gk_alpha, a.zmax)
     taus = np.load(os.path.join(a.ref, f'mcC_GX_{name}{a.suffix}.npz'))['taus']
-    C = WidePaths(med.mus, pdf, vtrue, thc_deg=thc, zmed=a.zmax)
+    C = WidePaths(med.mus, pdf, vtrue, thc_deg=thc, zmed=a.zmax, leg_diff=a.leg_diff, nsub=a.nsub,
+                  end_delay=a.end_delay)
     tag = _tag(name, thc, a.label)
-    print(f'{tag}: mu_w {C.muw * 1e3:.4f}/mm, wide fraction {C.wide_frac:.5f} (1 - b_f(0) = {1 - C.bf0:.5f})', flush=True)
+    print(f'{tag}: mu_w {C.muw * 1e3:.4f}/mm, wide fraction {C.wide_frac:.5f} (1 - b_f(0) = {1 - C.bf0:.5f}); '
+          f'leg_diff {C.leg_diff} (nsub {C.nsub}, D_th {C.Dth * 1e3:.4f} rad^2/mm), end_delay {C.end_delay}', flush=True)
     Lmax = 2 * _zgate(a) + 100.0                                 # path length cap from the deepest gate
     r = C.run(taus, nchain=a.nchain, batch=a.batch, Lmax=Lmax, dZ=a.dZ, seed=a.seed, nstore=a.nstore,
               log=lambda s: print(f'{tag}: {s}, {time.time() - t0:.0f} s', flush=True))
@@ -178,11 +180,13 @@ def stage_wide(a, name, thc):
         np.savez(os.path.join(a.out, 'paths', f'paths_{tag}.npz'), gid=Pp['gid'].astype(np.int32), n=Pp['n'].astype(np.int16),
                  z=Pp['z'], ell=Pp['ell'], sxo=Pp['sxo'], W=Pp['W'].astype(np.float32), Zg=Pp['Zg'],
                  nchain=Pp['nchain'], edges0=r['edges0'], dZ=r['dZ'], nb=r['nb'], thc=thc, frac=a.frac,
+                 leg_diff=a.leg_diff, nsub=a.nsub, end_delay=a.end_delay,
                  mus=med.mus, seed=a.seed, taus=taus, zmed=a.zmax, zgate=_zgate(a), Lmax=Lmax)
         print(f'{tag}: library {len(P["z"])} -> {len(Pp["z"])} vertices; max |eval - run| / max: unpruned '
               f'{extra["lib_err_unpruned"]:.1e}, pruned {extra["lib_err_pruned"]:.1e}', flush=True)
     np.savez(os.path.join(a.out, f'wide_{tag}.npz'), Zc=r['Zc'], H=r['H'], se=se, taus=taus, thc=thc,
              mean_order=r['mean_order'], wide_frac=r['wide_frac'], nchain=a.nchain, dZ=a.dZ, seed=a.seed,
+             leg_diff=a.leg_diff, nsub=a.nsub, end_delay=a.end_delay,
              seconds=time.time() - t0, **extra)
     print(f'{tag}: wide done in {time.time() - t0:.0f} s, mean wide order (n >= 2) {r["mean_order"]:.2f}', flush=True)
 
@@ -234,6 +238,10 @@ if __name__ == '__main__':
     p.add_argument('--dch', type=float, default=2000.0, help='channel depth of the true profile (um)')
     p.add_argument('--vmax', type=float, default=5000.0, help='maximum velocity of the true profile (um/s)')
     p.add_argument('--skew', type=float, default=0.0, help='profile skew (invert_global.vprof)')
+    p.add_argument('--leg-diff', action='store_true', help='narrow-angle diffusion in the mid legs of the chains '
+                   '(model_c_path docstring); use a --label of its own')
+    p.add_argument('--nsub', type=int, default=8, help='sub-steps per leg with --leg-diff')
+    p.add_argument('--end-delay', action='store_true', help='path delay of the dressed in/out legs (n >= 2)')
     a = p.parse_args()
     os.makedirs(os.path.join(a.out, 'logs'), exist_ok=True)
     pairs = [(m, t) for t in a.thc for m in a.media]
@@ -247,7 +255,8 @@ if __name__ == '__main__':
               *(['--zgate', str(a.zgate)] if a.zgate else []),
               '--dzc', str(a.dzc), '--dZ', str(a.dZ), '--nchain', str(a.nchain), '--batch', str(a.batch),
               '--nstore', str(a.nstore), '--frac', str(a.frac), '--seed', str(a.seed), '--gk-alpha', str(a.gk_alpha),
-              '--label', a.label, '--dch', str(a.dch), '--vmax', str(a.vmax), '--skew', str(a.skew)]
+              '--label', a.label, '--dch', str(a.dch), '--vmax', str(a.vmax), '--skew', str(a.skew),
+              '--nsub', str(a.nsub), *(['--leg-diff'] if a.leg_diff else []), *(['--end-delay'] if a.end_delay else [])]
     env1 = dict(os.environ, OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='1')
     logs = os.path.join(a.out, 'logs')
     thc_args = [f'{t:g}' for t in a.thc]

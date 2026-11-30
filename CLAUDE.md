@@ -40,10 +40,14 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 | `sigma_invert_c.py`, `chi2_true_own.py` | Formal sigma_v of a finished model-C fit; objective at the estimate vs the true profile with the fit's own model, and the split of the model difference into n = 1 and wide parts (CPU) |
 | `jac_farwall.py` | Jacobian column norms per gate band for chosen spline coefficients at the true profile (which gates see the far wall; CPU, no fit needed) |
 | `make_synth.py` | Synthetic MC-format data from a model-C forward run (other chain seed than the fit's library) with the MC noise level, for the exact-model inversion test |
+| `compare_legdiff.py`, `test_model_c_legdiff.py` | Band means of rate and signal ratio C / MC for model-C variants (theta_c, seeds, narrow-angle options); CPU checks of the options `WidePaths(leg_diff=, end_delay=)` (off = previous code bit for bit; chain transport rate = mu_s (1 - g) with leg_diff) |
+| `mc_transport.py`, `mc_stageC.py`, `phasefn.py`, `ehf_core.py` | Plane-model MC (fixed turnaround, no gate), phase functions, older EHF |
 
 Model-C chain runs with the same seed and batch size are nested (chain sampling does not depend on v): the library and the
 control-variate run are the first 2^22 / 2^25 chains of the forward run they come from. Use another seed for independent estimates.
-| `mc_transport.py`, `mc_stageC.py`, `phasefn.py`, `ehf_core.py` | Plane-model MC (fixed turnaround, no gate), phase functions, older EHF |
+model_c_path options `leg_diff` (narrow-angle diffusion in the mid legs) and `end_delay` (delay of the dressed in/out legs)
+are off by default and not yet adopted (see results_modelC/deep6_blood/SUMMARY_deep6.md); runs with them draw more random numbers,
+so they are not nested with runs without them.
 
 ## Conventions
 - Units: um, us, um/s internally; v_max = 5 mm/s, channel 2 mm, w0 = 30 um, focus 1000 um, lambda 1.31 um, n = 1.326.
