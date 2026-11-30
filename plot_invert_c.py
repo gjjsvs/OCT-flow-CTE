@@ -36,7 +36,7 @@ for r, spec in enumerate(a.cases):
             first = False
         if str(o['model']) == 'C':
             lab = (f'model C, theta_c {float(o["thc"]):g} deg' + (' + lobe' if bool(o['lobe']) else '')
-                   + (' (generic start)' if str(o['start']) == 'None' else ''))
+                   + (' (generic start)' if str(o['start']) == 'None' else '') + f', gates to {zf / 1000:g} mm')
         x0.plot(zc[m], ve[m] / 1000, color=col, lw=1.8, label=lab)
         x1.plot(zc[m], 100 * (ve[m] - vt[m]) / vmax, color=col, lw=1.8, label=lab)
         n = float(o['n'])

@@ -81,7 +81,49 @@ the far-wall velocity, as Gijs expected from the rising MC rate.
   runs: generic start with depth continuation (`run_static_generic.bat`, output
   `invc_blood_static_zg6000_cap15_C_th20_z3000_n26g`). The first fit is kept.
 
+## Baseline blood with gates to 3 mm (matched backdrop): far wall better, not fixed
+
+Figure `invert_c_deep_blood.png`, table `invert_c_deep_blood.md`. Same MC data as the 2 mm fit, planes to 3 mm (60),
+medium to 2 mm, library and forward run `../deep_blood` (2^22 / 2^26 chains, Lmax 6100 um), start = plain-EHF fit to
+2 mm.
+
+| fit | chi2/n (true profile, separate run) | 0-0.5 mm | 0.5-1 mm | 1-1.5 mm | 1.5-2 mm | sigma_v per band |
+|---|---|---|---|---|---|---|
+| C, 20 deg, gates to 2 mm | 2.01 (2.23) | +0.2 (0.6) | +1.5 (1.5) | -5.3 (12.1) | +50.9 (59.1) | 0.1 / 0.3 / 0.8 / 8.6 |
+| C, 20 deg, gates to 3 mm | 3.34 (5.09) | +0.2 (0.3) | +2.1 (2.8) | -10.5 (11.8) | +38.8 (46.8) | 0.1 / 0.2 / 0.6 / 1.8 |
+
+- Outer iterations: chi2/n 8.84 / 3.40 / 3.34; far wall +26.2 / +30.9 / +38.8, 1-1.5 mm -6.9 / -9.3 / -10.5. The
+  far-wall error grew with each update of the n = 1 correction and the chain offset at the estimate.
+- The profile keeps the bump next to the far wall (5.4 mm/s at 1.80 mm, true 1.8) and dips at 1.2-1.25 mm
+  (3.9 mm/s, true 4.7-4.8). Down to 0.9 mm it is within 4 % of v_max, as with gates to 2 mm.
+- Why (`chi2_true_own.py`, `logs/chi2_true_deep_blood.log`): with the fit's own model the true profile has chi2/n
+  10.18 against 3.34 at the estimate. The whole difference comes from 1.5 to 3 mm (data chi2 per band 1.5-2 / 2-2.5 /
+  2.5-3 mm: 2442 / 5830 / 5471 at the true profile against 993 / 1458 / 1150). Two Monte Carlo realisations of model
+  C at the true profile disagree there:
+  - the fit's own model (library + offset of the 2^25 run at the estimate) against the separate 2^26 run: rate
+    0.97 / 1.22 / 1.00 / 0.96 at 2.25 / 2.5 / 2.75 / 2.95 mm, 1.06 at 1.95 mm;
+  - the separate run against the data: rate 1.04-1.24 at single planes from 1.9 to 3 mm, mean excess 7-9 %.
+  Both differences are entirely in the wide part: the n = 1 class does not reach these gates.
+  The data noise is about 3 % of the rate per plane there: a 7.6 % rate error costs chi2 140-270 over 25 lags. So the
+  model error at the deep gates is a systematic excess of 7-9 % plus Monte Carlo noise of 4-7 % sd per plane in the
+  separate run, and up to 22 % between realisations. That is two to several times the data noise.
+- Reading: the gates beyond the far wall do carry the far-wall velocity (previous section), but in the current model
+  they also carry Monte Carlo noise and a systematic rate excess larger than the data noise. With residuals weighted
+  by the data noise only, the fit uses its new leverage on the far-wall coefficients to follow that model error.
+  The extra gates cut the far-wall error from +51 to +39 % and the formal sigma_v from 8.6 to 1.8 %, but the bias
+  remains model error, not lack of information.
+
+Options for the next step (Gijs to decide; none started):
+1. Less chain noise at the same model: control-variate run and library with more chains (2^27: noise / 2, GPU time
+   x 4 per outer iteration, the deep blood fit from 2 h to about 6 h).
+2. Smooth the wide part over neighbouring gates below the channel (the true G_wide(Z_g) is smooth there), which cuts
+   the plane-to-plane noise without changing the physics.
+3. Find the systematic 7-9 % excess: forward runs to 3 mm at other theta_c (15 / 25 / 30 deg, about 30 min GPU each).
+4. Weight the residuals by data and model noise (declined earlier as a first option because it complicates the model).
+5. Synthetic test: invert model-C output at the true profile, which shows how far the deep gates can determine the
+   far wall when the model is exact up to its Monte Carlo noise.
+
 ## Pending
 
-- Deep gates: blood (matched) to 3 mm, skew to 3 mm, D1000 to 2 mm (`run_deep_gates.bat`, started 30 Nov 2026 about 15:10).
-- Static retry from the generic start.
+- Deep gates: skew to 3 mm, D1000 to 2 mm (`run_deep_gates.bat`, started 30 Nov 2026 about 15:10).
+- Static retry from the generic start (queued after the deep-gate runs).
