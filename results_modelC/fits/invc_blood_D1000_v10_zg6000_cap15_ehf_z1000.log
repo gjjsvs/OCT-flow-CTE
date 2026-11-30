@@ -1,0 +1,21 @@
+invc_blood_D1000_v10_zg6000_cap15_ehf_z1000: 20 planes to 1000 um, channel D = 1000 um, vmax 10000 um/s, skew 0, bottom matched; model ehf
+start: generic shape, amplitude 7460 um/s
+    LM it 0: chi2 766.6, mu 3.3e-03, 7 s
+    LM it 1: chi2 273.1, mu 1.1e-03, 7 s
+    LM it 2: chi2 272.1, mu 3.7e-04, 7 s
+    LM it 3: chi2 271.8, mu 1.2e-04, 7 s
+    LM it 4: chi2 271.8, mu 4.1e-05, 6 s
+    LM it 5: chi2 271.8, mu 1.4e-05, 7 s
+  continuation 0.33: 6 planes, chi2 271.8
+    LM it 0: chi2 1370.3, mu 3.3e-03, 7 s
+    LM it 1: chi2 780.3, mu 1.1e-03, 6 s
+    LM it 2: chi2 778.6, mu 3.7e-04, 7 s
+    LM it 3: chi2 778.6, mu 1.2e-04, 7 s
+  continuation 0.67: 13 planes, chi2 778.6
+    LM it 0: chi2 49552.0, mu 1.3e-02, 7 s
+    LM it 1: chi2 43217.0, mu 4.4e-03, 7 s
+    LM it 2: chi2 43202.5, mu 1.5e-03, 7 s
+    LM it 3: chi2 43202.2, mu 4.9e-04, 7 s
+outer 1: chi2/n 83.08; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -12.9 (12.2), +7.4 (24.7), +nan (nan), +nan (nan); 96 s; 218 evaluations
+invc_blood_D1000_v10_zg6000_cap15_ehf_z1000: chi2/n 83.08 (true profile 153.00); error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -12.9 (12.2), +7.4 (24.7), +nan (nan), +nan (nan); total 142 s
+formal sigma_v (scaled by sqrt(chi2/n)), % of vmax, median per band: 1.6, 2.0

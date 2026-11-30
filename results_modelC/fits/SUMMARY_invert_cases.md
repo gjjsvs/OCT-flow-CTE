@@ -131,9 +131,51 @@ deepest gate (blood, matched backdrop: 7.2e3 / 8.2e3 / 9.3e3 / 10.1e3 / 11.3e3 /
 data noise sigma 0.005-0.009 to 3 mm, 0.009-0.023 from 3.5 to 6 mm), so gates to 6 mm (the MC limit) are used.
 Gates beyond 6 mm would need a new gated MC run.
 
+## Skewed profile (gates to 3 mm) and 1 mm tube (gates to 2 mm), matched backdrop
+
+`run_deep_gates.bat`, finished 30 Nov 2026 21:13. Gates go 1 mm below the channel in both cases. Figure
+`invert_c_cases_deep.png`, table `invert_c_cases_deep.md`; forward comparisons `../deep_skew/fwd_deep_skew.*` and
+`../deep_D1000/fwd_deep_D1000.*` (model C at the true profile, 2^26 chains, seed 2). D1000: v_max = 10 mm/s, so its
+errors are in % of 10 mm/s.
+
+Forward model C / MC at the true profile (rate; absolute signal):
+
+| case | rate at 0.3 / 0.5 / 0.7 / 1.0 / 1.3 / 1.6 / 1.9 mm | below the channel | signal |
+|---|---|---|---|
+| skew 0.8 (peak at 0.70 mm) | 1.03 / 0.97 / 0.93 / 0.96 / 0.99 / 1.05 / 1.13 | 1.17 / 1.04 / 1.01 at 2.2 / 2.5 / 2.8 mm | 0.97-1.10 to 2.2 mm; 0.94 / 0.82 at 2.5 / 2.8 mm |
+| D1000, 10 mm/s | 1.03 / 0.99 / 0.95 / 1.09 (to 1.0 mm) | 1.01 / 1.08 / 0.95 at 1.3 / 1.6 / 1.9 mm | 0.97-1.09 to 1.0 mm; 0.84 / 0.73 / 0.70 at 1.3 / 1.6 / 1.9 mm |
+
+| fit | chi2/n (true profile, separate run) | 0-0.5 mm | 0.5-1 mm | 1-1.5 mm | 1.5-2 mm | sigma_v per band |
+|---|---|---|---|---|---|---|
+| skew, plain EHF, z 2000 (start) | 55.2 (363) | -6.7 (7.4) | -11.2 (9.9) | +22.0 (22.4) | +44.8 (52.9) | |
+| skew, C 20 deg, gates to 3 mm | 3.54 (6.58) | +0.4 (0.7) | +3.6 (5.4) | +22.8 (24.0) | +30.0 (29.6) | 0.2 / 0.3 / 0.6 / 1.6 |
+| D1000, plain EHF, z 1000 (start) | 83.1 (153) | -12.9 (12.2) | +7.4 (24.7) | - | - | |
+| D1000, C 20 deg, gates to 2 mm | 2.87 (4.92) | +0.9 (1.1) | +6.9 (49.9) | - | - | 0.3 / 0.6 |
+
+- Outer iterations: skew chi2/n 6.26 / 3.64 / 3.54, errors stable from the first (1-1.5 mm +25.3 / +24.2 / +22.8);
+  D1000 3.71 / 2.91 / 2.87 (0.5-1 mm median +9.1 / +8.2 / +6.9).
+- Skew: model C fixes the near half (to 1 mm within 4 %, plain EHF -7 to -11 %), but not the far half, where the true
+  profile falls from 4.4 to 0.2 mm/s (1.0 to 1.9 mm). The estimate stays at 4.4 mm/s at 1.3 mm (true 3.1) and 2.0 mm/s
+  at 1.9 mm (true 0.2): +23 / +30 % in the last two bands, against +22 / +45 % for the plain EHF. The forward model's
+  largest rate excess is in the same place (1.13 at 1.9 mm, 1.17 at 2.2 mm).
+- D1000: within 2 % of 10 mm/s to 0.6 mm (plain EHF -13 %); the last quarter is wrong, with a bump of 13 mm/s at
+  0.93 mm (true 2.6). Below the tube model C has only 0.70-0.84 of the MC signal.
+- Same pattern as the baseline: the profile is recovered to a few hundred um past the velocity maximum; beyond that the
+  far side follows model errors at the deepest gates.
+- Own-model check (`chi2_true_own.py`, `logs/chi2_true_deep_cases.log`): neither fit is in a local minimum. With the
+  fit's own model the true profile has chi2/n 9.29 (skew) and 14.7 (D1000), against 3.54 and 2.87 at the estimates.
+  The difference sits at the gates past the velocity maximum and below the channel: skew data chi2 per band 1.5-2 /
+  2-2.5 / 2.5-3 mm 3066 / 3563 / 4846 at the true profile against 976 / 1260 / 1624; D1000 1-1.5 / 1.5-2 mm 9405 / 4410
+  against 1080 / 1372. There the data are slower than model C at the true profile (data / separate run, rate): skew
+  0.92 / 0.89 / 0.97 / 0.86 at 1.95 / 2.25 / 2.5 / 2.75 mm; D1000 0.92 / 0.90 / 0.93 / 0.94 / 0.93 at 1.0 / 1.25 / 1.5 /
+  1.75 / 1.95 mm. The fit's own model and the separate run agree within 2 % to 2 mm in skew (0.92-0.93 at 2.25-2.5 mm)
+  and within 5 % in D1000 to 1.75 mm (0.89 at 1.95 mm). So the main error is the systematic rate excess of model C at
+  deep gates (7-14 %), seen now in all three geometries, with Monte Carlo noise on top. This is what the theta_c scan
+  with gates to 6 mm (option 3) is meant to explain.
+
 ## Pending (queued in this order, one GPU job at a time)
 
-- Deep gates: skew to 3 mm, D1000 to 2 mm (`run_deep_gates.bat`, started 30 Nov 2026 about 15:10).
+- Deep gates: skew to 3 mm, D1000 to 2 mm: done (section above).
 - Option 3 at gates to 6 mm (`run_deep6_fwd.bat`, `../deep6_blood`): theta_c 20 with library (seed 2), theta_c 20
   seed 3 (synthetic data), theta_c 15 / 25 / 30; forward comparison with the MC to 6 mm.
 - Option 5 (`make_synth.py`, `run_synth.bat`): synthetic data = model C at the true profile, seed 3 (independent of

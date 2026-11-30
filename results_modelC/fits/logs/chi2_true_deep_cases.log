@@ -1,0 +1,38 @@
+results_modelC/fits/invc_blood_skew0.8_zg6000_cap15_C_th20_z3000_n26.npz: saved chi2/n 3.54, saved true (separate run) 6.58
+  estimate chi2/n 3.544 (penalty 12.4); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2/2-2.5/2.5-3 mm: 195 490 972 976 1260 1624
+  true     chi2/n 9.288 (penalty 1.6); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2/2-2.5/2.5-3 mm: 436 1597 979 3066 3563 4846
+  planes with the largest chi2 difference (true - estimate): 1800 um +1295, 2050 um +1007, 2200 um +979, 2700 um +1026, 2750 um +792, 2850 um +693
+  at the true profile, fit model / separate run (rate of g; G(0) of the parts); data / separate run (rate):
+  Z_g (um) | rate total | rate data | G1(0) | rate n=1 part | G_wide(0) | rate wide part
+      100  | 1.001      | 0.991     | 1.000 | 1.001         | 0.998     | 1.000
+      250  | 0.998      | 0.966     | 1.000 | 0.998         | 1.003     | 0.999
+      500  | 0.996      | 1.028     | 1.000 | 1.001         | 0.994     | 0.996
+      750  | 1.007      | 1.062     | 1.000 | 1.001         | 1.006     | 1.007
+     1000  | 0.992      | 1.041     | 1.000 | 1.049         | 0.997     | 0.992
+     1250  | 0.978      | 1.045     | 1.000 | 1.153         | 1.000     | 0.978
+     1500  | 1.010      | 0.989     | 1.000 | 1.019         | 0.955     | 1.010
+     1750  | 1.005      | 0.976     | 1.000 | 0.603         | 1.004     | 1.005
+     1950  | 1.011      | 0.919     | 1.000 | 0.632         | 1.091     | 1.011
+     2250  | 0.929      | 0.890     | 1.000 | 0.682         | 1.024     | 0.929
+     2500  | 0.918      | 0.965     | 1.000 | 0.711         | 1.026     | 0.918
+     2750  | 1.021      | 0.859     | 1.000 | 0.708         | 1.033     | 1.021
+     2950  | 1.037      | 0.963     | 1.000 | 0.707         | 0.932     | 1.037
+results_modelC/fits/invc_blood_D1000_v10_zg6000_cap15_C_th20_z2000_n26.npz: saved chi2/n 2.87, saved true (separate run) 4.92
+  estimate chi2/n 2.868 (penalty 105.3); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 213 211 1080 1372
+  true     chi2/n 14.704 (penalty 3.9); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 453 1021 9405 4410
+  planes with the largest chi2 difference (true - estimate): 1100 um +2502, 1150 um +1679, 1200 um +1244, 1400 um +1945, 1600 um +932, 1900 um +1206
+  at the true profile, fit model / separate run (rate of g; G(0) of the parts); data / separate run (rate):
+  Z_g (um) | rate total | rate data | G1(0) | rate n=1 part | G_wide(0) | rate wide part
+      100  | 1.000      | 0.991     | 1.000 | 1.001         | 0.999     | 1.000
+      250  | 0.998      | 0.963     | 1.000 | 0.998         | 1.000     | 0.997
+      500  | 1.004      | 1.015     | 1.000 | 0.996         | 0.999     | 1.005
+      750  | 0.994      | 1.046     | 1.000 | 0.963         | 0.970     | 0.995
+     1000  | 0.989      | 0.918     | 1.000 | 0.885         | 0.980     | 0.990
+     1250  | 0.950      | 0.901     | 1.000 | 0.733         | 0.972     | 0.950
+     1500  | 0.969      | 0.925     | 1.000 | 0.689         | 0.947     | 0.969
+     1750  | 0.958      | 0.938     | 1.000 | 0.006         | 0.884     | 0.958
+D:\users\Gijs\Flow\Split-step OCT decorrelation simulation (GPU)\ehf_core.py:62: RuntimeWarning: divide by zero encountered in log
+  x1, x2 = np.log(t[i - 1]), np.log(t[i])
+D:\users\Gijs\Flow\Split-step OCT decorrelation simulation (GPU)\ehf_core.py:63: RuntimeWarning: invalid value encountered in scalar add
+  r[j] = 1 / np.exp(x1 + (0 - y1) * (x2 - x1) / (y2 - y1)) if y2 != y1 else 1 / t[i]
+     1950  | 0.891      | 0.933     | 1.000 | nan         | 0.998     | 0.891
