@@ -34,6 +34,8 @@ p.add_argument('--src', default='results_modelC')
 p.add_argument('--out', default='results_modelC/thc_scan')
 p.add_argument('--runs', nargs='+', default=None, help='theta[:label] entries (override --thc)')
 p.add_argument('--lobe', action='store_true', help='PS media: lobe-corrected n = 1 term')
+p.add_argument('--zmax', type=float, default=2000.0, help='deepest gate shown (um)')
+p.add_argument('--title', default=None, help='row title (default: medium name)')
 a = p.parse_args()
 if a.runs:
     labels = {float(r.split(':')[0]): (r.split(':')[1] if ':' in r else '') for r in a.runs}
@@ -42,14 +44,14 @@ else:
 thcs = sorted(labels, reverse=True)
 ramp = RAMP if len(thcs) <= 4 else RAMP5
 col = {t: ramp[min(i, len(ramp) - 1)] for i, t in enumerate(thcs)}
-ZT = (100, 300, 500, 700, 1000, 1300, 1600, 1900)
+ZT = tuple(z for z in (100, 300, 500, 700, 1000, 1300, 1600, 1900, 2200, 2500, 2800) if z <= a.zmax)
 
 fig, ax = plt.subplots(len(a.media), 3, figsize=(15, 3.9 * len(a.media)), squeeze=False)
 L = ['# Model C split-angle scan vs gated MC\n', f'Reference {a.ref} ({a.suffix}); model C files {a.src}/modelC_<medium>_th<thc>.npz. '
      'Ratios model / MC; signal on the absolute scale (MC single-scattering normalisation, no fitted factor).\n']
 for r, m in enumerate(a.media):
     o = np.load(os.path.join(a.ref, f'mcC_GX_{m}{a.suffix}.npz'), allow_pickle=True)
-    sel = o['Z'] <= 2000
+    sel = o['Z'] <= a.zmax
     Zm, taus, P0 = o['Z'][sel], o['taus'], np.real(o['P0'][sel])
     rm = rate(np.abs(o['G'][sel]) / np.abs(o['G'][sel][:, :1]), taus)
     Hw = o['Hwide']; wl = list(np.asarray(o['wide'])); coarse = float(o['coarse'])
@@ -85,7 +87,7 @@ for r, m in enumerate(a.media):
             tot = h.sum(axis=1)
             k = np.ones(5) / 5                               # 100 um running window
             share = np.convolve(h[:, 2:].sum(axis=1), k, 'same') / np.maximum(np.convolve(tot, k, 'same'), 1e-300)
-            ok = zc <= 2000
+            ok = zc <= a.zmax
             x2.plot(zc[ok], share[ok], color=INK, lw=1.6, ls=ls, label=f'gated MC, events > {w:g} deg')
     x0.set_ylabel('rate C / gated MC'); x0.set_ylim(0.6, 1.6)
     x1.set_ylabel('signal C / gated MC (absolute)'); x1.set_ylim(0.0, 1.6)
@@ -93,9 +95,9 @@ for r, m in enumerate(a.media):
     for x, ttl in ((x0, 'rate ratio'), (x1, 'signal ratio (absolute)'), (x2, 'multi-wide share')):
         if x is not x2:
             x.axhline(1, color=GRID, lw=0.8)
-        x.set_title(f'{TITLE.get(m, m)}{" (n = 1 with lobe)" if (a.lobe and m.startswith("ps")) else ""}: {ttl}',
+        x.set_title(f'{a.title or TITLE.get(m, m)}{" (n = 1 with lobe)" if (a.lobe and m.startswith("ps")) else ""}: {ttl}',
                     loc='left', fontsize=10)
-        x.set_xlim(0, 2000); x.set_xlabel('gate depth Z_g (um)'); x.grid(alpha=0.25, lw=0.6)
+        x.set_xlim(0, a.zmax); x.set_xlabel('gate depth Z_g (um)'); x.grid(alpha=0.25, lw=0.6)
         for sp in ('top', 'right'):
             x.spines[sp].set_visible(False)
     if r == 0:

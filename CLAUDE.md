@@ -37,6 +37,7 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 | `model_c_path.py`, `run_model_c.py`, `compare_orders_c.py` | Model C: wide events to all orders (path integral, GPU; `PathEval` for repeated library evaluation); stages n1 / n1lobe (PS backscatter lobe) / wide / combine, --label, --dch/--vmax/--skew; order fractions vs MC |
 | `plot_thc_scan.py`, `results_modelC/paths/` | Model C split-angle scan vs MC (absolute power scale); frozen-path libraries (git-ignored) for inversion |
 | `invert_model_c.py`, `run_invert_c.py` | Global inversion with model C (frozen-path library, n = 1 correction from model A, control-variate chain run per outer iteration) or the plain EHF; driver running the cases one GPU job at a time |
+| `sigma_invert_c.py`, `chi2_true_own.py` | Formal sigma_v of a finished model-C fit; objective at the estimate vs the true profile with the fit's own model, and the split of the model difference into n = 1 and wide parts (CPU) |
 | `mc_transport.py`, `mc_stageC.py`, `phasefn.py`, `ehf_core.py` | Plane-model MC (fixed turnaround, no gate), phase functions, older EHF |
 
 ## Conventions

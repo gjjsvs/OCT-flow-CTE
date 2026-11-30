@@ -1,0 +1,16 @@
+results_modelC/fits/invc_ps10_zg6000_cap15_C_th20_lobe_z2000_n26.npz: saved chi2/n 3.52, saved true (separate run) 3.17
+  estimate chi2/n 3.516 (penalty 11.4); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 69 1112 1471 994
+  true     chi2/n 6.391 (penalty 1.0); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 914 1805 2599 1328
+  planes with the largest chi2 difference (true - estimate): 850 um +309, 1150 um +196, 1300 um +373, 1400 um +336, 1450 um +450, 1950 um +345
+results_modelC/fits/invc_ps10_zg6000_cap15_C_th20_lobe_z2000_n26g.npz: saved chi2/n 3.80, saved true (separate run) 3.17
+  estimate chi2/n 3.797 (penalty 43.0); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 70 1116 1469 1251
+  true     chi2/n 6.505 (penalty 1.0); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 932 1798 2692 1341
+  planes with the largest chi2 difference (true - estimate): 850 um +316, 1250 um -202, 1300 um +373, 1400 um +313, 1450 um +456, 1950 um +296
+results_modelC/fits/invc_blood_zg6000_cap15_C_th20_z2000_n26.npz: saved chi2/n 2.01, saved true (separate run) 2.23
+  estimate chi2/n 2.005 (penalty 35.0); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 156 380 836 678
+  true     chi2/n 3.699 (penalty 1.0); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 356 750 1043 1698
+  planes with the largest chi2 difference (true - estimate): 50 um +99, 1100 um +81, 1450 um +89, 1600 um +237, 1800 um +127, 1950 um +578
+results_modelC/fits/invc_ps5_zg6000_cap15_C_th20_lobe_z2000_n26.npz: saved chi2/n 3.25, saved true (separate run) 8.83
+  estimate chi2/n 3.245 (penalty 33.5); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 38 354 865 2085
+  true     chi2/n 17.684 (penalty 1.0); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 385 906 6146 10952
+  planes with the largest chi2 difference (true - estimate): 1150 um +1122, 1450 um +753, 1850 um +1912, 1900 um +740, 1950 um +1154, 2000 um +3819

@@ -32,8 +32,12 @@ Forward model in EHF units at each gate: G = G1 + G_wide.
 | blood | C, 30 deg | 1.69 (10.6) | -1.4 (1.9) | -4.9 (5.2) | -1.7 (7.7) | +44.4 (47.3) | 0.1 / 0.3 / 1.5 / 7.3 |
 | PS 10 | plain EHF | 39.3 (137) | -8.8 (8.8) | -13.6 (13.4) | -6.5 (8.4) | +38.2 (42.9) | |
 | PS 10 | C, 20 deg + lobe | 3.52 (3.17) | +2.1 (2.1) | +0.5 (2.0) | +6.8 (8.2) | +73.3 (81.2) | 0.2 / 0.3 / 0.6 / 1.7 |
+| PS 10 | C, 20 deg + lobe, generic start | 3.80 (3.17) | +2.2 (2.1) | +0.6 (2.0) | +4.9 (4.9) | +68.0 (72.6) | 0.2 / 0.3 / 0.7 / 2.0 |
 | PS 5 | plain EHF | 37.9 (73.3) | -10.2 (9.9) | -13.1 (13.0) | -8.4 (8.7) | +49.1 (52.9) | |
 | PS 5 | C, 20 deg + lobe | 3.25 (8.83) | +1.7 (1.7) | +1.0 (1.6) | -4.9 (7.5) | +67.6 (80.8) | 0.2 / 0.2 / 0.5 / 0.5 |
+
+The chi2 of the true profile in brackets is that of the separate forward run (2^26 chains), not of the fit's own
+model; see 'Same-model check' below before comparing the two.
 
 Convergence of the outer iteration (blood, 20 deg): chi2/n 3.51 / 1.98 / 2.01, error 0-1 mm +0.2 / +1.0, +0.2 / +1.5,
 +0.2 / +1.5 after outer iterations 1 / 2 / 3.
@@ -51,12 +55,38 @@ Convergence of the outer iteration (blood, 20 deg): chi2/n 3.51 / 1.98 / 2.01, e
    - PS 5: the true profile under model C misfits the gates from 1.3 to 1.9 mm (model rates 1.08-1.16 of the MC,
      chi2 290-460 per plane against 4-190 for the fit); the fit absorbs this forward-model error by distorting v.
    - blood: the true profile is worse mainly at 1.9 mm (rate 1.07; chi2 207 against 66).
-   - PS 10: the true profile has the lower chi2 (3.17 against 3.52), so this fit is in a local minimum; it started
-     from the plain-EHF estimate, which already has a far-wall excess. A start from the generic shape with depth
-     continuation is being tested (`--generic`).
-4. So the remaining errors at depth are forward-model errors at the deepest gates (see SUMMARY_conv_lobe.md: PS 5
+   - PS 10: an earlier version of this summary called this fit a local minimum, because the true profile had the
+     lower chi2 (3.17 against 3.52). That was wrong: the two numbers come from different model evaluations (see
+     'Same-model check'). With the fit's own model the true profile has chi2/n 6.39, and a start from the generic
+     shape with depth continuation (`--generic`) ends at the same far-wall bump (+68 %, chi2/n 3.80).
+4. So the remaining errors at depth are forward-model errors (physics and Monte Carlo noise of the wide part, see below) at the deepest gates (see SUMMARY_conv_lobe.md: PS 5
    rate 1.08-1.16 from 1 to 1.9 mm, blood 1.07 at 1.9 mm) that the fit maps into the least constrained part of the
    profile, next to the far wall.
+
+## Same-model check (`chi2_true_own.py`, log `logs/chi2_true_parts.log`)
+
+The objective at the estimate and at the true profile, both with the fit's own model (library + saved Woff and Delta,
+rebuilt on the CPU):
+
+| fit | chi2/n at the estimate | chi2/n at the true profile, own model | true profile, separate 2^26 run |
+|---|---|---|---|
+| blood, 20 deg | 2.01 | 3.70 | 2.23 |
+| PS 10, EHF start | 3.52 | 6.39 | 3.17 |
+| PS 10, generic start | 3.80 | 6.51 | 3.17 |
+| PS 5 | 3.25 | 17.7 | 8.83 |
+
+No fit is in a local minimum of its own objective. The two models at the true profile differ (rate of g, fit model /
+separate run): PS 10 0.99-1.01 to 0.75 mm, 0.93 / 1.04 / 1.02 / 1.09 / 1.12 at 1 / 1.25 / 1.5 / 1.75 / 1.95 mm; blood
+within 1.3 % to 1.75 mm, 1.08 at 1.95 mm; PS 5 0.90 at 1.75 mm and 1.14 at 1.95 mm. The difference sits in the wide
+part (orders n >= 2). At 1 mm the estimate equals the true profile to within 1-2 %, so the control-variate
+extrapolation is not the cause: it is the run-to-run Monte Carlo noise of the chain estimate (2^25 against 2^26 chains),
+several percent in the rate at Z_g >= 1 mm in PS 10, comparable to or larger than the data noise. The fit weights the
+residuals by the data noise only, so it treats this model noise as signal. The n = 1 part also differs at the far wall
+(rate 1.2-1.9 at 1.75-1.95 mm), as it should: Delta is evaluated at the estimate, not at the true profile.
+
+Consequence: the far-wall error is set by forward-model error at the deepest gates, of which Monte Carlo noise of the
+wide part is one measurable component. Candidate remedies (not yet tested): include the model's own noise in the
+residual weights (per-batch g of the control-variate run), and more chains in the control-variate run.
 
 ## Caveats
 
@@ -71,5 +101,7 @@ Convergence of the outer iteration (blood, 20 deg): chi2/n 3.51 / 1.98 / 2.01, e
 python run_invert_c.py --cases blood ps10 ps5 --thc 20 --label _n26 --outer 3 --wide-chains 33554432
 python run_invert_c.py --cases blood --thc 30 --label "" --outer 3 --wide-chains 33554432 --skip-ehf
 python sigma_invert_c.py results_modelC/fits/invc_blood_zg6000_cap15_C_th20_z2000_n26.npz
+python run_invert_c.py --cases ps10 --thc 20 --label _n26 --outer 3 --wide-chains 33554432 --generic --skip-ehf
+python chi2_true_own.py <invc npz>@results_modelC/modelC_<medium>_th20_n26[_lobe].npz ...
 python plot_invert_c.py --cases blood=<ehf>,<C 20>,<C 30> ps10=<ehf>,<C> ps5=<ehf>,<C> --out results_modelC/fits/invert_c_baseline
 ```

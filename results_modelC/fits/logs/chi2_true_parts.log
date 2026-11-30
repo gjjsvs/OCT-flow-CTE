@@ -1,0 +1,45 @@
+results_modelC/fits/invc_ps10_zg6000_cap15_C_th20_lobe_z2000_n26.npz: saved chi2/n 3.52, saved true (separate run) 3.17
+  estimate chi2/n 3.516 (penalty 11.4); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 69 1112 1471 994
+  true     chi2/n 6.391 (penalty 1.0); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 914 1805 2599 1328
+  planes with the largest chi2 difference (true - estimate): 850 um +309, 1150 um +196, 1300 um +373, 1400 um +336, 1450 um +450, 1950 um +345
+  at the true profile, fit model / separate run (rate of g; G(0) of the parts); data / separate run (rate):
+  Z_g (um) | rate total | rate data | G1(0) | rate n=1 part | G_wide(0) | rate wide part
+      100  | 0.986      | 1.064     | 1.000 | 0.989         | 1.004     | 0.999
+      250  | 0.992      | 1.033     | 1.000 | 0.993         | 1.011     | 0.998
+      500  | 1.013      | 0.959     | 1.000 | 1.021         | 1.008     | 1.008
+      750  | 0.990      | 0.996     | 1.000 | 1.018         | 1.001     | 0.989
+     1000  | 0.933      | 1.029     | 1.000 | 0.970         | 0.967     | 0.933
+     1250  | 1.043      | 1.045     | 1.000 | 0.961         | 1.052     | 1.044
+     1500  | 1.023      | 1.032     | 1.000 | 0.933         | 0.928     | 1.023
+     1750  | 1.088      | 1.012     | 1.000 | 1.176         | 1.012     | 1.088
+     1950  | 1.115      | 0.999     | 1.000 | 1.869         | 1.029     | 1.115
+results_modelC/fits/invc_blood_zg6000_cap15_C_th20_z2000_n26.npz: saved chi2/n 2.01, saved true (separate run) 2.23
+  estimate chi2/n 2.005 (penalty 35.0); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 156 380 836 678
+  true     chi2/n 3.699 (penalty 1.0); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 356 750 1043 1698
+  planes with the largest chi2 difference (true - estimate): 50 um +99, 1100 um +81, 1450 um +89, 1600 um +237, 1800 um +127, 1950 um +578
+  at the true profile, fit model / separate run (rate of g; G(0) of the parts); data / separate run (rate):
+  Z_g (um) | rate total | rate data | G1(0) | rate n=1 part | G_wide(0) | rate wide part
+      100  | 1.001      | 0.994     | 1.000 | 1.001         | 0.999     | 0.996
+      250  | 1.000      | 0.969     | 1.000 | 0.997         | 1.000     | 1.002
+      500  | 1.008      | 1.024     | 1.000 | 1.002         | 1.006     | 1.008
+      750  | 0.988      | 1.036     | 1.000 | 1.008         | 0.971     | 0.988
+     1000  | 1.002      | 1.015     | 1.000 | 1.000         | 0.991     | 1.002
+     1250  | 0.987      | 1.011     | 1.000 | 0.989         | 0.971     | 0.987
+     1500  | 1.001      | 0.986     | 1.000 | 0.806         | 1.012     | 1.001
+     1750  | 0.988      | 0.959     | 1.000 | 1.377         | 0.944     | 0.988
+     1950  | 1.076      | 0.972     | 1.000 | 1.432         | 0.955     | 1.076
+results_modelC/fits/invc_ps5_zg6000_cap15_C_th20_lobe_z2000_n26.npz: saved chi2/n 3.25, saved true (separate run) 8.83
+  estimate chi2/n 3.245 (penalty 33.5); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 38 354 865 2085
+  true     chi2/n 17.684 (penalty 1.0); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 385 906 6146 10952
+  planes with the largest chi2 difference (true - estimate): 1150 um +1122, 1450 um +753, 1850 um +1912, 1900 um +740, 1950 um +1154, 2000 um +3819
+  at the true profile, fit model / separate run (rate of g; G(0) of the parts); data / separate run (rate):
+  Z_g (um) | rate total | rate data | G1(0) | rate n=1 part | G_wide(0) | rate wide part
+      100  | nan      | nan     | 1.000 | nan         | 0.995     | 0.994
+      250  | 0.994      | 1.051     | 1.000 | 0.996         | 0.997     | 1.008
+      500  | 0.999      | 1.020     | 1.000 | 0.998         | 1.005     | 1.006
+      750  | 1.015      | 0.990     | 1.000 | 1.008         | 1.012     | 1.025
+     1000  | 1.016      | 0.901     | 1.000 | 1.062         | 0.987     | 0.978
+     1250  | 0.980      | 0.848     | 1.000 | 1.067         | 0.999     | 0.967
+     1500  | 1.007      | 0.888     | 1.000 | 0.981         | 0.987     | 1.029
+     1750  | 0.900      | 0.884     | 1.000 | 1.108         | 0.984     | 0.885
+     1950  | 1.143      | 0.987     | 1.000 | 1.753         | 0.927     | 1.117

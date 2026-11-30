@@ -1,0 +1,50 @@
+invc_ps10_zg6000_cap15_C_th20_lobe_z2000_n26g: 40 planes to 2000 um, channel D = 2000 um, vmax 5000 um/s, skew 0, bottom matched; model C, theta_c 20, library 4194304 chains, 13146275 vertices
+start: generic shape, amplitude 5570 um/s
+  wide offset from 33554432 chains in 1201 s; offset / G_big(0) at 0.5/1/1.5 mm: +0.017 +0.072 -0.047; se / G_big(0): 0.015 0.036 0.065
+outer 1: n = 1 correction in 1331 s; Delta/G(0) at tau = 0, 0.5/1/1.5 mm: -0.164 -0.018 -0.001
+    LM it 0: chi2 130.7, mu 3.3e-03, 40 s
+    LM it 1: chi2 119.3, mu 1.1e-03, 40 s
+    LM it 2: chi2 119.3, mu 3.7e-04, 40 s
+    LM it 3: chi2 119.3, mu 1.2e-04, 40 s
+    LM it 4: chi2 119.3, mu 4.1e-05, 41 s
+  continuation 0.33: 13 planes, chi2 119.3
+    LM it 0: chi2 2779.8, mu 3.3e-03, 41 s
+    LM it 1: chi2 2706.7, mu 1.1e-03, 40 s
+    LM it 2: chi2 2694.8, mu 3.7e-04, 40 s
+    LM it 3: chi2 2693.9, mu 1.2e-04, 40 s
+    LM it 4: chi2 2693.8, mu 4.1e-05, 41 s
+    LM it 5: chi2 2693.8, mu 1.4e-05, 41 s
+  continuation 0.67: 26 planes, chi2 2693.8
+    LM it 0: chi2 74436.0, mu 3.3e-03, 41 s
+    LM it 1: chi2 16822.1, mu 1.1e-03, 40 s
+    LM it 2: chi2 7069.7, mu 3.7e-04, 40 s
+    LM it 3: chi2 6137.9, mu 1.2e-04, 40 s
+    LM it 4: chi2 5843.2, mu 4.1e-05, 40 s
+    LM it 5: chi2 5777.8, mu 5.6e-02, 61 s
+    LM it 6: chi2 5677.7, mu 1.9e-02, 40 s
+    LM it 7: chi2 5675.8, mu 6.2e-03, 40 s
+    LM it 8: chi2 5675.7, mu 2.1e-03, 40 s
+    LM it 9: chi2 5675.6, mu 6.9e-04, 40 s
+outer 1: chi2/n 5.46; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +1.8 (1.7), +1.2 (2.2), +4.5 (4.7), +67.6 (65.8); 2216 s; 317 evaluations
+  wide offset from 33554432 chains in 1112 s; offset / G_big(0) at 0.5/1/1.5 mm: +0.017 +0.072 -0.047; se / G_big(0): 0.015 0.036 0.065
+outer 2: n = 1 correction in 1253 s; Delta/G(0) at tau = 0, 0.5/1/1.5 mm: -0.164 -0.018 -0.001
+    LM it 0: chi2 3850.7, mu 3.3e-03, 40 s
+    LM it 1: chi2 3841.9, mu 1.1e-03, 40 s
+    LM it 2: chi2 3840.4, mu 3.7e-04, 40 s
+    LM it 3: chi2 3839.8, mu 1.2e-04, 41 s
+    LM it 4: chi2 3839.6, mu 4.1e-05, 40 s
+    LM it 5: chi2 3839.5, mu 1.4e-05, 40 s
+    LM it 6: chi2 3839.5, mu 4.6e-06, 40 s
+outer 2: chi2/n 3.69; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +2.1 (2.0), +0.7 (2.1), +4.8 (4.6), +71.1 (73.8); 1546 s; 412 evaluations
+  wide offset from 33554432 chains in 1212 s; offset / G_big(0) at 0.5/1/1.5 mm: +0.017 +0.072 -0.047; se / G_big(0): 0.015 0.036 0.065
+outer 3: n = 1 correction in 1351 s; Delta/G(0) at tau = 0, 0.5/1/1.5 mm: -0.164 -0.018 -0.001
+    LM it 0: chi2 3955.6, mu 3.3e-03, 40 s
+    LM it 1: chi2 3951.2, mu 1.1e-03, 40 s
+    LM it 2: chi2 3949.8, mu 3.7e-04, 40 s
+    LM it 3: chi2 3949.3, mu 1.2e-04, 41 s
+    LM it 4: chi2 3949.2, mu 4.1e-05, 41 s
+    LM it 5: chi2 3949.1, mu 1.4e-05, 40 s
+    LM it 6: chi2 3949.1, mu 4.6e-06, 40 s
+outer 3: chi2/n 3.80; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +2.2 (2.1), +0.6 (2.0), +4.9 (4.9), +68.0 (72.6); 1645 s; 507 evaluations
+invc_ps10_zg6000_cap15_C_th20_lobe_z2000_n26g: chi2/n 3.80 (true profile 3.17); error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +2.2 (2.1), +0.6 (2.0), +4.9 (4.9), +68.0 (72.6); total 5553 s
+formal sigma_v (scaled by sqrt(chi2/n)), % of vmax, median per band: 0.2, 0.3, 0.7, 2.0
