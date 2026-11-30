@@ -6,6 +6,8 @@ Media (same as mc_stageC): ps5, ps10 (4 um PS, Mie, g = 0.925), blood (Gegenbaue
 g = 0.96, mus = 35/mm). Beam w0 = 30 um at zf = 1000 um, 2 mm channel, parabolic flow vmax = 5 mm/s.
 Source: Gaussian spectrum, FWHM --dlam (um) around 1.31 um -> |gamma_c|^2 FWHM 4.0 um in depth for 0.100 um.
 Bottom: --bottom matched (index-matched, non-scattering) or static (same scattering medium, no motion).
+Channel: --dch (depth, um), --vmax (um/s), --skew (asymmetric profile, invert_global.vprof); tags _D<dch>, _v<mm/s>,
+_skew<s> when not the defaults (2000 um, 5 mm/s, 0).
 
 --check: single-scattering limit (PS, mus = 0.05/mm): G(Z,0) against the analytic confocal result and g(tau)
          against the EHF transit decay. Run this first on a new machine/library version.
@@ -29,6 +31,9 @@ p.add_argument('--bottom', default='matched', choices=['matched', 'static'])
 p.add_argument('--gk-alpha', type=float, default=0.49)
 p.add_argument('--blood-g', type=float, default=0.96)
 p.add_argument('--dlam', type=float, default=0.100)
+p.add_argument('--dch', type=float, default=2000.0, help='channel depth (um); scatterers below follow --bottom')
+p.add_argument('--vmax', type=float, default=5000.0, help='maximum velocity (um/s)')
+p.add_argument('--skew', type=float, default=0.0, help='profile (1 - u^2)(1 - skew u), u = 2z/dch - 1, max vmax')
 p.add_argument('--dzj', type=float, default=5.0)
 p.add_argument('--cap-deg', type=float, default=0.0, help='cap the junction phase function at p(cap_deg) for turns below cap_deg (removes spikes; 0 = off)')
 p.add_argument('--zgmax', type=float, default=2000.0, help='deepest gate depth tallied (um); paths up to ~2*zgmax')
@@ -81,8 +86,8 @@ for name in a.media:
     else:
         pf = PF_MIE; mus = float(name[2:]); dz = 10.0
     Zp = np.arange(dz, a.zgmax + 1e-6, dz)
-    tag = name + ('_static' if a.bottom == 'static' else '') + ('_pconst' if a.pconst else '') + (f'_zg{a.zgmax:g}' if a.zgmax != 2000.0 else '') + (f'_cap{a.cap_deg:g}' if a.cap_deg > 0 else '')
-    M = MCG(mus, Zp, pf, bottom=a.bottom, dlam=a.dlam, xp=xp)
+    tag = name + ('_static' if a.bottom == 'static' else '') + ('_pconst' if a.pconst else '')         + (f'_D{a.dch:g}' if a.dch != 2000.0 else '') + (f'_v{a.vmax / 1000:g}' if a.vmax != 5000.0 else '')         + (f'_skew{a.skew:g}' if a.skew != 0.0 else '')         + (f'_zg{a.zgmax:g}' if a.zgmax != 2000.0 else '') + (f'_cap{a.cap_deg:g}' if a.cap_deg > 0 else '')
+    M = MCG(mus, Zp, pf, Dch=a.dch, vmax=a.vmax, skew=a.skew, bottom=a.bottom, dlam=a.dlam, xp=xp)
     if a.pconst:
         pb = float(M.p_of(xp.asarray([-1.0]))[0]); M.p_of = lambda ct: xp.full_like(ct, pb)
     say(f'{tag}: {pf.name if hasattr(pf, "name") else pf}, mus {mus}/mm, bottom {a.bottom}, gate FWHM {M.fwhm_gate:.2f} um, '
@@ -90,7 +95,7 @@ for name in a.media:
     t0 = time.time()
     o = M.run(TAUS, a.nphot, a.batch, seed=a.seed + 17 * len(tag) + int(mus), dzj=a.dzj, verbose=True, cap_deg=a.cap_deg)
     o.update(seconds=time.time() - t0, nphot=a.nphot, mus=mus, pf=getattr(pf, 'name', ''), w0=M.w0, zf=M.zf,
-             Dch=M.Dch, vmax=M.vmax, dlam=a.dlam, gk_alpha=a.gk_alpha if name == 'blood' else np.nan)
+             Dch=M.Dch, vmax=M.vmax, skew=M.skew, bottom=a.bottom, dlam=a.dlam, gk_alpha=a.gk_alpha if name == 'blood' else np.nan)
     f = os.path.join(a.out, f'mcC_GX_{tag}.npz'); np.savez(f, **o)
     rel = o['sigG'][:, 0].real / np.maximum(o['P0'], 1e-300)
     say(f'  done in {o["seconds"]:.0f} s -> {f}; first crossings per walk {o["crossings_per_walk"].mean():.0f}, '

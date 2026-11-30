@@ -13,6 +13,8 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
   SciPy 1.17, Matplotlib 3.11, CuPy 14.2, CUDA runtime 13.2). `check_env.bat` writes env_report.txt.
   Always run Python through env.bat (`cmd /c "call D:\users\Gijs\Flow\env.bat && python ..."`): the bare
   `flowenv\python.exe` crashes (0xC06D007F) at the first NumPy matrix product, because `Library\bin` (MKL) is not on PATH.
+  env.bat changes the working directory: `cd /d` to the project folder after calling it (as the batch-file convention
+  below does), otherwise relative paths fail. A helper .bat that forwards arguments must use `%*`, not `%1`.
 - No fork on Windows: parallel fits run as separate processes (see run_mcG12.py, `--jobs`), not multiprocessing pools
   that rely on fork.
 - GPU memory: gated MC batch 16384 is safe; 32768 was used for the plane-crossing estimator. Lean dtypes in
@@ -24,7 +26,7 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 | file | role |
 |---|---|
 | `mc_gated.py` | Coherence-gated MC, class `MCG`; junction estimator (`run`, default `estimator='track'`, `cap_deg`), NEE (`run_nee`, failed, kept for reference) |
-| `run_mc_gated.py` | CLI for MCG (--media --nphot --batch --bottom --gk-alpha --dlam --dzj --cap-deg --zgmax --out --check --pconst --cpu) |
+| `run_mc_gated.py` | CLI for MCG (--media --nphot --batch --bottom --gk-alpha --dlam --dzj --cap-deg --zgmax --out --check --pconst --cpu --dch --vmax --skew: channel depth, max velocity, asymmetric profile) |
 | `ehf_fast.py` | 3D paraxial EHF with real phase function (20-Gaussian kernel), plane velocity v(Z) |
 | `ehf_backscatter.py` | EHF with angle-dependent backscatter lobe (`EHFback`, `panel_nodes`) |
 | `invert_global.py` | Global B-spline LM inversion with depth continuation (--zfit) |
@@ -32,8 +34,9 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 | `peel_real.py` | Layer peeling (unstable on gated data; reference only) |
 | `run_mcG12.py/.bat` | 12 mm gated MC (gates to 6 mm) + fits + plots |
 | `plot_mc_gated.py`, `plot_invgated.py`, `plot_mcG12_fits.py` | Figures |
-| `model_c_path.py`, `run_model_c.py`, `compare_orders_c.py` | Model C: wide events to all orders (path integral, GPU); order fractions vs MC |
+| `model_c_path.py`, `run_model_c.py`, `compare_orders_c.py` | Model C: wide events to all orders (path integral, GPU; `PathEval` for repeated library evaluation); stages n1 / n1lobe (PS backscatter lobe) / wide / combine, --label, --dch/--vmax/--skew; order fractions vs MC |
 | `plot_thc_scan.py`, `results_modelC/paths/` | Model C split-angle scan vs MC (absolute power scale); frozen-path libraries (git-ignored) for inversion |
+| `invert_model_c.py`, `run_invert_c.py` | Global inversion with model C (frozen-path library, n = 1 correction from model A, control-variate chain run per outer iteration) or the plain EHF; driver running the cases one GPU job at a time |
 | `mc_transport.py`, `mc_stageC.py`, `phasefn.py`, `ehf_core.py` | Plane-model MC (fixed turnaround, no gate), phase functions, older EHF |
 
 ## Conventions

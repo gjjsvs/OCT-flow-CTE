@@ -1,0 +1,43 @@
+invc_ps10_zg6000_cap15_C_th20_lobe_z2000_n26: 40 planes to 2000 um, channel D = 2000 um, vmax 5000 um/s, skew 0, bottom matched; model C, theta_c 20, library 4194304 chains, 13146275 vertices
+start from results_modelC/fits/invc_ps10_zg6000_cap15_ehf_z2000.npz
+ps10 thc 20 n=1 (correction) plane 1/100, 43 s
+ps10 thc 20 n=1 (correction) plane 21/100, 65 s
+ps10 thc 20 n=1 (correction) plane 41/100, 138 s
+ps10 thc 20 n=1 (correction) plane 61/100, 265 s
+ps10 thc 20 n=1 (correction) plane 81/100, 447 s
+  wide offset from 33554432 chains in 615 s; offset / G_big(0) at 0.5/1/1.5 mm: +0.017 +0.072 -0.047; se / G_big(0): 0.015 0.036 0.065
+outer 1: n = 1 correction in 767 s; Delta/G(0) at tau = 0, 0.5/1/1.5 mm: -0.164 -0.018 -0.001
+    LM it 0: chi2 7934.4, mu 3.3e-03, 41 s
+    LM it 1: chi2 4441.4, mu 1.1e-03, 41 s
+    LM it 2: chi2 4312.9, mu 3.7e-04, 41 s
+    LM it 3: chi2 4305.9, mu 1.2e-04, 41 s
+    LM it 4: chi2 4304.9, mu 4.1e-05, 42 s
+    LM it 5: chi2 4304.8, mu 1.4e-05, 41 s
+    LM it 6: chi2 4304.8, mu 4.6e-06, 41 s
+outer 1: chi2/n 4.14; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -0.1 (0.5), -1.8 (2.0), +3.2 (9.3), +74.0 (87.4); 1070 s; 95 evaluations
+ps10 thc 20 n=1 (correction) plane 1/100, 39 s
+ps10 thc 20 n=1 (correction) plane 21/100, 63 s
+ps10 thc 20 n=1 (correction) plane 41/100, 127 s
+ps10 thc 20 n=1 (correction) plane 61/100, 243 s
+ps10 thc 20 n=1 (correction) plane 81/100, 412 s
+  wide offset from 33554432 chains in 463 s; offset / G_big(0) at 0.5/1/1.5 mm: +0.017 +0.072 -0.047; se / G_big(0): 0.015 0.036 0.065
+outer 2: n = 1 correction in 651 s; Delta/G(0) at tau = 0, 0.5/1/1.5 mm: -0.164 -0.018 -0.001
+    LM it 0: chi2 3633.7, mu 3.3e-03, 40 s
+    LM it 1: chi2 3629.7, mu 1.1e-03, 41 s
+    LM it 2: chi2 3629.6, mu 3.7e-04, 41 s
+    LM it 3: chi2 3629.5, mu 1.2e-04, 41 s
+    LM it 4: chi2 3629.5, mu 4.1e-05, 41 s
+outer 2: chi2/n 3.49; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +1.8 (1.7), +0.1 (1.9), +6.3 (9.3), +73.0 (81.2); 869 s; 164 evaluations
+ps10 thc 20 n=1 (correction) plane 1/100, 39 s
+ps10 thc 20 n=1 (correction) plane 21/100, 60 s
+ps10 thc 20 n=1 (correction) plane 41/100, 125 s
+ps10 thc 20 n=1 (correction) plane 61/100, 244 s
+ps10 thc 20 n=1 (correction) plane 81/100, 401 s
+  wide offset from 33554432 chains in 447 s; offset / G_big(0) at 0.5/1/1.5 mm: +0.017 +0.072 -0.047; se / G_big(0): 0.015 0.036 0.065
+outer 3: n = 1 correction in 636 s; Delta/G(0) at tau = 0, 0.5/1/1.5 mm: -0.164 -0.018 -0.001
+    LM it 0: chi2 3657.4, mu 3.3e-03, 40 s
+    LM it 1: chi2 3656.3, mu 1.1e-03, 41 s
+    LM it 2: chi2 3656.3, mu 7.3e+01, 65 s
+outer 3: chi2/n 3.52; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +2.1 (2.1), +0.5 (2.0), +6.8 (8.2), +73.3 (81.2); 795 s; 214 evaluations
+invc_ps10_zg6000_cap15_C_th20_lobe_z2000_n26: chi2/n 3.52 (true profile 3.17); error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +2.1 (2.1), +0.5 (2.0), +6.8 (8.2), +73.3 (81.2); total 2773 s
+formal sigma_v (scaled by sqrt(chi2/n)), % of vmax, median per band: 0.2, 0.3, 0.6, 1.7

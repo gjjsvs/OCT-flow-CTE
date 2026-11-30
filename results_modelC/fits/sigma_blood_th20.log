@@ -1,0 +1,14 @@
+chi2 at the saved estimate 2085.3 (saved 2085.3)
+  column 1/12
+  column 2/12
+  column 3/12
+  column 4/12
+  column 5/12
+  column 6/12
+  column 7/12
+  column 8/12
+  column 9/12
+  column 10/12
+  column 11/12
+  column 12/12
+sigma_v (% of vmax, scaled by sqrt(chi2/n)) median per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: 0.1, 0.3, 0.8, 8.6 -> results_modelC/fits/invc_blood_zg6000_cap15_C_th20_z2000_n26_sigma.npz

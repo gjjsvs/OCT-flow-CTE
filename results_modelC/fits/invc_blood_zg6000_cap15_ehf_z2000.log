@@ -1,0 +1,7 @@
+invc_blood_zg6000_cap15_ehf_z2000: 40 planes to 2000 um, channel D = 2000 um, vmax 5000 um/s, skew 0, bottom matched; model ehf
+start from results_mcG12/fits/invg_blood_zg6000_cap15_GX_real_results_mcG12_0.49_z2000.npz
+    LM it 0: chi2 30307.0, mu 3.3e-03, 51 s
+    LM it 1: chi2 30293.7, mu 1.1e-03, 50 s
+    LM it 2: chi2 30293.6, mu 3.7e-04, 43 s
+outer 1: chi2/n 29.13; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -3.4 (5.0), -18.2 (17.5), -13.6 (14.0), +30.6 (36.9); 148 s; 40 evaluations
+invc_blood_zg6000_cap15_ehf_z2000: chi2/n 29.13 (true profile 203.12); error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -3.4 (5.0), -18.2 (17.5), -13.6 (14.0), +30.6 (36.9); total 207 s

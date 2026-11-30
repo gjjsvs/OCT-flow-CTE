@@ -27,6 +27,19 @@ def vtrue(z):
     return np.where((z > 0) & (z < DCH), VMAX * (1 - u * u), 0.0)
 
 
+def vprof(z, dch=DCH, vmax=VMAX, skew=0.0):
+    """Channel profile on 0 < z < dch, maximum vmax: (1 - u^2)(1 - skew u), u = 2z/dch - 1 (skew = 0: Poiseuille,
+    = vtrue for the defaults; skew > 0 moves the maximum towards the probe, as in a curved tube with the outer wall
+    on the probe side; skew = 0.8: maximum at z = 0.352 dch; |df/du| at the walls 3.6 (z = 0) and 0.4 (z = dch)
+    before normalisation, against 2 and 2 for the parabola)."""
+    z = np.asarray(z, float)
+    u = 2 * z / dch - 1
+    f = (1 - u * u) * (1 - skew * u)
+    if skew != 0.0:
+        uu = np.linspace(-1, 1, 200001); f = f / float(((1 - uu * uu) * (1 - skew * uu)).max())
+    return np.where((z > 0) & (z < dch), vmax * f, 0.0)
+
+
 def bspline_basis(x, knots_inner, lo, hi):
     """Clamped cubic B-spline basis on [lo, hi] evaluated at x (Cox-de Boor). Returns (len(x), nbasis)."""
     t = np.concatenate([[lo] * 4, knots_inner, [hi] * 4]); n = len(t) - 4

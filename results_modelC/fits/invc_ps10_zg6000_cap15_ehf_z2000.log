@@ -1,0 +1,7 @@
+invc_ps10_zg6000_cap15_ehf_z2000: 40 planes to 2000 um, channel D = 2000 um, vmax 5000 um/s, skew 0, bottom matched; model ehf
+start from results_mcG12/fits/invg_ps10_zg6000_cap15_GX_real_results_mcG12_z2000.npz
+    LM it 0: chi2 40865.7, mu 3.3e-03, 26 s
+    LM it 1: chi2 40842.4, mu 1.1e-03, 31 s
+    LM it 2: chi2 40842.1, mu 3.7e-04, 27 s
+outer 1: chi2/n 39.27; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -8.8 (8.8), -13.6 (13.4), -6.5 (8.4), +38.2 (42.9); 86 s; 40 evaluations
+invc_ps10_zg6000_cap15_ehf_z2000: chi2/n 39.27 (true profile 137.16); error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -8.8 (8.8), -13.6 (13.4), -6.5 (8.4), +38.2 (42.9); total 149 s

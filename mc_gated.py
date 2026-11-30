@@ -69,9 +69,13 @@ class MCG:
     _walks_track: ClassVar[Callable[..., Any]]      # defined below the class, bound as MCG._walks_track
 
     def __init__(self, mus, Zp, pf, Dch=2000.0, vmax=5e3, w0=30.0, zf=1000.0, bottom='matched', dlam=0.100,
-                 lam0=LAM0, nidx=NIDX, xp=np, hfine=0.5, coarse=20.0, ngroups=8, wide=(30.0, 60.0, 90.0), nwmax=24):
+                 lam0=LAM0, nidx=NIDX, xp=np, hfine=0.5, coarse=20.0, ngroups=8, wide=(30.0, 60.0, 90.0), nwmax=24,
+                 skew=0.0):
         assert bottom in ('matched', 'static')
         self.xp = xp
+        self.skew = skew                                   # profile (1 - u^2)(1 - skew u), max vmax (invert_global.vprof)
+        uu = np.linspace(-1, 1, 200001)
+        self._vnorm = 1.0 if skew == 0.0 else float(((1 - uu * uu) * (1 - skew * uu)).max())
         self.k = 2 * math.pi * nidx / lam0
         self.mus = mus * 1e-3
         self.Zp = np.asarray(Zp, float)
@@ -99,7 +103,9 @@ class MCG:
     def v(self, z):
         xp = self.xp
         u = 2 * z / self.Dch - 1
-        return xp.where((z > 0) & (z < self.Dch), self.vmax * (1 - u * u), 0.0)
+        if self.skew == 0.0:
+            return xp.where((z > 0) & (z < self.Dch), self.vmax * (1 - u * u), 0.0)
+        return xp.where((z > 0) & (z < self.Dch), (self.vmax / self._vnorm) * (1 - u * u) * (1 - self.skew * u), 0.0)
 
     def p_of(self, ct):
         c, p = self._ptab
