@@ -1,0 +1,6 @@
+blood_skew0.8_zg6000_cap15: GK(alpha=0.49, gGK=0.9617; g=0.9600), mus 35.0/mm, bottom matched, gate FWHM 4.04 um, 10000000 walk pairs, batch 16384
+  done in 5724 s -> results_mcG12_cases\mcC_GX_blood_skew0.8_zg6000_cap15.npz; first crossings per walk 808, pairs per walk 1521; rel. error of G(Z,0) at 0.5/1/1.5/2 mm: 0.001 0.005 0.005 0.011; at 3/4/6 mm: 0.014 0.017 0.022
+blood_D1000_v10_zg6000_cap15: GK(alpha=0.49, gGK=0.9617; g=0.9600), mus 35.0/mm, bottom matched, gate FWHM 4.04 um, 10000000 walk pairs, batch 16384
+  done in 4049 s -> results_mcG12_cases\mcC_GX_blood_D1000_v10_zg6000_cap15.npz; first crossings per walk 480, pairs per walk 1057; rel. error of G(Z,0) at 0.5/1/1.5/2 mm: 0.001 0.005 0.013 0.014; at 3/4/6 mm: 0.142 0.034 0.143
+blood_static_zg6000_cap15: GK(alpha=0.49, gGK=0.9617; g=0.9600), mus 35.0/mm, bottom static, gate FWHM 4.04 um, 10000000 walk pairs, batch 16384
+  done in 4799 s -> results_mcG12_cases\mcC_GX_blood_static_zg6000_cap15.npz; first crossings per walk 1056, pairs per walk 1717; rel. error of G(Z,0) at 0.5/1/1.5/2 mm: 0.002 0.002 0.006 0.005; at 3/4/6 mm: 0.011 0.015 0.023
