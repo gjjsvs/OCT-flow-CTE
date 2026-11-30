@@ -84,9 +84,26 @@ several percent in the rate at Z_g >= 1 mm in PS 10, comparable to or larger tha
 residuals by the data noise only, so it treats this model noise as signal. The n = 1 part also differs at the far wall
 (rate 1.2-1.9 at 1.75-1.95 mm), as it should: Delta is evaluated at the estimate, not at the true profile.
 
-Consequence: the far-wall error is set by forward-model error at the deepest gates, of which Monte Carlo noise of the
-wide part is one measurable component. Candidate remedies (not yet tested): include the model's own noise in the
-residual weights (per-batch g of the control-variate run), and more chains in the control-variate run.
+Caution: 'own model at the true profile' keeps Delta from the estimate, so it is the surrogate, not model C, at the
+true profile; this table does not by itself show that the full model prefers the estimate.
+
+## n = 1 surrogate and far-wall sensitivity (`jac_n1_check.py`, log `logs/jac_n1_blood.log`)
+
+Blood, 20 deg. Columns of the Jacobian with the n = 1 term from model A itself (full model) against the fit's surrogate
+(EHF + fixed Delta), at the estimate, for spline coefficients 4 (support from 364 um) and 8-11 (from 1091 / 1273 /
+1455 / 1636 um):
+- full and surrogate columns agree (cosine 1.000, norms per band equal to 3 digits), and so do the gradients and the
+  Gauss-Newton steps (-0.1 / +0.5 / -0.8 / +1.8 / +4.8 % of v_max). The outer iteration stops at a stationary point of
+  the full model; the far-wall bump is not an artifact of fixing Delta during a fit.
+- the data to Z_g = 2 mm hardly see the far wall: column norm in the 1.5-2 mm band 2.2e-2 (coef 8), 6.3e-3, 1.5e-3,
+  2.3e-4 (coef 11), against 9.5e-2 for coef 4 in its band. A change of 20 % of v_max in the last coefficient moves
+  chi2 by about 0.05. The far-wall values are set by the smoothness penalty and small residual pulls, and the formal
+  sigma_v there reflects the penalty, not the data.
+
+Consequence: with gates to 2 mm the far wall is essentially undetermined, and what the fit puts there follows from
+small forward-model errors at the deepest gates (physics and Monte Carlo noise of the wide part). Next step (Gijs,
+30 Nov 2026): use the gates beyond the far wall, which in the MC still carry decorrelation from the channel
+(`run_model_c.py --zgate`, `run_deep_gates.bat`).
 
 ## Caveats
 
