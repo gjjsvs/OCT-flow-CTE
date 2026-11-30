@@ -8,7 +8,7 @@ Figure `invert_c_baseline.png`, table `invert_c_baseline.md`. Forward model stat
 Forward model in EHF units at each gate: G = G1 + G_wide.
 - **G_wide** (orders n >= 2 of wide events): frozen-path library (first 2^22 chains of the theta_c run, pruned to 99.9 %),
   evaluated exactly for every trial profile with `model_c_path.PathEval` (GPU, ~1 s). The library alone is too noisy
-  (it differs from a 2^25-chain run by +2.4 / -7.6 / +8.2 % at 0.5 / 1 / 1.5 mm in blood), so each outer iteration
+  (it differs from a 2^25-chain run that contains its chains, same seed, by +2.4 / -7.6 / +8.2 % at 0.5 / 1 / 1.5 mm in blood), so each outer iteration
   runs 2^25 fresh chains at the current estimate v_k (control variate, same seed): G_wide(v) = G_big(v_k) +
   [G_lib(v) - G_lib(v_k)]. The level comes from the big run, the variation with v from the library.
 - **G1** (n = 1): EHF with the forward kernel b_<theta_c (CPU, threaded over planes) + Delta_k, with Delta_k = model A
@@ -79,8 +79,13 @@ No fit is in a local minimum of its own objective. The two models at the true pr
 separate run): PS 10 0.99-1.01 to 0.75 mm, 0.93 / 1.04 / 1.02 / 1.09 / 1.12 at 1 / 1.25 / 1.5 / 1.75 / 1.95 mm; blood
 within 1.3 % to 1.75 mm, 1.08 at 1.95 mm; PS 5 0.90 at 1.75 mm and 1.14 at 1.95 mm. The difference sits in the wide
 part (orders n >= 2). At 1 mm the estimate equals the true profile to within 1-2 %, so the control-variate
-extrapolation is not the cause: it is the run-to-run Monte Carlo noise of the chain estimate (2^25 against 2^26 chains),
-several percent in the rate at Z_g >= 1 mm in PS 10, comparable to or larger than the data noise. The fit weights the
+extrapolation is not the cause: it is Monte Carlo noise of the chain estimate, several percent in the rate at Z_g >= 1 mm
+in PS 10, comparable to or larger than the data noise. (Correction, 1 Dec 2026: this was called run-to-run noise of
+independent runs, 2^25 against 2^26 chains. The runs are nested, not independent. The library, the control-variate run
+and the separate forward run use the same seed and batch size, and the chain sampling does not depend on v. So the
+library is the first 2^22 chains of the separate run and the control-variate run its first 2^25 chains. The
+difference at the true profile is the noise of the other 2^25 chains plus the library's error in the change from the
+estimate to the true profile.) The fit weights the
 residuals by the data noise only, so it treats this model noise as signal. The n = 1 part also differs at the far wall
 (rate 1.2-1.9 at 1.75-1.95 mm), as it should: Delta is evaluated at the estimate, not at the true profile.
 

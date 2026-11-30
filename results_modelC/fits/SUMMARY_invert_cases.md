@@ -21,8 +21,10 @@ Rate of g, model C / MC, mean +- sd over the planes per 0.5 mm band of Z_g (2^26
 
 Below the channel the model decorrelates 6-11 % faster than the MC on average, with 4-7 % plane-to-plane scatter
 (single planes up to 1.24). The signal (absolute scale) is 0.95-1.05 to 2.5 mm and falls to 0.8-0.9 at 2.8-3 mm in
-the matched case. Part of the scatter is Monte Carlo noise of the chain estimate: two chain runs at the same profile
-(2^25 and 2^26 chains, static case) differ by 0.90-1.15 in G_wide(0) and up to 12 % in the rate at 2.25-2.75 mm.
+the matched case. Part of the scatter is Monte Carlo noise of the chain estimate. In the static case, the first 2^25
+chains of the forward run and all 2^26 chains differ by 0.90-1.15 in G_wide(0) at 2.25-2.5 mm. The control-variate
+run is that first half: same seed and batch size, and the chain sampling does not depend on v. So the two halves of
+the run differ by -18 to +36 % at single planes, and the rate differs by up to 12 % at 2.25-2.75 mm.
 
 ## Do gates beyond the far wall see the far-wall velocity? (`jac_farwall.py`)
 
@@ -98,22 +100,23 @@ medium to 2 mm, library and forward run `../deep_blood` (2^22 / 2^26 chains, Lma
   (3.9 mm/s, true 4.7-4.8). Down to 0.9 mm it is within 4 % of v_max, as with gates to 2 mm.
 - Why (`chi2_true_own.py`, `logs/chi2_true_deep_blood.log`): with the fit's own model the true profile has chi2/n
   10.18 against 3.34 at the estimate. The whole difference comes from 1.5 to 3 mm (data chi2 per band 1.5-2 / 2-2.5 /
-  2.5-3 mm: 2442 / 5830 / 5471 at the true profile against 993 / 1458 / 1150). Two Monte Carlo realisations of model
-  C at the true profile disagree there:
+  2.5-3 mm: 2442 / 5830 / 5471 at the true profile against 993 / 1458 / 1150). Two Monte Carlo estimates of model C at
+  the true profile disagree there. They are not independent: the library (2^22 chains) and the control-variate run
+  (2^25) are the first chains of the separate run (2^26, same seed).
   - the fit's own model (library + offset of the 2^25 run at the estimate) against the separate 2^26 run: rate
     0.97 / 1.22 / 1.00 / 0.96 at 2.25 / 2.5 / 2.75 / 2.95 mm, 1.06 at 1.95 mm;
   - the separate run against the data: rate 1.04-1.24 at single planes from 1.9 to 3 mm, mean excess 7-9 %.
   Both differences are entirely in the wide part: the n = 1 class does not reach these gates.
   The data noise is about 3 % of the rate per plane there: a 7.6 % rate error costs chi2 140-270 over 25 lags. So the
   model error at the deep gates is a systematic excess of 7-9 % plus Monte Carlo noise of 4-7 % sd per plane in the
-  separate run, and up to 22 % between realisations. That is two to several times the data noise.
+  separate run, and up to 22 % between the two estimates. That is two to several times the data noise.
 - Reading: the gates beyond the far wall do carry the far-wall velocity (previous section), but in the current model
   they also carry Monte Carlo noise and a systematic rate excess larger than the data noise. With residuals weighted
   by the data noise only, the fit uses its new leverage on the far-wall coefficients to follow that model error.
   The extra gates cut the far-wall error from +51 to +39 % and the formal sigma_v from 8.6 to 1.8 %, but the bias
   remains model error, not lack of information.
 
-Options for the next step (Gijs to decide; none started):
+Options for the next step:
 1. Less chain noise at the same model: control-variate run and library with more chains (2^27: noise / 2, GPU time
    x 4 per outer iteration, the deep blood fit from 2 h to about 6 h).
 2. Smooth the wide part over neighbouring gates below the channel (the true G_wide(Z_g) is smooth there), which cuts
@@ -123,7 +126,17 @@ Options for the next step (Gijs to decide; none started):
 5. Synthetic test: invert model-C output at the true profile, which shows how far the deep gates can determine the
    far wall when the model is exact up to its Monte Carlo noise.
 
-## Pending
+Decision (Gijs, 1 Dec 2026): 3 and 5 first, then 2, then 4. Also use longer paths: the MC rate keeps rising to the
+deepest gate (blood, matched backdrop: 7.2e3 / 8.2e3 / 9.3e3 / 10.1e3 / 11.3e3 /s at Z_g = 1 / 2 / 3 / 4 / 5.95 mm;
+data noise sigma 0.005-0.009 to 3 mm, 0.009-0.023 from 3.5 to 6 mm), so gates to 6 mm (the MC limit) are used.
+Gates beyond 6 mm would need a new gated MC run.
+
+## Pending (queued in this order, one GPU job at a time)
 
 - Deep gates: skew to 3 mm, D1000 to 2 mm (`run_deep_gates.bat`, started 30 Nov 2026 about 15:10).
-- Static retry from the generic start (queued after the deep-gate runs).
+- Option 3 at gates to 6 mm (`run_deep6_fwd.bat`, `../deep6_blood`): theta_c 20 with library (seed 2), theta_c 20
+  seed 3 (synthetic data), theta_c 15 / 25 / 30; forward comparison with the MC to 6 mm.
+- Option 5 (`make_synth.py`, `run_synth.bat`): synthetic data = model C at the true profile, seed 3 (independent of
+  the seed-2 library and control-variate runs), with the MC noise level; inverted with gates to 3 mm and to 6 mm.
+- Baseline blood (MC data) with gates to 6 mm (`run_deep6_invert.bat`).
+- Static retry from the generic start (`run_static_generic.bat`).

@@ -44,7 +44,8 @@ else:
 thcs = sorted(labels, reverse=True)
 ramp = RAMP if len(thcs) <= 4 else RAMP5
 col = {t: ramp[min(i, len(ramp) - 1)] for i, t in enumerate(thcs)}
-ZT = tuple(z for z in (100, 300, 500, 700, 1000, 1300, 1600, 1900, 2200, 2500, 2800) if z <= a.zmax)
+ZT = tuple(z for z in (100, 300, 500, 700, 1000, 1300, 1600, 1900, 2200, 2500, 2800, 3500, 4000, 4500, 5000, 5500, 5900)
+           if z <= a.zmax)
 
 fig, ax = plt.subplots(len(a.media), 3, figsize=(15, 3.9 * len(a.media)), squeeze=False)
 L = ['# Model C split-angle scan vs gated MC\n', f'Reference {a.ref} ({a.suffix}); model C files {a.src}/modelC_<medium>_th<thc>.npz. '
