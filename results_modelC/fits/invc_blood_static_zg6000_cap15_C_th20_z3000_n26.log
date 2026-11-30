@@ -1,0 +1,35 @@
+invc_blood_static_zg6000_cap15_C_th20_z3000_n26: 60 planes to 3000 um, channel D = 2000 um, vmax 5000 um/s, skew 0, bottom static; model C, theta_c 20, library 4194304 chains, 21784721 vertices
+start from results_modelC/fits/invc_blood_static_zg6000_cap15_ehf_z3000.npz
+  wide offset from 33554432 chains in 1116 s; offset / G_big(0) at 0.5/1/1.5 mm: +0.018 +0.126 +0.065; se / G_big(0): 0.010 0.034 0.046
+outer 1: n = 1 correction in 1582 s; Delta/G(0) at tau = 0, 0.5/1/1.5 mm: +0.007 +0.001 +0.000
+    LM it 0: chi2 44968.5, mu 3.3e-03, 110 s
+    LM it 1: chi2 39521.2, mu 1.1e-03, 109 s
+    LM it 2: chi2 38782.7, mu 3.7e-04, 108 s
+    LM it 3: chi2 38503.0, mu 1.2e-04, 108 s
+    LM it 4: chi2 38382.7, mu 4.1e-05, 107 s
+    LM it 5: chi2 38326.6, mu 1.4e-05, 107 s
+    LM it 6: chi2 38299.5, mu 4.6e-06, 106 s
+    LM it 7: chi2 38289.1, mu 1.5e-06, 107 s
+    LM it 8: chi2 38284.5, mu 1.0e-06, 108 s
+    LM it 9: chi2 38282.8, mu 1.0e-06, 107 s
+    LM it 10: chi2 38282.1, mu 1.0e-06, 107 s
+    LM it 11: chi2 38282.1, mu 6.6e-02, 167 s
+outer 1: chi2/n 24.54; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -36.6 (36.2), -37.9 (37.8), -35.9 (36.2), -14.2 (14.3); 2968 s; 167 evaluations
+  wide offset from 33554432 chains in 2086 s; offset / G_big(0) at 0.5/1/1.5 mm: +0.018 +0.126 +0.065; se / G_big(0): 0.010 0.034 0.046
+outer 2: n = 1 correction in 2446 s; Delta/G(0) at tau = 0, 0.5/1/1.5 mm: +0.007 +0.001 +0.000
+    LM it 0: chi2 31056.4, mu 3.3e-03, 107 s
+    LM it 1: chi2 30979.3, mu 1.1e-03, 107 s
+    LM it 2: chi2 30966.9, mu 3.7e-04, 107 s
+    LM it 3: chi2 30964.6, mu 1.2e-04, 107 s
+    LM it 4: chi2 30964.3, mu 4.1e-05, 107 s
+    LM it 5: chi2 30964.2, mu 5.6e-02, 158 s
+outer 2: chi2/n 19.85; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -35.5 (35.3), -35.9 (35.9), -38.6 (36.1), -16.8 (17.3); 3174 s; 255 evaluations
+  wide offset from 33554432 chains in 2172 s; offset / G_big(0) at 0.5/1/1.5 mm: +0.018 +0.126 +0.065; se / G_big(0): 0.010 0.034 0.046
+outer 3: n = 1 correction in 2531 s; Delta/G(0) at tau = 0, 0.5/1/1.5 mm: +0.007 +0.001 +0.000
+    LM it 0: chi2 30619.3, mu 3.3e-03, 107 s
+    LM it 1: chi2 30528.3, mu 1.1e-03, 106 s
+    LM it 2: chi2 30523.1, mu 3.7e-04, 107 s
+    LM it 3: chi2 30523.1, mu 1.2e-04, 107 s
+outer 3: chi2/n 19.57; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -35.3 (35.1), -35.6 (35.4), -41.7 (38.7), -20.1 (20.9); 2993 s; 311 evaluations
+invc_blood_static_zg6000_cap15_C_th20_z3000_n26: chi2/n 19.57 (true profile 7.22); error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -35.3 (35.1), -35.6 (35.4), -41.7 (38.7), -20.1 (20.9); total 9186 s
+formal sigma_v (scaled by sqrt(chi2/n)), % of vmax, median per band: 0.5, 0.6, 1.4, 2.4

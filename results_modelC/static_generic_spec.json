@@ -1,0 +1,4 @@
+[
+ {"name": "static", "medium": "blood", "data": "results_mcG12_cases/mcC_GX_blood_static_zg6000_cap15.npz", "zfit": 3000, "zmod": 3000,
+  "lib": "results_modelC/case_static/paths/paths_blood_th20_n26.npz", "ctrue": "results_modelC/case_static/modelC_blood_th20_n26.npz"}
+]

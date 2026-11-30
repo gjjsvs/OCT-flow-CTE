@@ -27,11 +27,15 @@ for spec in a.res:
     R = dict(np.load(fn, allow_pickle=True))
     data, zfit = str(R['data']), float(R['zfit'])
     Zp, taus, gd, sig, meta = load_data(data, zfit, 50.0)
-    D = float(R['D']); zmod = max(zfit, D)
+    D = float(R['D'])
+    P = np.load(str(R['lib']))
+    zmod = float(P['zmed']) if 'zmed' in P else max(zfit, D)   # deep-gate fits: medium shallower than the gates
     M = ModelC(str(R['medium']), 'C', Zp, taus, D, zmod, thc=float(R['thc']), lib=str(R['lib']), gpu=False)
     F = Fit(M, gd, sig)
     M.Delta = R['Delta']; M.Woff = R['Woff']
     vt = vprof(M.zl, D, meta['vmax'], meta['skew'])
+    LO = np.arange(0, Zp.max(), 500)
+    blab = '/'.join(f'{lo / 1000:g}-{(lo + 500) / 1000:g}' for lo in LO) + ' mm'
     rows = []
     for lab, v in (('estimate', R['v_est']), ('true', vt)):
         c = np.linalg.lstsq(F.Bl, v, rcond=None)[0]
@@ -39,12 +43,12 @@ for spec in a.res:
         rd = ((gm[:, 1:] - gd[:, 1:]) / sig[:, None]) ** 2
         pen = float((F.R @ c) @ (F.R @ c))
         per = rd.sum(1)
-        bands = [per[(Zp > lo) & (Zp <= lo + 500)].sum() for lo in (0, 500, 1000, 1500)]
+        bands = [per[(Zp > lo) & (Zp <= lo + 500)].sum() for lo in LO]
         rows.append((lab, rd.sum() + pen, pen, bands, per))
     n = gd[:, 1:].size
     print(f'{fn}: saved chi2/n {float(R["chi2"]) / n:.2f}, saved true (separate run) {float(R["chi2_true"]) / n:.2f}')
     for lab, f, pen, bands, per in rows:
-        print(f'  {lab:8s} chi2/n {f / n:.3f} (penalty {pen:.1f}); data chi2 per band 0-0.5/0.5-1/1-1.5/1.5-2 mm: '
+        print(f'  {lab:8s} chi2/n {f / n:.3f} (penalty {pen:.1f}); data chi2 per band ' + blab + ': '
               + ' '.join(f'{b:.0f}' for b in bands), flush=True)
     d = rows[1][4] - rows[0][4]
     worst = np.argsort(-np.abs(d))[:6]
@@ -61,7 +65,7 @@ for spec in a.res:
         rt_d, rt_t, rt_m = rate(gd, taus), rate(nr(Gt), taus), rate(nr(Gm), taus)
         print('  at the true profile, fit model / separate run (rate of g; G(0) of the parts); data / separate run (rate):')
         print('  Z_g (um) | rate total | rate data | G1(0) | rate n=1 part | G_wide(0) | rate wide part')
-        for z in (100, 250, 500, 750, 1000, 1250, 1500, 1750, 1950):
+        for z in [100, 250, 500, 750, 1000, 1250, 1500, 1750, 1950] + [z for z in (2250, 2500, 2750, 2950) if z < Zp.max() + 50]:
             i = int(np.argmin(np.abs(Zp - z)))
             rw_m = rate(nr(wm[i:i + 1]), taus)[0]; rw_t = rate(nr((Gt - G1t)[i:i + 1]), taus)[0]
             r1_m = rate(nr(n1m[i:i + 1]), taus)[0]; r1_t = rate(nr(G1t[i:i + 1]), taus)[0]

@@ -18,8 +18,9 @@ IMC.POOL = ThreadPoolExecutor(a.threads)
 R = dict(np.load(a.res, allow_pickle=True))
 data, zfit, model = str(R['data']), float(R['zfit']), str(R['model'])
 Zp, taus, gd, sig, meta = load_data(data, zfit, 50.0)
-D = float(R['D']); zmod = max(zfit, D)
+D = float(R['D'])
 lib = str(R['lib']) if model == 'C' else None
+zmod = float(np.load(lib)['zmed']) if lib and 'zmed' in np.load(lib) else max(zfit, D)   # deep-gate fits: medium shallower than the gates
 M = ModelC(str(R['medium']), model, Zp, taus, D, zmod, thc=float(R['thc']), lib=lib, gpu=False)
 F = Fit(M, gd, sig)
 if model == 'C':

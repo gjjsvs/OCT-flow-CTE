@@ -1,0 +1,7 @@
+results_mcG12_cases/mcC_GX_blood_static_zg6000_cap15.npz, library results_modelC/case_static/paths/paths_blood_th20_n26.npz (medium to 3000 um), gates to 3000 um (60 planes), channel 2000 um; chi2/n at the true profile with Delta = Woff = 0: 28.69; 292 s
+  coef 4 (support from 364 um): |J| per band 0-0.5/0.5-1/1-1.5/1.5-2/2-2.5/2.5-3 mm: 3.47e-03 9.15e-02 6.46e-02 7.01e-02 5.28e-02 5.79e-02; total 1.54e-01; 638 s
+  coef 8 (support from 1091 um): |J| per band 0-0.5/0.5-1/1-1.5/1.5-2/2-2.5/2.5-3 mm: 1.93e-12 9.38e-13 2.48e-03 1.36e-02 2.30e-02 1.74e-02; total 3.20e-02; 924 s
+  coef 9 (support from 1273 um): |J| per band 0-0.5/0.5-1/1-1.5/1.5-2/2-2.5/2.5-3 mm: 1.52e-12 1.14e-12 1.01e-04 1.16e-02 2.61e-02 1.78e-02; total 3.37e-02; 1204 s
+  coef 10 (support from 1455 um): |J| per band 0-0.5/0.5-1/1-1.5/1.5-2/2-2.5/2.5-3 mm: 1.12e-12 1.09e-12 1.26e-08 4.77e-03 1.35e-02 1.60e-02; total 2.14e-02; 1479 s
+  coef 11 (support from 1636 um): |J| per band 0-0.5/0.5-1/1-1.5/1.5-2/2-2.5/2.5-3 mm: 8.19e-13 1.09e-12 7.71e-12 8.53e-04 7.44e-03 8.29e-03; total 1.12e-02; 1759 s
+done in 1759 s
