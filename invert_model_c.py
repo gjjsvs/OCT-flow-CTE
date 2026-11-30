@@ -26,6 +26,9 @@ Usage:
   python invert_model_c.py --data ... --medium blood --model C --thc 30 --lib results_modelC/paths/paths_blood_th30.npz
          --start <ehf fit npz> --outer 3 --wide-chains 33554432 [--ctrue results_modelC/modelC_blood_th30.npz]
 Output: <out>/invc_<data tag>_<model>[_th<thc>]_z<zfit>[_<label>].npz and a line per outer iteration in the log.
+Gates below the medium (zfit > zmod, model C only; library made with run_model_c.py --zgate): no EHF plane, so the
+n = 1 term there is model A at v_k alone (Delta_k), and G_wide carries the v-dependence; the control-variate run uses
+the library's path-length cap.
 """
 import os, sys, math, time, argparse
 from types import SimpleNamespace
@@ -62,7 +65,8 @@ class ModelC:
         self.pdf, self.med = _medium(medium, gk_alpha, zmod)
         med = self.med
         self.js = np.round(Zp / med.dz).astype(int) - 1
-        assert self.js.max() < med.nz
+        self.inmed = self.js < med.nz            # gates below the medium (zfit > zmod): no EHF plane, n = 1 from model A
+        assert model == 'C' or self.inmed.all(), 'the plain EHF has no gates below the medium'
         self.zl = med.zc
         if model == 'ehf':
             self.E1 = EHFfast(med.mus, med.g, med.dz, med.nz, kernel=med.table)
@@ -73,6 +77,7 @@ class ModelC:
             P = dict(np.load(lib))
             assert abs(float(P['thc']) - thc) < 1e-9
             assert 'zmed' not in P or abs(float(P['zmed']) - zmod) < 1e-6, 'library medium depth differs from zmod'
+            self.lib_Lmax = float(P['Lmax']) if 'Lmax' in P else 2 * zmod + 100.0   # older libraries: zgate = zmod
             self.W = WidePaths(med.mus, self.pdf, lambda z: np.zeros_like(np.asarray(z, float)), thc_deg=thc, zmed=zmod,
                                gpu=gpu)
             self.PE = self.W.evaluator(P, taus, float(P['edges0']), float(P['dZ']), int(P['nb']))
@@ -96,7 +101,7 @@ class ModelC:
         return f
 
     def g1_ehf(self, vl, vp, rows=None):
-        rows = list(range(len(self.Zp)) if rows is None else rows)
+        rows = [i for i in (range(len(self.Zp)) if rows is None else rows) if self.inmed[i]]
         out = np.zeros((len(self.Zp), len(self.taus)))
         rows.sort(key=lambda i: -self.js[i])                  # deep (slow) planes first
         res = POOL.map(lambda i: self.E1.curve(self.js[i], vl, vp[i], self.taus), rows) if POOL else             [self.E1.curve(self.js[i], vl, vp[i], self.taus) for i in rows]
@@ -124,7 +129,7 @@ class ModelC:
         vfun = self.vfun_of(vl); W = self.W
         W.vfun = vfun; W.v_tab = W.xp.asarray(vfun(W.zv))
         t0 = time.time()
-        r = W.run(self.taus, nchain=nchain, batch=2 ** 16, Lmax=2 * zmod + 100.0, dZ=self.lib_dZ, seed=self.lib_seed)
+        r = W.run(self.taus, nchain=nchain, batch=2 ** 16, Lmax=self.lib_Lmax, dZ=self.lib_dZ, seed=self.lib_seed)
         Hb = r['H'].sum(axis=0)[:, self.bins].T
         se = np.sqrt(((r['Hb'].std(axis=0) / np.sqrt(r['Hb'].shape[0])) ** 2).sum(axis=0))[self.bins]
         self.Woff = Hb - self.g_wide(vfun)
@@ -139,7 +144,8 @@ class ModelC:
         from run_model_c import _n1_density, lobe_factor
         from ehf_delay import gate_profile
         vfun = self.vfun_of(vl)
-        a = SimpleNamespace(gk_alpha=0.49, zmax=zmod, ref=data_ref, suffix=data_suffix, dzp=20.0)
+        a = SimpleNamespace(gk_alpha=0.49, zmax=zmod, zgate=max(zmod, float(self.Zp.max())), ref=data_ref,
+                            suffix=data_suffix, dzp=20.0)
         pm = POOL.map if POOL else None
         r = _n1_density(a, self.medium, self.thc, log=' (correction)', vfun=vfun)   # serial: threads do not help here
         Dd = r['D']
@@ -149,7 +155,7 @@ class ModelC:
             Zn = np.concatenate([[0.0], Zl]); Cn = np.concatenate([np.ones((1, len(self.taus))), C])
             Cp = np.array([[np.interp(z, Zn, Cn[:, t]) for t in range(len(self.taus))] for z in r['Zp']])
             Dd = Dd * Cp[:, :, None]
-        return gate_profile(r['Zp'], Dd, r['u'], self.Zp)
+        return gate_profile(r['Zp'], Dd, r['u'], self.Zp, zcut=zmod if self.Zp.max() > zmod + 1e-6 else None)
 
 
 class Fit:

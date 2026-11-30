@@ -17,6 +17,10 @@ Usage: python run_model_c.py --media ps5 ps10 blood --thc 60 45 30 20 --jobs 12
 --label tags the wide/library/modelC files (n1 files are shared, keyed by medium and theta_c only).
 --dch/--vmax/--skew set the true profile (invert_global.vprof); runs for other profiles go to their own --out folder,
 since the n1 files are keyed by medium and theta_c only. --zmax is the depth of the scattering medium of the model.
+--zgate (30 Nov 2026, default zmax): deepest gate. Gates below the medium (matched backdrop) collect the long paths
+that turn in the medium: n = 1 delay grid to zgate with turnarounds cut at zmax (ehf_delay.gate_profile zcut; the n = 1
+term vanishes within ~50 um below the medium), chain path-length cap Lmax = 2 zgate + 100 (stored in the library),
+plain EHF NaN below the medium. With zgate = zmax the output is identical to before (checked bit for bit).
 """
 import os, sys, time, argparse, subprocess
 import numpy as np
@@ -40,6 +44,16 @@ def _vtrue(a):
     return lambda z: vprof(z, dch, vmax, skew)
 
 
+def _zgate(a):
+    """Deepest gate (um); default the medium depth --zmax. Deeper gates collect long paths that turn above zmax."""
+    return getattr(a, 'zgate', None) or a.zmax
+
+
+def _zcut(a):
+    """Turnaround cut at the medium bottom when gates go deeper than the medium (None: default behaviour)."""
+    return a.zmax if _zgate(a) > a.zmax else None
+
+
 def _tag(name, thc, label=''):
     return f'{name}_th{thc:g}{label}'
 
@@ -57,7 +71,7 @@ def _n1_density(a, name, thc, log='', vfun=None, pmap=None):
     E = EHFdelay(med.mus, med.g, med.dz, med.nz, kernel=(rho, bf), kind='real')
     step = max(1, int(round(a.dzp / med.dz)))
     js = np.arange(step - 1, int(round(a.zmax / med.dz)), step)
-    u = np.arange(-20.0, a.zmax + 0.5, 0.5)
+    u = np.arange(-20.0, _zgate(a) + 0.5, 0.5)                  # delay grid to the deepest gate
     Zp = E.Zb[js]
     D = np.zeros((len(js), len(taus), len(u)))
     if pmap is not None:              # pool over planes (deep first); threads are slower than serial here (GIL-bound)
@@ -104,12 +118,14 @@ def stage_n1(a, name, thc):
     from ehf_fast import EHFfast
     r = _n1_density(a, name, thc)
     med, taus, v, t0 = r['med'], r['taus'], r['v'], r['t0']
-    Zg = np.arange(a.dzc, a.zmax + 0.1, a.dzc)
-    G1 = gate_profile(r['Zp'], r['D'], r['u'], Zg)
+    Zg = np.arange(a.dzc, _zgate(a) + 0.1, a.dzc)
+    G1 = gate_profile(r['Zp'], r['D'], r['u'], Zg, zcut=_zcut(a))
     Eh = EHFfast(med.mus, med.g, med.dz, med.nz, kernel=med.table)
-    Gehf = np.array([Eh.curve(int(round(z / med.dz)) - 1, v, float(vtrue(z)), taus) for z in Zg])
+    # plain EHF (plane model, gate = turnaround): none for gates below the medium (NaN)
+    Gehf = np.array([Eh.curve(int(round(z / med.dz)) - 1, v, float(vtrue(z)), taus) if z <= a.zmax + 1e-6
+                     else np.full(len(taus), np.nan) for z in Zg])
     np.savez(os.path.join(a.out, f'n1_{_tag(name, thc)}.npz'), Zg=Zg, taus=taus, G1=G1, Gehf=Gehf, thc=thc,
-             bf0=r['bf'][0], seconds=time.time() - t0)
+             bf0=r['bf'][0], seconds=time.time() - t0, zmed=a.zmax, zgate=_zgate(a))
     print(f'{name} thc {thc:g} n=1 done in {time.time() - t0:.0f} s', flush=True)
 
 
@@ -127,9 +143,9 @@ def stage_n1lobe(a, name, thc):
           '0.3/1/1.9 mm ' + ' '.join(f'{np.interp(z, Zl, C[:, 0]):.3f}' for z in (300, 1000, 1900)), flush=True)
     Zn = np.concatenate([[0.0], Zl]); Cn = np.concatenate([np.ones((1, len(taus))), C])
     Cp = np.array([[np.interp(z, Zn, Cn[:, t]) for t in range(len(taus))] for z in r['Zp']])
-    Zg = np.arange(a.dzc, a.zmax + 0.1, a.dzc)
-    G1 = gate_profile(r['Zp'], r['D'], r['u'], Zg)
-    G1L = gate_profile(r['Zp'], r['D'] * Cp[:, :, None], r['u'], Zg)
+    Zg = np.arange(a.dzc, _zgate(a) + 0.1, a.dzc)
+    G1 = gate_profile(r['Zp'], r['D'], r['u'], Zg, zcut=_zcut(a))
+    G1L = gate_profile(r['Zp'], r['D'] * Cp[:, :, None], r['u'], Zg, zcut=_zcut(a))
     np.savez(os.path.join(a.out, f'n1lobe_{_tag(name, thc)}.npz'), Zg=Zg, taus=taus, G1=G1, G1L=G1L, lobeZ=Zl,
              lobeC=C, thc=thc, nodes=nn, seconds=time.time() - t0)
     print(f'{name} thc {thc:g} n=1 with lobe done in {time.time() - t0:.0f} s', flush=True)
@@ -144,7 +160,8 @@ def stage_wide(a, name, thc):
     C = WidePaths(med.mus, pdf, vtrue, thc_deg=thc, zmed=a.zmax)
     tag = _tag(name, thc, a.label)
     print(f'{tag}: mu_w {C.muw * 1e3:.4f}/mm, wide fraction {C.wide_frac:.5f} (1 - b_f(0) = {1 - C.bf0:.5f})', flush=True)
-    r = C.run(taus, nchain=a.nchain, batch=a.batch, Lmax=2 * a.zmax + 100.0, dZ=a.dZ, seed=a.seed, nstore=a.nstore,
+    Lmax = 2 * _zgate(a) + 100.0                                 # path length cap from the deepest gate
+    r = C.run(taus, nchain=a.nchain, batch=a.batch, Lmax=Lmax, dZ=a.dZ, seed=a.seed, nstore=a.nstore,
               log=lambda s: print(f'{tag}: {s}, {time.time() - t0:.0f} s', flush=True))
     se = r['Hb'].std(axis=0) / np.sqrt(r['Hb'].shape[0])
     extra = {}
@@ -161,7 +178,7 @@ def stage_wide(a, name, thc):
         np.savez(os.path.join(a.out, 'paths', f'paths_{tag}.npz'), gid=Pp['gid'].astype(np.int32), n=Pp['n'].astype(np.int16),
                  z=Pp['z'], ell=Pp['ell'], sxo=Pp['sxo'], W=Pp['W'].astype(np.float32), Zg=Pp['Zg'],
                  nchain=Pp['nchain'], edges0=r['edges0'], dZ=r['dZ'], nb=r['nb'], thc=thc, frac=a.frac,
-                 mus=med.mus, seed=a.seed, taus=taus, zmed=a.zmax)
+                 mus=med.mus, seed=a.seed, taus=taus, zmed=a.zmax, zgate=_zgate(a), Lmax=Lmax)
         print(f'{tag}: library {len(P["z"])} -> {len(Pp["z"])} vertices; max |eval - run| / max: unpruned '
               f'{extra["lib_err_unpruned"]:.1e}, pruned {extra["lib_err_pruned"]:.1e}', flush=True)
     np.savez(os.path.join(a.out, f'wide_{tag}.npz'), Zc=r['Zc'], H=r['H'], se=se, taus=taus, thc=thc,
@@ -197,7 +214,9 @@ if __name__ == '__main__':
     p.add_argument('--out', default='results_modelC')
     p.add_argument('--ref', default='results_mcG12')
     p.add_argument('--suffix', default='_zg6000_cap15')
-    p.add_argument('--zmax', type=float, default=2000.0)
+    p.add_argument('--zmax', type=float, default=2000.0, help='medium depth (um); matched backdrop below')
+    p.add_argument('--zgate', type=float, default=None, help='deepest gate (um), default zmax; deeper gates collect '
+                   'long paths that turn above zmax (use a separate --out: n1 files are shared by tag)')
     p.add_argument('--dzp', type=float, default=20.0, help='plane spacing of the n = 1 delay densities')
     p.add_argument('--dzc', type=float, default=50.0, help='gate spacing of the output')
     p.add_argument('--dZ', type=float, default=50.0, help='Z_g bin width of the chains; bins centred on the output grid')
@@ -225,6 +244,7 @@ if __name__ == '__main__':
         sys.exit(0)
     t0 = time.time()
     common = ['--out', a.out, '--ref', a.ref, '--suffix', a.suffix, '--zmax', str(a.zmax), '--dzp', str(a.dzp),
+              *(['--zgate', str(a.zgate)] if a.zgate else []),
               '--dzc', str(a.dzc), '--dZ', str(a.dZ), '--nchain', str(a.nchain), '--batch', str(a.batch),
               '--nstore', str(a.nstore), '--frac', str(a.frac), '--seed', str(a.seed), '--gk-alpha', str(a.gk_alpha),
               '--label', a.label, '--dch', str(a.dch), '--vmax', str(a.vmax), '--skew', str(a.skew)]

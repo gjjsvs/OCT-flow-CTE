@@ -46,7 +46,7 @@ for c in cases:
     common = ['--data', c['data'], '--medium', c['medium'], '--zfit', z, '--out', a.out]
     if 'zmod' in c:
         common += ['--zmod', f"{c['zmod']:g}"]
-    if not a.skip_ehf and not os.path.exists(ehf):
+    if not a.skip_ehf and not c.get('start') and not os.path.exists(ehf):
         cmd = [PY, '-u', 'invert_model_c.py', *common, '--model', 'ehf'] + (['--start', c['ehf_start']] if c.get('ehf_start')
                                                                            else ['--continuation'])
         print(f'{time.time() - t0:7.0f} s  {c["name"]}: plain EHF', flush=True)

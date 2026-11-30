@@ -218,15 +218,19 @@ def deposit(u, mu, sd, w, fac=1.15):
     return out
 
 
-def gate_profile(Zp, D, u, Zg):
+def gate_profile(Zp, D, u, Zg, zcut=None):
     """G(Z_g) = Int dz_m D(z_m, Z_g - z_m): planes Zp (ascending), D (nplane, ..., len(u)) -> (len(Zg), ...).
-    Linear interpolation in z_m at fixed u on a 0.5 um z_m grid; below the first plane D of the first plane."""
+    Linear interpolation in z_m at fixed u on a 0.5 um z_m grid; below the first plane D of the first plane.
+    zcut: no turnaround deeper than zcut (medium bottom, for gates below the medium); None: as before (z_m up to
+    Z_g + 6 GATE_SD, deeper than the last plane taken from the last plane)."""
     du = u[1] - u[0]
     zm = np.arange(0.25, max(Zg) + 0.5, 0.5)
     out = np.zeros((len(Zg),) + D.shape[1:-1])
     Dflat = D.reshape(len(Zp), -1, len(u))
     for ig, zg in enumerate(Zg):
         z = zm[zm < zg + 6 * GATE_SD]
+        if zcut is not None:
+            z = z[z <= zcut]
         uu = zg - z
         iu = (uu - u[0]) / du
         ok = (iu >= 0) & (iu <= len(u) - 1.000001)
