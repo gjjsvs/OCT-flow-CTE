@@ -6,6 +6,9 @@ plain EHF in grey for reference, (c) share of the signal from paths with >= 2 wi
 30 and 60 deg (dashed / dotted ink). theta_c is ordinal: one blue ramp, light (60 deg) to dark (20 deg).
 Writes <out>.png and <out>.md (ratios at selected gates; order fractions at 30 and 60 deg vs MC).
 Usage: python plot_thc_scan.py [--thc 60 45 30 20] [--out results_modelC/thc_scan]
+       python plot_thc_scan.py --runs 60 45 30 20:_n26 15:_n26 --lobe --out results_modelC/thc_conv
+--runs theta[:label] selects modelC_<medium>_th<theta><label>.npz; --lobe uses the lobe-corrected n = 1 term
+(modelC_..._lobe.npz) for the PS media.
 """
 import os, argparse
 import numpy as np
@@ -18,6 +21,7 @@ from model_b import p_per_sr
 from run_model_c import _medium
 
 RAMP = ['#84b9f3', '#338ced', '#1b64be', '#0e3d7e']       # blue steps 250 / 400 / 550 / 700 (ordinal, light surface)
+RAMP5 = ['#84b9f3', '#519ced', '#257de0', '#1757ac', '#0e3d7e']   # steps 250 / 350 / 450 / 600 / 700
 INK, GRID, REF = '#191919', '#666666', '#8c8c8c'
 TITLE = dict(ps5='PS 4 um, 5/mm', ps10='PS 4 um, 10/mm', blood='blood (GK 0.49), 35/mm')
 
@@ -28,9 +32,16 @@ p.add_argument('--media', nargs='+', default=['ps5', 'ps10', 'blood'])
 p.add_argument('--thc', nargs='+', type=float, default=[60.0, 45.0, 30.0, 20.0])
 p.add_argument('--src', default='results_modelC')
 p.add_argument('--out', default='results_modelC/thc_scan')
+p.add_argument('--runs', nargs='+', default=None, help='theta[:label] entries (override --thc)')
+p.add_argument('--lobe', action='store_true', help='PS media: lobe-corrected n = 1 term')
 a = p.parse_args()
-thcs = sorted(a.thc, reverse=True)
-col = {t: RAMP[i] if len(thcs) <= 4 else RAMP[min(i, 3)] for i, t in enumerate(thcs)}
+if a.runs:
+    labels = {float(r.split(':')[0]): (r.split(':')[1] if ':' in r else '') for r in a.runs}
+else:
+    labels = {t: '' for t in a.thc}
+thcs = sorted(labels, reverse=True)
+ramp = RAMP if len(thcs) <= 4 else RAMP5
+col = {t: ramp[min(i, len(ramp) - 1)] for i, t in enumerate(thcs)}
 ZT = (100, 300, 500, 700, 1000, 1300, 1600, 1900)
 
 fig, ax = plt.subplots(len(a.media), 3, figsize=(15, 3.9 * len(a.media)), squeeze=False)
@@ -49,7 +60,8 @@ for r, m in enumerate(a.media):
     sig = float(o['fwhm_gate']) / (2 * math.sqrt(2 * math.log(2)))
     scale = med.mus * 1e-3 * p_per_sr(pdf)[-1] * (LAM0 / NIDX) ** 2 * sig * math.sqrt(2 * math.pi)
     for t in thcs:
-        f = os.path.join(a.src, f'modelC_{m}_th{t:g}.npz')
+        lob = '_lobe' if (a.lobe and m.startswith('ps')) else ''
+        f = os.path.join(a.src, f'modelC_{m}_th{t:g}{labels[t]}{lob}.npz')
         if not os.path.exists(f):
             continue
         C = np.load(f); Z, G = C['Zg'], C['G']
@@ -62,7 +74,7 @@ for r, m in enumerate(a.media):
         rr = rate(np.abs(G) / np.abs(G[:, :1]), taus) / np.interp(Z, Zm, rm)
         pr = np.abs(G[:, 0]) * scale / np.interp(Z, Zm, P0)
         wide = 1 - C['G1'][:, 0] / G[:, 0]
-        lab = f'C, theta_c {t:g} deg'
+        lab = f'C, theta_c {t:g} deg' + (' (2^26 chains)' if labels[t] == '_n26' else '')
         x0.plot(Z, rr, color=col[t], lw=1.8, label=lab)
         x1.plot(Z, pr, color=col[t], lw=1.8, label=lab)
         x2.plot(Z, wide, color=col[t], lw=1.8, label=lab)
@@ -81,7 +93,8 @@ for r, m in enumerate(a.media):
     for x, ttl in ((x0, 'rate ratio'), (x1, 'signal ratio (absolute)'), (x2, 'multi-wide share')):
         if x is not x2:
             x.axhline(1, color=GRID, lw=0.8)
-        x.set_title(f'{TITLE.get(m, m)}: {ttl}', loc='left', fontsize=10)
+        x.set_title(f'{TITLE.get(m, m)}{" (n = 1 with lobe)" if (a.lobe and m.startswith("ps")) else ""}: {ttl}',
+                    loc='left', fontsize=10)
         x.set_xlim(0, 2000); x.set_xlabel('gate depth Z_g (um)'); x.grid(alpha=0.25, lw=0.6)
         for sp in ('top', 'right'):
             x.spines[sp].set_visible(False)

@@ -1,0 +1,7 @@
+ps10 thc 30 n=1 (lobe run) plane 1/100, 63 s
+ps10 thc 30 n=1 (lobe run) plane 21/100, 71 s
+ps10 thc 30 n=1 (lobe run) plane 41/100, 96 s
+ps10 thc 30 n=1 (lobe run) plane 61/100, 139 s
+ps10 thc 30 n=1 (lobe run) plane 81/100, 201 s
+ps10 thc 30: lobe factor on 40 planes (97 nodes), 1028 s; C(tau = 0) at 0.3/1/1.9 mm 0.708 0.685 0.714
+ps10 thc 30 n=1 with lobe done in 1028 s

@@ -254,6 +254,10 @@ class WidePaths:
         out['W'] = Wn[ret]; out['nchain'] = paths['nchain']
         return out
 
+    def evaluator(self, paths, taus, edges0, dZ, nb, nclass=3):
+        """PathEval for repeated evaluation of the same library (inversion)."""
+        return PathEval(self, paths, taus, edges0, dZ, nb, nclass)
+
     def eval_paths(self, paths, vfun, taus, edges0, dZ, nb, nclass=3):
         """G(Z_g, tau) per unit Z_g from stored paths for flow profile vfun: (nclass, ntau, nb), as run()['H']."""
         xp = self.xp
@@ -285,3 +289,51 @@ class WidePaths:
             wt = W[sc] * xp.exp(lgt) * xp.cos(K0 * t * Psc[sc])
             out[:, it, :] = self._host(xp.bincount(key, weights=wt, minlength=nclass * nb)).reshape(nclass, nb)
         return out / (paths['nchain'] * dZ)
+
+
+class PathEval:
+    """Frozen-path library on the device, for repeated G(Z_g, tau) evaluations with different v(z) (inversion).
+    Same result as WidePaths.eval_paths; the v-independent index work is done once, and the leg velocity
+    differences are computed once per call instead of once per lag."""
+    def __init__(self, C, paths, taus, edges0, dZ, nb, nclass=3):
+        xp = C.xp; self.C, self.xp = C, xp
+        self.taus = np.asarray(taus, float); self.nb, self.nclass, self.dZ, self.nchain = nb, nclass, dZ, paths['nchain']
+        gid = xp.asarray(paths['gid']); n = xp.asarray(paths['n'])
+        self.z = xp.asarray(paths['z'], dtype=xp.float64); self.ell = xp.asarray(paths['ell'], dtype=xp.float64)
+        sxo = xp.asarray(paths['sxo'], dtype=xp.float64); W = xp.asarray(paths['W'], dtype=xp.float64)
+        first = xp.concatenate([xp.ones(1, bool), gid[1:] != gid[:-1]])
+        pos = xp.arange(len(self.z)); self.st = xp.nonzero(first)[0][xp.cumsum(first) - 1]
+        self.prev = xp.maximum(pos - 1, 0); self.first = first
+        self.sxo = sxo; self.sprev = xp.where(first, 0.0, sxo[self.prev])
+        self.cs = xp.sqrt(xp.clip(1 - self.sprev ** 2, 0, 1))
+        sc = xp.nonzero(W > 0)[0]; self.sc = sc; self.Wsc = W[sc]
+        self.z1 = self.z[self.st][sc]; self.zsc = self.z[sc]
+        bi = xp.clip(xp.floor((xp.asarray(paths['Zg'], dtype=xp.float64)[sc] - edges0) / dZ).astype(xp.int64), 0, nb - 1)
+        self.key = (xp.minimum(n[sc], nclass + 1) - 2) * nb + bi
+        tl = (xp.arange(C.nleg) + 0.5) / C.nleg
+        za = self.z[self.prev]
+        self.zl = (za[:, None] + (self.z - za)[:, None] * tl[None, :])          # leg sample depths (nvert, nleg)
+
+    def __call__(self, vfun):
+        C, xp = self.C, self.xp
+        vtab = xp.asarray(vfun(C.zv))
+        lge = xp.asarray(C.lge_table(vfun, self.taus))
+        v = C._v(self.z, vtab)
+        a = (self.sxo - self.sprev) * v
+        ca = xp.cumsum(a); A = ca - (ca[self.st] - a[self.st])
+        Psc = ((A - a) - self.sprev * v)[self.sc]
+        dvc = xp.abs(v[:, None] - C._v(self.zl.ravel(), vtab).reshape(self.zl.shape)) * self.cs[:, None]
+        out = np.zeros((self.nclass, len(self.taus), self.nb))
+        st = self.st
+        for it, t in enumerate(self.taus):
+            if t == 0:
+                lgm = xp.zeros(len(self.z))
+            else:
+                r = t * dvc
+                lgm = -C.mus * self.ell * (C.bf0 - C._b(r.ravel()).reshape(r.shape)).mean(axis=1)
+                lgm = xp.where(self.first, 0.0, lgm)
+            cl = xp.cumsum(lgm); Lc = cl - (cl[st] - lgm[st])
+            lgt = Lc[self.sc] + C._lin(lge[:, it], self.z1, 5.0) + C._lin(lge[:, it], self.zsc, 5.0)
+            wt = self.Wsc * xp.exp(lgt) * xp.cos(K0 * t * Psc)
+            out[:, it, :] = C._host(xp.bincount(self.key, weights=wt, minlength=self.nclass * self.nb)).reshape(self.nclass, self.nb)
+        return out / (self.nchain * self.dZ)

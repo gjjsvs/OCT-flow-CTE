@@ -1,0 +1,8 @@
+n1 jobs: ['blood_th15', 'ps10_th15', 'ps5_th15']
+n1 exit codes {('ps5', 15.0): 0, ('ps10', 15.0): 0, ('blood', 15.0): 0} ; wide exit code 0 ; 5384 s
+blood_th20_n26: combined
+ps10_th20_n26: combined
+ps5_th20_n26: combined
+blood_th15_n26: combined
+ps10_th15_n26: combined
+ps5_th15_n26: combined

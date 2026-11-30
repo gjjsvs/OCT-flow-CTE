@@ -55,30 +55,35 @@ class EHFdelay(EHFfast):
         ax, ax1, ax2 = a * gx, a * gx1, a * gx2
         return ax.T @ gy, ax1.T @ gy, ax.T @ gy1, ax2.T @ gy, ax1.T @ gy1, ax.T @ gy2
 
-    def _grid(self, j, vplane, tau):
+    def _grid(self, j, vplane, tau, sep=(0.0, 0.0)):
+        """xi grids and beam envelopes; sep = static extra separation (dx, dy) at the backscattering plane (the
+        backscatter-lobe nodes of ehf_backscatter); sep = 0 is the plain model."""
         k, gam = self.k, self.gam
         Z = self.Zb[j]
         s = self.kap + k / Z
         sig = 1 / math.sqrt((gam ** 2 + s ** 2) / (4 * gam))
         tw = self.bw * min(1.0, math.sqrt(3 / max(self.mus * Z, 1e-12)))
         fine = min(sig, tw) / self.nfine
-        xd = -vplane * tau; u = k * xd / Z
+        dx, dy = sep
+        xd = -vplane * tau + dx; u = k * xd / Z
         off = abs(s * u / (gam ** 2 + s ** 2) - xd)
-        if off > self.nsig * sig:
+        uy = k * dy / Z
+        offy = abs(s * uy / (gam ** 2 + s ** 2) - dy)
+        if off > self.nsig * sig or offy > self.nsig * sig:
             return None
         xx, wx = sgrid(xd, fine, off + self.nsig * sig)
-        yy, wy = sgrid(0.0, fine, self.nsig * sig)
+        yy, wy = sgrid(dy, fine, offy + self.nsig * sig)
         envx = -gam * xx ** 2 / 4 - (s * xx - u) ** 2 / (4 * gam)
-        envy = -gam * yy ** 2 / 4 - (s * yy) ** 2 / (4 * gam)
-        return Z, xd, xx, wx, yy, wy, envx, envy
+        envy = -gam * yy ** 2 / 4 - (s * yy - uy) ** 2 / (4 * gam)
+        return Z, xd, xx, wx, yy, wy, envx, envy, dy
 
     # ---------------------------------------------------------------- 'cum': weights and delay cumulants per xi
-    def moments(self, j, v, vplane, tau):
+    def moments(self, j, v, vplane, tau, sep=(0.0, 0.0)):
         """Per grid point xi: weight w (sum = EHF curve value), total mean delay m and variance var (um, um^2)."""
-        gr = self._grid(j, vplane, tau)
+        gr = self._grid(j, vplane, tau, sep)
         if gr is None:
             return None
-        Z, xd, xx, wx, yy, wy, envx, envy = gr
+        Z, xd, xx, wx, yy, wy, envx, envy, dy = gr
         k = self.k; L = j + 1; md = self.mus * self.dz
         zl = self.zc[:L]; vl = np.asarray(v[:L], float)
         dl = np.full(L, self.dz); dl[-1] = Z - zl[-1]                     # flight after kick n (last: to the plane)
@@ -91,7 +96,7 @@ class EHFdelay(EHFfast):
         S1 = np.zeros(shp); T1 = np.zeros(shp); T2 = np.zeros(shp)
         for n in range(L):
             rx = xx * (1 - zl[n] / Z) + (xd * zl[n] / Z + vl[n] * tau)
-            ry = yy * (1 - zl[n] / Z)
+            ry = yy * (1 - zl[n] / Z) + dy * zl[n] / Z
             b, bx, by, bxx, bxy, byy = self._bderiv(rx, ry)
             E += 1 - b
             G1x += md * bx; G1y += md * by
@@ -109,16 +114,22 @@ class EHFdelay(EHFfast):
         w = W * W[::-1, ::-1] * (wx[:, None] * wy[None, :]) * pref
         return w, m1 + m1[::-1, ::-1], v1 + v1[::-1, ::-1]
 
-    def delay_density(self, j, v, vplane, taus, u):
+    def delay_density(self, j, v, vplane, taus, u, nodes=None):
         """D(z_j, u; tau) on the u grid (um, u = sigma/2), coherence window included. Returns (len(taus), len(u)),
-        plus diagnostics: EHF value, weighted mean and sd of u, fraction of weight with negative variance."""
+        plus diagnostics: EHF value, weighted mean and sd of u, fraction of weight with negative variance.
+        nodes: optional backscatter-lobe quadrature [(weight, dx, dy), ...] (ehf_backscatter.panel_nodes); D is then
+        Sum_nodes weight D(separation x_d + (dx, dy)), the lobe applied per path inside the delay model (slow)."""
         out = np.zeros((len(taus), len(u))); diag = np.full((len(taus), 4), np.nan)
+        nodes = nodes or [(1.0, 0.0, 0.0)]
         for it, tau in enumerate(taus):
-            r = self.moments(j, v, vplane, tau)
-            if r is None:
+            parts = []
+            for wt, dx, dy in nodes:
+                r = self.moments(j, v, vplane, tau, (dx, dy))
+                if r is not None:
+                    parts.append((r[0].ravel() * wt, r[1].ravel(), r[2].ravel()))
+            if not parts:
                 continue
-            w, m, var = r
-            w, m, var = w.ravel(), m.ravel(), var.ravel()
+            w, m, var = (np.concatenate([p[i] for p in parts]) for i in range(3))
             W = w.sum()
             if not W > 0:
                 continue
@@ -152,7 +163,7 @@ class EHFdelay(EHFfast):
         gr = self._grid(j, vplane, tau)
         if gr is None:
             return np.zeros(len(omega), complex)
-        Z, xd, xx, wx, yy, wy, envx, envy = gr
+        Z, xd, xx, wx, yy, wy, envx, envy, _ = gr
         k = self.k; L = j + 1
         zl = self.zc[:L][:, None]; vl = np.asarray(v[:L], float)[:, None]
         dl = np.full(L, self.dz); dl[-1] = Z - self.zc[L - 1]

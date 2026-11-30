@@ -7,10 +7,16 @@ Stages (default 'all' runs them as separate processes and then combines):
   wide   GPU: wide-event chains (orders n >= 2); -> <out>/wide_<medium>_th<thc>.npz, plus the pruned path library of
          the first --nstore chains in <out>/paths/paths_<medium>_th<thc>.npz (frozen paths for inversion), checked
          against the run's own histogram of the same chains. One process, serial over media and angles.
+  n1lobe CPU: as n1 with the backscatter lobe (PS): D x C(z_m, tau), C = (EHF + lobe) / EHF with the same kernel;
+         -> <out>/n1lobe_<medium>_th<thc>.npz. Run as --stage n1lobe; combine --lobe then uses it (-> ..._lobe.npz).
   combine -> <out>/modelC_<medium>_th<thc>.npz: Zg (50 um), taus, G = G1 + G2 + G3 + G4p, G1, G2, G3, G4p, se (tau = 0
          standard errors of G2, G3, G4p), Gehf, thc, mean_order, wide_frac.
 The first run (26-27 Nov, theta_c = 60 with G1 taken from results_modelB) is modelC_<medium>.npz; not overwritten.
 Usage: python run_model_c.py --media ps5 ps10 blood --thc 60 45 30 20 --jobs 12
+       python run_model_c.py --media blood --thc 20 15 --nchain 67108864 --seed 2 --label _n26 --reuse-n1
+--label tags the wide/library/modelC files (n1 files are shared, keyed by medium and theta_c only).
+--dch/--vmax/--skew set the true profile (invert_global.vprof); runs for other profiles go to their own --out folder,
+since the n1 files are keyed by medium and theta_c only. --zmax is the depth of the scattering medium of the model.
 """
 import os, sys, time, argparse, subprocess
 import numpy as np
@@ -27,19 +33,26 @@ def _medium(name, gk_alpha, zmax):
     return mie_table(4.0, n_ps, NIDX, LAM0, cv=0.02).p, Medium(name)
 
 
-def _tag(name, thc):
-    return f'{name}_th{thc:g}'
+def _vtrue(a):
+    """True profile of the run: invert_global.vprof with --dch, --vmax, --skew (defaults: vtrue)."""
+    from invert_global import vprof
+    dch, vmax, skew = getattr(a, 'dch', 2000.0), getattr(a, 'vmax', 5000.0), getattr(a, 'skew', 0.0)
+    return lambda z: vprof(z, dch, vmax, skew)
 
 
-def stage_n1(a, name, thc):
-    from invert_global import vtrue
-    from ehf_delay import EHFdelay, gate_profile
-    from ehf_fast import EHFfast
+def _tag(name, thc, label=''):
+    return f'{name}_th{thc:g}{label}'
+
+
+def _n1_density(a, name, thc, log='', vfun=None, pmap=None):
+    """Model A delay densities D (planes Zp, taus, u) with the forward kernel b_<theta_c (profile vfun, default true)."""
+    from ehf_delay import EHFdelay
     from model_b import kernel_cut
+    vfun = vfun or _vtrue(a)
     t0 = time.time()
     pdf, med = _medium(name, a.gk_alpha, a.zmax)
     taus = np.load(os.path.join(a.ref, f'mcC_GX_{name}{a.suffix}.npz'))['taus']
-    v = vtrue(med.zc)
+    v = vfun(med.zc)
     rho, bf = kernel_cut(pdf, thc)
     E = EHFdelay(med.mus, med.g, med.dz, med.nz, kernel=(rho, bf), kind='real')
     step = max(1, int(round(a.dzp / med.dz)))
@@ -47,27 +60,89 @@ def stage_n1(a, name, thc):
     u = np.arange(-20.0, a.zmax + 0.5, 0.5)
     Zp = E.Zb[js]
     D = np.zeros((len(js), len(taus), len(u)))
+    if pmap is not None:              # pool over planes (deep first); threads are slower than serial here (GIL-bound)
+        order = list(range(len(js)))[::-1]
+        for i, Di in zip(order, pmap(lambda i: E.delay_density(js[i], v, float(vfun(Zp[i])), taus, u)[0], order)):
+            D[i] = Di
     for i, j in enumerate(js):
-        D[i] = E.delay_density(j, v, float(vtrue(Zp[i])), taus, u)[0]
+        if pmap is not None:
+            break
+        D[i] = E.delay_density(j, v, float(vfun(Zp[i])), taus, u)[0]
         if i % 20 == 0:
-            print(f'{name} thc {thc:g} n=1 plane {i + 1}/{len(js)}, {time.time() - t0:.0f} s', flush=True)
+            print(f'{name} thc {thc:g} n=1{log} plane {i + 1}/{len(js)}, {time.time() - t0:.0f} s', flush=True)
+    return dict(pdf=pdf, med=med, taus=taus, v=v, rho=rho, bf=bf, Zp=Zp, D=D, u=u, t0=t0)
+
+
+def lobe_factor(pdf, med, kernel, v, vfun_plane, taus, Zl, nang=2, panel=1.0, npan=3, pmap=None):
+    """C(Z, tau) = G_lobe / G_plain of the EHF with forward kernel `kernel` (ehf_backscatter.EHFback, panel nodes as
+    in iterate_lobe.py) on planes Zl; the lobe is p(pi - psi)/p(pi) of the full phase function pdf (on _TH)."""
+    from ehf_backscatter import EHFback, lobe_kernel, panel_nodes
+    from phasefn import _TH
+    psi = np.pi - _TH[::-1]; prel = pdf[::-1] / pdf[-1]
+    nodes = panel_nodes(lobe_kernel(psi, prel), nang=nang, panel=panel, npan=npan)
+    EB = EHFback(med.mus, med.g, med.dz, med.nz, kernel=kernel)
+    C = np.ones((len(Zl), len(taus)))
+
+    def one(i):
+        z = Zl[i]
+        j = int(round(z / med.dz)) - 1; vp = float(vfun_plane(z))
+        G0 = EB.curve_sep(j, v, vp, taus, 0.0, 0.0)
+        GL = np.zeros(len(taus))
+        for wt, dx, dy in nodes:
+            GL = GL + wt * EB.curve_sep(j, v, vp, taus, dx, dy)
+        ok = np.abs(G0) > 1e-9 * abs(G0[0])
+        return np.clip(np.where(ok, GL / np.where(ok, G0, 1.0), GL[0] / G0[0]), 0.0, 2.0)
+    order = list(range(len(Zl)))[::-1]
+    for i, Ci in zip(order, (pmap or map)(one, order)):
+        C[i] = Ci
+    return C, len(nodes)
+
+
+def stage_n1(a, name, thc):
+    vtrue = _vtrue(a)
+    from ehf_delay import gate_profile
+    from ehf_fast import EHFfast
+    r = _n1_density(a, name, thc)
+    med, taus, v, t0 = r['med'], r['taus'], r['v'], r['t0']
     Zg = np.arange(a.dzc, a.zmax + 0.1, a.dzc)
-    G1 = gate_profile(Zp, D, u, Zg)
+    G1 = gate_profile(r['Zp'], r['D'], r['u'], Zg)
     Eh = EHFfast(med.mus, med.g, med.dz, med.nz, kernel=med.table)
     Gehf = np.array([Eh.curve(int(round(z / med.dz)) - 1, v, float(vtrue(z)), taus) for z in Zg])
     np.savez(os.path.join(a.out, f'n1_{_tag(name, thc)}.npz'), Zg=Zg, taus=taus, G1=G1, Gehf=Gehf, thc=thc,
-             bf0=bf[0], seconds=time.time() - t0)
+             bf0=r['bf'][0], seconds=time.time() - t0)
     print(f'{name} thc {thc:g} n=1 done in {time.time() - t0:.0f} s', flush=True)
 
 
+def stage_n1lobe(a, name, thc):
+    """n = 1 term with the backscatter lobe: D(z_m, u, tau) x C(z_m, tau), C from lobe_factor on planes every --dzl um
+    (C = 1 at z = 0, linear in z). Exact for the u-integral of D at each plane; within a plane the correlation between
+    the delay and the arrival angle is left out. -> <out>/n1lobe_<medium>_th<thc>.npz"""
+    vtrue = _vtrue(a)
+    from ehf_delay import gate_profile
+    r = _n1_density(a, name, thc, log=' (lobe run)')
+    med, taus, t0 = r['med'], r['taus'], r['t0']
+    Zl = np.arange(a.dzl, a.zmax + 0.1, a.dzl)
+    C, nn = lobe_factor(r['pdf'], med, (r['rho'], r['bf']), r['v'], vtrue, taus, Zl)
+    print(f'{name} thc {thc:g}: lobe factor on {len(Zl)} planes ({nn} nodes), {time.time() - t0:.0f} s; C(tau = 0) at '
+          '0.3/1/1.9 mm ' + ' '.join(f'{np.interp(z, Zl, C[:, 0]):.3f}' for z in (300, 1000, 1900)), flush=True)
+    Zn = np.concatenate([[0.0], Zl]); Cn = np.concatenate([np.ones((1, len(taus))), C])
+    Cp = np.array([[np.interp(z, Zn, Cn[:, t]) for t in range(len(taus))] for z in r['Zp']])
+    Zg = np.arange(a.dzc, a.zmax + 0.1, a.dzc)
+    G1 = gate_profile(r['Zp'], r['D'], r['u'], Zg)
+    G1L = gate_profile(r['Zp'], r['D'] * Cp[:, :, None], r['u'], Zg)
+    np.savez(os.path.join(a.out, f'n1lobe_{_tag(name, thc)}.npz'), Zg=Zg, taus=taus, G1=G1, G1L=G1L, lobeZ=Zl,
+             lobeC=C, thc=thc, nodes=nn, seconds=time.time() - t0)
+    print(f'{name} thc {thc:g} n=1 with lobe done in {time.time() - t0:.0f} s', flush=True)
+
+
 def stage_wide(a, name, thc):
-    from invert_global import vtrue
+    vtrue = _vtrue(a)
     from model_c_path import WidePaths
     t0 = time.time()
     pdf, med = _medium(name, a.gk_alpha, a.zmax)
     taus = np.load(os.path.join(a.ref, f'mcC_GX_{name}{a.suffix}.npz'))['taus']
     C = WidePaths(med.mus, pdf, vtrue, thc_deg=thc, zmed=a.zmax)
-    tag = _tag(name, thc)
+    tag = _tag(name, thc, a.label)
     print(f'{tag}: mu_w {C.muw * 1e3:.4f}/mm, wide fraction {C.wide_frac:.5f} (1 - b_f(0) = {1 - C.bf0:.5f})', flush=True)
     r = C.run(taus, nchain=a.nchain, batch=a.batch, Lmax=2 * a.zmax + 100.0, dZ=a.dZ, seed=a.seed, nstore=a.nstore,
               log=lambda s: print(f'{tag}: {s}, {time.time() - t0:.0f} s', flush=True))
@@ -86,7 +161,7 @@ def stage_wide(a, name, thc):
         np.savez(os.path.join(a.out, 'paths', f'paths_{tag}.npz'), gid=Pp['gid'].astype(np.int32), n=Pp['n'].astype(np.int16),
                  z=Pp['z'], ell=Pp['ell'], sxo=Pp['sxo'], W=Pp['W'].astype(np.float32), Zg=Pp['Zg'],
                  nchain=Pp['nchain'], edges0=r['edges0'], dZ=r['dZ'], nb=r['nb'], thc=thc, frac=a.frac,
-                 mus=med.mus, seed=a.seed, taus=taus)
+                 mus=med.mus, seed=a.seed, taus=taus, zmed=a.zmax)
         print(f'{tag}: library {len(P["z"])} -> {len(Pp["z"])} vertices; max |eval - run| / max: unpruned '
               f'{extra["lib_err_unpruned"]:.1e}, pruned {extra["lib_err_pruned"]:.1e}', flush=True)
     np.savez(os.path.join(a.out, f'wide_{tag}.npz'), Zc=r['Zc'], H=r['H'], se=se, taus=taus, thc=thc,
@@ -96,22 +171,27 @@ def stage_wide(a, name, thc):
 
 
 def stage_combine(a, name, thc):
-    tag = _tag(name, thc)
-    N = np.load(os.path.join(a.out, f'n1_{tag}.npz')); W = np.load(os.path.join(a.out, f'wide_{tag}.npz'))
+    tag = _tag(name, thc, a.label)
+    N = np.load(os.path.join(a.out, f'n1_{_tag(name, thc)}.npz')); W = np.load(os.path.join(a.out, f'wide_{tag}.npz'))
     Zg = N['Zg']
+    G1 = N['G1']; out = f'modelC_{tag}.npz'
+    if a.lobe:
+        NL = np.load(os.path.join(a.out, f'n1lobe_{_tag(name, thc)}.npz'))
+        assert np.abs(NL['G1'] - G1).max() <= 1e-9 * np.abs(G1).max()
+        G1 = NL['G1L']; out = f'modelC_{tag}_lobe.npz'
     ix = np.array([int(np.argmin(np.abs(W['Zc'] - z))) for z in Zg])
     assert np.allclose(W['Zc'][ix], Zg)
     H = W['H'][:, :, ix]
     G2, G3, G4p = (H[c].T for c in range(3))
-    np.savez(os.path.join(a.out, f'modelC_{tag}.npz'), Zg=Zg, taus=N['taus'], G=N['G1'] + G2 + G3 + G4p,
-             G1=N['G1'], G2=G2, G3=G3, G4p=G4p, se=W['se'][:, ix], Gehf=N['Gehf'], thc=thc,
-             mean_order=W['mean_order'], wide_frac=W['wide_frac'], nchain=W['nchain'])
-    print(f'{tag}: combined', flush=True)
+    np.savez(os.path.join(a.out, out), Zg=Zg, taus=N['taus'], G=G1 + G2 + G3 + G4p,
+             G1=G1, G2=G2, G3=G3, G4p=G4p, se=W['se'][:, ix], Gehf=N['Gehf'], thc=thc,
+             mean_order=W['mean_order'], wide_frac=W['wide_frac'], nchain=W['nchain'], lobe=a.lobe)
+    print(f'{tag}: combined -> {out}', flush=True)
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('--stage', default='all', choices=['all', 'n1', 'wide', 'combine'])
+    p.add_argument('--stage', default='all', choices=['all', 'n1', 'n1lobe', 'wide', 'combine'])
     p.add_argument('--media', nargs='+', default=['ps5', 'ps10', 'blood'])
     p.add_argument('--thc', nargs='+', type=float, default=[60.0])
     p.add_argument('--out', default='results_modelC')
@@ -128,24 +208,34 @@ if __name__ == '__main__':
     p.add_argument('--seed', type=int, default=1)
     p.add_argument('--gk-alpha', type=float, default=0.49)
     p.add_argument('--jobs', type=int, default=12, help='parallel n1 processes')
+    p.add_argument('--dzl', type=float, default=50.0, help='plane spacing of the lobe factor (n1lobe)')
+    p.add_argument('--lobe', action='store_true', help='combine: use the lobe-corrected n = 1 term (n1lobe files)')
+    p.add_argument('--label', default='', help='suffix of the wide/library/modelC file tags (n1 files are shared)')
+    p.add_argument('--reuse-n1', action='store_true', help='skip n1 jobs whose output file exists (n1 is deterministic)')
+    p.add_argument('--dch', type=float, default=2000.0, help='channel depth of the true profile (um)')
+    p.add_argument('--vmax', type=float, default=5000.0, help='maximum velocity of the true profile (um/s)')
+    p.add_argument('--skew', type=float, default=0.0, help='profile skew (invert_global.vprof)')
     a = p.parse_args()
     os.makedirs(os.path.join(a.out, 'logs'), exist_ok=True)
     pairs = [(m, t) for t in a.thc for m in a.media]
     if a.stage != 'all':
-        fn = dict(n1=stage_n1, wide=stage_wide, combine=stage_combine)[a.stage]
+        fn = dict(n1=stage_n1, n1lobe=stage_n1lobe, wide=stage_wide, combine=stage_combine)[a.stage]
         for m, t in pairs:
             fn(a, m, t)
         sys.exit(0)
     t0 = time.time()
     common = ['--out', a.out, '--ref', a.ref, '--suffix', a.suffix, '--zmax', str(a.zmax), '--dzp', str(a.dzp),
               '--dzc', str(a.dzc), '--dZ', str(a.dZ), '--nchain', str(a.nchain), '--batch', str(a.batch),
-              '--nstore', str(a.nstore), '--frac', str(a.frac), '--seed', str(a.seed), '--gk-alpha', str(a.gk_alpha)]
+              '--nstore', str(a.nstore), '--frac', str(a.frac), '--seed', str(a.seed), '--gk-alpha', str(a.gk_alpha),
+              '--label', a.label, '--dch', str(a.dch), '--vmax', str(a.vmax), '--skew', str(a.skew)]
     env1 = dict(os.environ, OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='1')
     logs = os.path.join(a.out, 'logs')
     thc_args = [f'{t:g}' for t in a.thc]
     gpu = subprocess.Popen([sys.executable, '-u', __file__, '--stage', 'wide', '--media', *a.media, '--thc', *thc_args]
-                           + common, stdout=open(os.path.join(logs, 'wide.log'), 'w'), stderr=subprocess.STDOUT)
-    queue = list(pairs); running = []; codes = {}
+                           + common, stdout=open(os.path.join(logs, f'wide{a.label}.log'), 'w'), stderr=subprocess.STDOUT)
+    queue = [q for q in pairs if not (a.reuse_n1 and os.path.exists(os.path.join(a.out, f'n1_{_tag(*q)}.npz')))]
+    print('n1 jobs:', [_tag(*q) for q in queue], flush=True)
+    running = []; codes = {}
     while queue or running:
         while queue and len(running) < a.jobs:
             m, t = queue.pop(0)

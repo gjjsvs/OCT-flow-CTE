@@ -1,0 +1,7 @@
+ps5 thc 45 n=1 (lobe run) plane 1/100, 63 s
+ps5 thc 45 n=1 (lobe run) plane 21/100, 70 s
+ps5 thc 45 n=1 (lobe run) plane 41/100, 94 s
+ps5 thc 45 n=1 (lobe run) plane 61/100, 135 s
+ps5 thc 45 n=1 (lobe run) plane 81/100, 197 s
+ps5 thc 45: lobe factor on 40 planes (97 nodes), 998 s; C(tau = 0) at 0.3/1/1.9 mm 0.776 0.687 0.697
+ps5 thc 45 n=1 with lobe done in 998 s

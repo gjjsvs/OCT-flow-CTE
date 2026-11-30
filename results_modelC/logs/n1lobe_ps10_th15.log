@@ -1,0 +1,7 @@
+ps10 thc 15 n=1 (lobe run) plane 1/100, 61 s
+ps10 thc 15 n=1 (lobe run) plane 21/100, 67 s
+ps10 thc 15 n=1 (lobe run) plane 41/100, 89 s
+ps10 thc 15 n=1 (lobe run) plane 61/100, 129 s
+ps10 thc 15 n=1 (lobe run) plane 81/100, 187 s
+ps10 thc 15: lobe factor on 40 planes (97 nodes), 995 s; C(tau = 0) at 0.3/1/1.9 mm 0.763 0.656 0.667
+ps10 thc 15 n=1 with lobe done in 995 s
