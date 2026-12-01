@@ -53,7 +53,7 @@ dependence of the matched signal from 2.5 mm on, but overestimates the extra sig
 Reading:
 - Below 2 mm model D is not usable (rate 0.5-0.7 of the MC): paths of 3-6 l*, and the in/out legs, which carry the
   decorrelation of short paths, are straight and phase-free in model D. Model C is right there.
-- With the static backdrop (the realistic case: tissue behind the vessel) model D's rate is within 3-5 % of the MC
+- With the static backdrop (the realistic case: tissue behind the vessel) model D's rate is within 3-5 % of the MC (but see the update at the end: a cancellation of errors)
   from 3 mm on, without any fitted parameter, and 9-16 % low at 2-3 mm.
 - With the matched backdrop (and the skewed profile, also matched) model D decorrelates too fast at deep gates, by 12-27
   % (3-6 mm), growing with depth. In the MC the rate grows 1.22 times from 3 to 6 mm, model D 1.41 times (the
@@ -79,3 +79,27 @@ The far half of the channel is seen by gates of about 1.5-3 mm, where model D al
 (A/B/C to 1 mm, D below) does not work there. A hybrid in path space (model C chains for the first wide events, a
 model-D remainder; Wang & Jacques, JOSA A 10, 1746 (1993), for reflectance) remains the candidate, but the matched-slab
 excess has to be understood first, because the remainder would sit in the same 2 mm shear layer.
+
+## Update (1 Dec 2026, evening): the static agreement is a cancellation of errors; model D as built is not reliable
+
+1. Simple slab MC with broad detection (`checks/slab_doppler_mc.py`, 10^6 photons, no beam, no gate estimator, no cap;
+   bulk Doppler phase as in OCT, `slab_doppler_mc.log`): model D for the same detection is too fast in the matched
+   slab as against the gated MC (rate D / MC 1.10 / 1.16 / 1.23 at path 7.9 / 9.9 / 11.9 mm, static 1.01 / 1.03 /
+   1.03). So the excess is in model D, not in the narrow-beam detection or the gated estimator. The phase is Gaussian
+   (kurtosis 2.7-3.0), and model D overestimates the phase variance <Omega^2> itself: 1.29 / 1.40 / 1.57 (matched),
+   1.10 / 1.16 / 1.08 (static).
+2. Where (`checks/slab_phase_by_depth.py`, `slab_phase_by_depth_<backdrop>.log`, detected photons with path 8-12 mm):
+   Var(Omega) = Sum over 100 um depth bins of Cov(Omega, Omega_bin), exactly. Model D's local formula
+   2 K0^2 l2 v'^2 / 15 times the MC's own path length per bin, divided by the MC's covariance: 2.4-2.6 in the bin at the
+   top wall, 1.2-1.3 at 600-700 um, 1.4-1.9 at 1.3-1.4 mm, 2.2 (static) and 4.7 (matched) in the bin at the bottom
+   wall; in total 1.82 (matched) and 1.61 (static). The local shear formula overestimates the phase accumulation of
+   detected photons throughout the channel, most at the walls, with both backdrops. It was exact for free walkers in
+   uniform shear (check 2 above, 1.010): the conditioning on detection (in at the top, out at the top after path s)
+   is what it misses. The wall hypothesis of the previous version (absorbing wall only) is therefore not the whole
+   story: the effect is present at a non-absorbing wall too.
+3. Consequence: in the static case model D's total <Omega^2> is only 1.08-1.16 times the MC's although its local
+   formula is 1.6 times too large, so model D must put correspondingly less of the detected path into the channel
+   than the MC. The 3-5 % rate agreement with the static gated MC from 3 mm (table above) is a cancellation of two
+   errors of 30-60 %, not a validation. Model D as built should not be used as the deep remainder. A remainder would
+   need the phase accumulation of detected paths at transport level (for example from conditioned walks), which is
+   not a diffusion-equation term.
