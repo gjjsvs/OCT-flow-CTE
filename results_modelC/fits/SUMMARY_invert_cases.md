@@ -182,6 +182,8 @@ Forward model C / MC at the true profile (rate; absolute signal):
   the seed-2 library and control-variate runs), with the MC noise level; inverted with gates to 3 mm and to 6 mm.
 - Baseline blood (MC data) with gates to 6 mm (`run_deep6_invert.bat`): done 1 Dec 2026 08:50 (section below).
 - Static retry from the generic start (`run_static_generic.bat`): done 1 Dec 2026 12:02 (section below).
+- Matched backdrop and skewed profile from the generic start (`run_generic_cases.bat`): done 1 Dec 2026 19:20 (last section).
+- Static backdrop with gates to 6 mm (`run_static6.bat`): queued after the noise-remedy runs.
 
 ## Option 5, gates to 3 mm: done (1 Dec 2026, details in SUMMARY_smooth.md)
 
@@ -260,3 +262,53 @@ Figure `invert_c_static_retry.png`, table `invert_c_static_retry.md`.
   comparison with the matched backdrop is not yet on equal terms. Queued (Gijs, 1 Dec 2026): matched backdrop and
   skewed profile from the generic start, gates to 3 mm (`run_generic_cases.bat`), and the static backdrop with gates to
   6 mm (`run_static6.bat`, with a new model-C forward run and library for a 6 mm static medium).
+
+## Matched backdrop and skewed profile from the generic start (1 Dec 2026)
+
+`run_generic_cases.bat` (spec `../generic_spec_cases.json`): as the static retry (model C, theta_c 20, gates to 3 mm,
+generic start with depth continuation, 3 outer iterations), now on the matched-backdrop blood data and the skewed
+profile, with the same libraries and forward runs as their EHF-start fits (`../deep_blood`, `../deep_skew`). 2.7 h each.
+The grid search gave a half-sine amplitude of 5570 um/s for both (static: 4159 um/s). Figure
+`invert_c_generic_cases.png` (matched / static / skew, plain EHF, model C from the EHF start, model C from the generic
+start), table `invert_c_generic_cases.md`.
+
+| fit | chi2/n (true profile, separate run) | 0-0.5 mm | 0.5-1 mm | 1-1.5 mm | 1.5-2 mm | sigma_v per band |
+|---|---|---|---|---|---|---|
+| matched, C, EHF start | 3.34 (5.09) | +0.2 (0.3) | +2.1 (2.8) | -10.5 (11.8) | +38.8 (46.8) | 0.1 / 0.2 / 0.6 / 1.8 |
+| matched, C, generic start | 3.24 (5.09) | +0.3 (0.5) | +1.1 (2.6) | -10.9 (13.6) | +32.1 (50.3) | 0.1 / 0.2 / 0.6 / 1.9 |
+| static, C, generic start | 6.79 (7.22) | +0.0 (0.7) | -1.2 (2.2) | -10.1 (11.4) | +2.3 (15.8) | 0.2 / 0.3 / 0.8 / 1.4 |
+| skew, C, EHF start | 3.54 (6.58) | +0.4 (0.7) | +3.6 (5.4) | +22.8 (24.0) | +30.0 (29.6) | 0.2 / 0.3 / 0.6 / 1.6 |
+| skew, C, generic start | 3.11 (6.58) | +0.3 (0.8) | +2.0 (4.9) | +27.9 (40.3) | +46.3 (46.3) | 0.2 / 0.3 / 0.7 / 1.9 |
+
+v_est - v_true in % of v_max at 0.25 / 0.5 / 0.7 / 1.0 / 1.25 / 1.5 / 1.75 / 1.95 mm (v_est at 1.75 mm in brackets):
+
+| fit | errors | v_est (true) at 1.75 mm |
+|---|---|---|
+| matched, EHF start | -0 / +1 / +3 / -7 / -15 / +9 / +57 / +40 | 5.05 (2.19) mm/s |
+| matched, generic start | -0 / +1 / +1 / -6 / -15 / +12 / +39 / +70 | 4.13 (2.19) mm/s |
+| static, generic start | -1 / +2 / -0 / -5 / -18 / +2 / +2 / +29 | 2.27 (2.19) mm/s |
+| skew, EHF start | -0 / +2 / +2 / +9 / +23 / +34 / +25 / +28 | 2.04 (0.78) mm/s |
+| skew, generic start | -0 / +2 / +0 / +7 / +28 / +62 / +47 / +34 | 3.12 (0.78) mm/s |
+
+- Outer iterations: matched chi2/n 6.16 / 3.15 / 3.24, 1.5-2 mm +16.9 / +26.2 / +32.1 %; skew 9.20 / 3.27 / 3.11,
+  1-1.5 mm +32.0 / +30.1 / +27.9 %. After the first outer iteration (with depth continuation) the matched fit was
+  closest to the truth in the far half; the later updates of Delta and the chain offset moved it towards the EHF-start
+  result.
+- Matched against static, both from the generic start: the matched fit ends where the EHF-start fit did (dip at
+  1.25 mm, far-wall bump: 4.1 / 4.0 mm/s at 1.75 / 1.95 mm, true 2.2 / 0.5), while the static fit has the far half to
+  1.75 mm. So the start does not explain the better far half of the static fit; the backdrop does. With a static
+  medium below the channel, the gates below 2 mm see light that crossed the whole channel twice and carries the
+  far-wall Doppler; with the matched backdrop they see only light scattered back within the channel. Caveat: each
+  backdrop has its own library (one chain-noise realisation each), so part of the difference may be library noise.
+- Skew: the generic start is worse in the far half (+62 % at 1.5 mm: 5.1 mm/s, true 2.0). The symmetric half-sine is
+  far from this profile there, and the fit stays close to it. Its chi2/n is lower than that of the EHF-start fit (3.11
+  against 3.54) with a worse profile: the data with the present model do not fix the far half, and the prior decides.
+  The generic prior is not a safe default when the profile may be skewed.
+- Own-model check (`chi2_true_own.py`, `logs/chi2_true_generic_cases.log`): neither fit is in a local minimum. With the
+  fit's own model the true profile has chi2/n 11.14 (matched) and 12.57 (skew) against 3.24 and 3.11 at the estimates;
+  the difference sits at 1.5-3 mm (matched data chi2 per band 1.5-2 / 2-2.5 / 2.5-3 mm 2871 / 4505 / 7598 at the true
+  profile against 925 / 1379 / 1083; skew 4596 / 4669 / 7083 against 629 / 765 / 1629). At the true profile the data
+  are slower than the separate run below the channel (matched 0.91 / 0.95 / 0.94 / 0.81 / 0.96 at 1.95 / 2.25 / 2.5 /
+  2.75 / 2.95 mm; skew 0.92 / 0.89 / 0.97 / 0.86 / 0.96), and the fit's own model differs from the separate run by up
+  to 8 % (matched) and 26 % (skew, 0.74 at 2.5 mm) in the wide-part rate. Same picture as all earlier fits: the
+  systematic rate excess of model C at deep gates plus library noise, not the start.
