@@ -1,0 +1,6 @@
+subset: 2198363 vertices, 293358 chains with vertices
+PathEval chunk None identical to git 7d9e9e5: True
+PathEval chunk 500000: 5 blocks, max |diff| / max 5.0e-12; eval_paths_chunked 5.0e-12
+PathEval chunk 100000: 22 blocks, max |diff| / max 4.7e-12; eval_paths_chunked 4.7e-12
+small subset, chunk 3 (longest chain 29): 216 blocks, cuts at chain starts and complete: True; max |diff| / max 2.3e-14
+small subset, chunk 12 (longest chain 29): 155 blocks, cuts at chain starts and complete: True; max |diff| / max 2.3e-14

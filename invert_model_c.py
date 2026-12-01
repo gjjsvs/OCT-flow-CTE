@@ -89,7 +89,8 @@ def smooth_wide(W, S):
 
 
 class ModelC:
-    def __init__(self, medium, model, Zp, taus, D, zmod, thc=30.0, lib=None, gk_alpha=0.49, data_fn=None, gpu=True):
+    def __init__(self, medium, model, Zp, taus, D, zmod, thc=30.0, lib=None, gk_alpha=0.49, data_fn=None, gpu=True,
+                 lib_chunk=None):
         from run_model_c import _medium
         from model_b import kernel_cut
         from ehf_fast import EHFfast
@@ -112,7 +113,7 @@ class ModelC:
             self.lib_Lmax = float(P['Lmax']) if 'Lmax' in P else 2 * zmod + 100.0   # older libraries: zgate = zmod
             self.W = WidePaths(med.mus, self.pdf, lambda z: np.zeros_like(np.asarray(z, float)), thc_deg=thc, zmed=zmod,
                                gpu=gpu)
-            self.PE = self.W.evaluator(P, taus, float(P['edges0']), float(P['dZ']), int(P['nb']))
+            self.PE = self.W.evaluator(P, taus, float(P['edges0']), float(P['dZ']), int(P['nb']), chunk=lib_chunk)
             Zc = float(P['edges0']) + float(P['dZ']) * (np.arange(int(P['nb'])) + 0.5)
             self.bins = np.array([int(np.argmin(np.abs(Zc - z))) for z in Zp])
             assert np.allclose(Zc[self.bins], Zp)
@@ -313,6 +314,8 @@ def main():
     p.add_argument('--smooth-wide', type=float, default=0.0, help='window width w1 (um at 1 mm depth, growing as Z) of '
                    'the smoothing of the wide part over gates (smooth_matrix); 0: off')
     p.add_argument('--smooth-from', type=float, default=1000.0, help='smoothing only at gates Z_g >= this depth (um)')
+    p.add_argument('--lib-chunk', type=int, default=0, help='evaluate the library in blocks of this many vertices '
+                   '(PathEval chunk; 0: at once). Needed for libraries much larger than 2^22 chains (GPU memory)')
     a = p.parse_args()
     global POOL
     if a.threads > 1:
@@ -331,7 +334,8 @@ def main():
     Zp, taus, gd, sig, meta = load_data(a.data, a.zfit, a.dzc)
     D = meta['Dch']; zmod = a.zmod or max(a.zfit, D)
     vt_fun = lambda z: vprof(z, D, meta['vmax'], meta['skew'])
-    M = ModelC(a.medium, a.model, Zp, taus, D, zmod, thc=a.thc, lib=a.lib, data_fn=a.data, gpu=not a.cpu)
+    M = ModelC(a.medium, a.model, Zp, taus, D, zmod, thc=a.thc, lib=a.lib, data_fn=a.data, gpu=not a.cpu,
+               lib_chunk=a.lib_chunk or None)
     F = Fit(M, gd, sig, nknots=a.nknots, lam=a.lam)
     vt = vt_fun(M.zl)
     log(f'{name}: {len(Zp)} planes to {a.zfit:g} um, channel D = {D:g} um, vmax {meta["vmax"]:g} um/s, skew {meta["skew"]:g}, '

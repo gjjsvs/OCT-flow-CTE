@@ -143,6 +143,16 @@ times the variation noise of the full library (and 16 times that of a 2^24-chain
   one holds per-vertex arrays for all vertices on the GPU at once (about 0.5 kB per vertex at the peak, 23 M
   vertices now). This choice is for Gijs (GPU hours, longer fits).
 
+Prepared, not queued (`run_lib24.bat`, `results_modelC/lib24_spec_blood.json`): a 2^24-chain library for gates to
+3 mm (forward run of 2^24 chains, seed 2, nested with the existing runs; about 40 min) and the exact-model test and
+the MC fit with it, smoothed. For this the library evaluation can now run in blocks of whole chains
+(`PathEval(chunk=)`, flag `--lib-chunk`; `WidePaths.eval_paths_chunked` for the one-off library checks in
+run_model_c.py, one block on the GPU at a time). Checks (`test_patheval_chunk.py`, `logs/test_patheval_chunk.log`,
+2.2 M-vertex subset of the 3 mm library): chunk None identical bit for bit to the previous PathEval; 5 or 22 blocks
+within 5e-12 of the maximum; blocks cut at chain starts only, also for chains longer than the chunk. The
+leg-diffusion regression test (`test_model_c_legdiff.py`) gives the same numbers as before. Estimated GPU memory of
+a resident 92 M-vertex library: about 10 GB stored plus about 4 GB per 10 M-vertex block during an evaluation.
+
 ## Queued (`run_smooth_wide.bat`, after the leg-diffusion forward test)
 
 1. Synthetic data with the same smoothing of the seed-3 truth (`make_synth.py --smooth-wide 200`), so that its own

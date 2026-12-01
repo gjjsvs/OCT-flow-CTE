@@ -1,0 +1,11 @@
+(1) options off identical to HEAD: True  (H max 4.082e-05, 13 s)
+    leg_diff=True end_delay=False: finite True, H max 1.185e-04, mean order 2.52; library vs run max err 2.9e-07 (PathEval 2.9e-07)
+    leg_diff=True end_delay=True: finite True, H max 7.530e-05, mean order 2.55; library vs run max err 5.2e-07 (PathEval 5.2e-07)
+theta_c 20 leg_diff=False: rate 1.2043/mm (intercept +0.0019), expected 1.2052/mm
+theta_c 20 leg_diff=True: rate 1.3991/mm (intercept +0.0013), expected 1.4000/mm
+theta_c 30 leg_diff=False: rate 1.0840/mm (intercept +0.0025), expected 1.0844/mm
+theta_c 30 leg_diff=True: rate 1.3987/mm (intercept +0.0015), expected 1.4000/mm
+(3) l = 100 um: <2(1-cos)> 0.0385 (D l = 0.0390, exp(-D l/2) form 0.0386); shortening 0.97 um (D l^2/4 = 0.97); lateral rms 11.26 um (sqrt(D l^3/3) = 11.40)
+(3) l = 300 um: <2(1-cos)> 0.1136 (D l = 0.1169, exp(-D l/2) form 0.1135); shortening 8.60 um (D l^2/4 = 8.76); lateral rms 57.41 um (sqrt(D l^3/3) = 59.21)
+(3) l = 1000 um: <2(1-cos)> 0.3547 (D l = 0.3895, exp(-D l/2) form 0.3540); shortening 91.54 um (D l^2/4 = 97.39); lateral rms 327.27 um (sqrt(D l^3/3) = 360.34)
+(4) delay at 800 um: mean 62.29 (expected 62.33), sd 50.76 (expected 50.89)

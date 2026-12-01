@@ -304,9 +304,21 @@ class WidePaths:
         out['W'] = Wn[ret]; out['nchain'] = paths['nchain']
         return out
 
-    def evaluator(self, paths, taus, edges0, dZ, nb, nclass=3):
-        """PathEval for repeated evaluation of the same library (inversion)."""
-        return PathEval(self, paths, taus, edges0, dZ, nb, nclass)
+    def evaluator(self, paths, taus, edges0, dZ, nb, nclass=3, chunk=None):
+        """PathEval for repeated evaluation of the same library (inversion); chunk: see PathEval."""
+        return PathEval(self, paths, taus, edges0, dZ, nb, nclass, chunk)
+
+    def eval_paths_chunked(self, paths, vfun, taus, edges0, dZ, nb, chunk, nclass=3):
+        """As eval_paths, but block by block (whole chains, at most chunk vertices): only one block is on the device
+        at a time. For one-off evaluations of libraries too large for eval_paths or a resident PathEval."""
+        out = 0.0
+        for a, b in zip(*(lambda c: (c[:-1], c[1:]))(chain_cuts(paths['gid'], chunk))):
+            sub = {k: paths[k][a:b] for k in PATH_KEYS}; sub['nchain'] = paths['nchain']
+            out = out + PathEval(self, sub, taus, edges0, dZ, nb, nclass)(vfun)
+            del sub
+            if self.xp is not np:
+                cp.get_default_memory_pool().free_all_blocks()
+        return out
 
     def eval_paths(self, paths, vfun, taus, edges0, dZ, nb, nclass=3):
         """G(Z_g, tau) per unit Z_g from stored paths for flow profile vfun: (nclass, ntau, nb), as run()['H']."""
@@ -341,13 +353,55 @@ class WidePaths:
         return out / (paths['nchain'] * dZ)
 
 
+def chain_cuts(gid, chunk):
+    """Indices that split a library (vertices sorted by chain id gid) into blocks of whole chains with at most chunk
+    vertices each (a chain longer than chunk forms its own block); [0, len(gid)] for chunk None."""
+    gid = np.asarray(gid); nv = len(gid)
+    if chunk is None or nv <= chunk:
+        return [0, nv]
+    starts = np.concatenate([[0], np.nonzero(gid[1:] != gid[:-1])[0] + 1])        # chain starts
+    cuts = [0]
+    while cuts[-1] < nv:
+        if cuts[-1] + chunk >= nv:
+            cuts.append(nv); break
+        t = np.searchsorted(starts, cuts[-1] + chunk, side='right') - 1           # last chain start <= cut + chunk
+        if starts[t] > cuts[-1]:
+            cuts.append(int(starts[t]))
+        else:                                                                      # one chain longer than chunk
+            u = np.searchsorted(starts, cuts[-1], side='right')
+            cuts.append(int(starts[u]) if u < len(starts) else nv)
+    return cuts
+
+
 class PathEval:
     """Frozen-path library on the device, for repeated G(Z_g, tau) evaluations with different v(z) (inversion).
     Same result as WidePaths.eval_paths; the v-independent index work is done once, and the leg velocity
-    differences are computed once per call instead of once per lag."""
-    def __init__(self, C, paths, taus, edges0, dZ, nb, nclass=3):
-        xp = C.xp; self.C, self.xp = C, xp
+    differences are computed once per call instead of once per lag.
+    chunk (vertices): the library is split at chain boundaries into blocks of at most chunk vertices, evaluated one
+    after another, so that the per-call work arrays (about 0.4 kB per vertex) are those of one block; the stored
+    arrays are about 0.1 kB per vertex. chunk=None: one block (as before 1 Dec 2026). The result does not depend on
+    chunk up to rounding."""
+    def __init__(self, C, paths, taus, edges0, dZ, nb, nclass=3, chunk=None):
+        self.C, self.xp = C, C.xp
         self.taus = np.asarray(taus, float); self.nb, self.nclass, self.dZ, self.nchain = nb, nclass, dZ, paths['nchain']
+        cuts = chain_cuts(paths['gid'], chunk)
+        self.blocks = [_PathBlock(C, {k: paths[k][a:b] for k in ('gid', 'n', 'z', 'ell', 'sxo', 'W', 'Zg')},
+                                  edges0, dZ, nb, nclass) for a, b in zip(cuts[:-1], cuts[1:])]
+
+    def __call__(self, vfun):
+        C, xp = self.C, self.xp
+        vtab = xp.asarray(vfun(C.zv))
+        lge = xp.asarray(C.lge_table(vfun, self.taus))
+        out = np.zeros((self.nclass, len(self.taus), self.nb))
+        for B in self.blocks:
+            B.add(vtab, lge, self.taus, out)
+        return out / (self.nchain * self.dZ)
+
+
+class _PathBlock:
+    """Device arrays of one block of whole chains of a PathEval library."""
+    def __init__(self, C, paths, edges0, dZ, nb, nclass):
+        xp = C.xp; self.C, self.xp, self.nb, self.nclass = C, xp, nb, nclass
         gid = xp.asarray(paths['gid']); n = xp.asarray(paths['n'])
         self.z = xp.asarray(paths['z'], dtype=xp.float64); self.ell = xp.asarray(paths['ell'], dtype=xp.float64)
         sxo = xp.asarray(paths['sxo'], dtype=xp.float64); W = xp.asarray(paths['W'], dtype=xp.float64)
@@ -360,22 +414,20 @@ class PathEval:
         self.z1 = self.z[self.st][sc]; self.zsc = self.z[sc]
         bi = xp.clip(xp.floor((xp.asarray(paths['Zg'], dtype=xp.float64)[sc] - edges0) / dZ).astype(xp.int64), 0, nb - 1)
         self.key = (xp.minimum(n[sc], nclass + 1) - 2) * nb + bi
-        tl = (xp.arange(C.nleg) + 0.5) / C.nleg
-        za = self.z[self.prev]
-        self.zl = (za[:, None] + (self.z - za)[:, None] * tl[None, :])          # leg sample depths (nvert, nleg)
+        self.za = self.z[self.prev]                                             # leg start depths
 
-    def __call__(self, vfun):
+    def add(self, vtab, lge, taus, out):
         C, xp = self.C, self.xp
-        vtab = xp.asarray(vfun(C.zv))
-        lge = xp.asarray(C.lge_table(vfun, self.taus))
+        tl = (xp.arange(C.nleg) + 0.5) / C.nleg
+        zl = (self.za[:, None] + (self.z - self.za)[:, None] * tl[None, :])    # leg sample depths (nvert, nleg)
         v = C._v(self.z, vtab)
         a = (self.sxo - self.sprev) * v
         ca = xp.cumsum(a); A = ca - (ca[self.st] - a[self.st])
         Psc = ((A - a) - self.sprev * v)[self.sc]
-        dvc = xp.abs(v[:, None] - C._v(self.zl.ravel(), vtab).reshape(self.zl.shape)) * self.cs[:, None]
-        out = np.zeros((self.nclass, len(self.taus), self.nb))
+        dvc = xp.abs(v[:, None] - C._v(zl.ravel(), vtab).reshape(zl.shape)) * self.cs[:, None]
+        del zl
         st = self.st
-        for it, t in enumerate(self.taus):
+        for it, t in enumerate(taus):
             if t == 0:
                 lgm = xp.zeros(len(self.z))
             else:
@@ -385,5 +437,4 @@ class PathEval:
             cl = xp.cumsum(lgm); Lc = cl - (cl[st] - lgm[st])
             lgt = Lc[self.sc] + C._lin(lge[:, it], self.z1, 5.0) + C._lin(lge[:, it], self.zsc, 5.0)
             wt = self.Wsc * xp.exp(lgt) * xp.cos(K0 * t * Psc)
-            out[:, it, :] = C._host(xp.bincount(self.key, weights=wt, minlength=self.nclass * self.nb)).reshape(self.nclass, self.nb)
-        return out / (self.nchain * self.dZ)
+            out[:, it, :] += C._host(xp.bincount(self.key, weights=wt, minlength=self.nclass * self.nb)).reshape(self.nclass, self.nb)

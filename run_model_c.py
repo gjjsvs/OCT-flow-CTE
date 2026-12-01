@@ -170,9 +170,13 @@ def stage_wide(a, name, thc):
     if 'paths' in r:
         args = (r['edges0'], r['dZ'], r['nb'])
         P = r['paths']; Hs = r['Hs'].sum(axis=0)
-        E = C.eval_paths(P, vtrue, taus, *args).sum(axis=0)
+        if a.lib_chunk > 0:                     # large libraries: chunked evaluation (same result up to rounding)
+            ev = lambda Q: C.eval_paths_chunked(Q, vtrue, taus, *args, chunk=a.lib_chunk).sum(axis=0)
+        else:
+            ev = lambda Q: C.eval_paths(Q, vtrue, taus, *args).sum(axis=0)
+        E = ev(P)
         Pp = C.prune_paths(P, *args, frac=a.frac)
-        Ep = C.eval_paths(Pp, vtrue, taus, *args).sum(axis=0)
+        Ep = ev(Pp)
         sc = np.abs(Hs).max()
         extra = dict(lib_err_unpruned=np.abs(E - Hs).max() / sc, lib_err_pruned=np.abs(Ep - Hs).max() / sc,
                      lib_vertices=len(P['z']), lib_vertices_pruned=len(Pp['z']), lib_nchain=P['nchain'], Hs=r['Hs'])
@@ -228,6 +232,8 @@ if __name__ == '__main__':
     p.add_argument('--batch', type=int, default=2 ** 16)
     p.add_argument('--nstore', type=int, default=2 ** 22, help='chains kept in the path library (0: none)')
     p.add_argument('--frac', type=float, default=0.999, help='weight fraction kept per Z_g bin in the library')
+    p.add_argument('--lib-chunk', type=int, default=0, help='library checks with PathEval in blocks of this many vertices '
+                   '(0: eval_paths at once; needed for libraries much larger than 2^22 chains)')
     p.add_argument('--seed', type=int, default=1)
     p.add_argument('--gk-alpha', type=float, default=0.49)
     p.add_argument('--jobs', type=int, default=12, help='parallel n1 processes')
@@ -254,7 +260,8 @@ if __name__ == '__main__':
     common = ['--out', a.out, '--ref', a.ref, '--suffix', a.suffix, '--zmax', str(a.zmax), '--dzp', str(a.dzp),
               *(['--zgate', str(a.zgate)] if a.zgate else []),
               '--dzc', str(a.dzc), '--dZ', str(a.dZ), '--nchain', str(a.nchain), '--batch', str(a.batch),
-              '--nstore', str(a.nstore), '--frac', str(a.frac), '--seed', str(a.seed), '--gk-alpha', str(a.gk_alpha),
+              '--nstore', str(a.nstore), '--frac', str(a.frac), '--lib-chunk', str(a.lib_chunk), '--seed', str(a.seed),
+              '--gk-alpha', str(a.gk_alpha),
               '--label', a.label, '--dch', str(a.dch), '--vmax', str(a.vmax), '--skew', str(a.skew),
               '--nsub', str(a.nsub), *(['--leg-diff'] if a.leg_diff else []), *(['--end-delay'] if a.end_delay else [])]
     env1 = dict(os.environ, OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='1')
