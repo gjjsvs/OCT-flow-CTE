@@ -1,0 +1,6 @@
+[
+ {"name": "blood_z3000", "medium": "blood", "data": "results_mcG12/mcC_GX_blood_zg6000_cap15.npz", "zfit": 3000, "zmod": 2000,
+  "lib": "results_modelC/deep_blood/paths/paths_blood_th20_n26.npz", "ctrue": "results_modelC/deep_blood/modelC_blood_th20_n26.npz"},
+ {"name": "skew_z3000", "medium": "blood", "data": "results_mcG12_cases/mcC_GX_blood_skew0.8_zg6000_cap15.npz", "zfit": 3000, "zmod": 2000,
+  "lib": "results_modelC/deep_skew/paths/paths_blood_th20_n26.npz", "ctrue": "results_modelC/deep_skew/modelC_blood_th20_n26.npz"}
+]
