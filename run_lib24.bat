@@ -1,5 +1,5 @@
 @echo off
-rem NOT QUEUED: for Gijs to decide (1 Dec 2026). Library of 2^24 chains instead of 2^22 (gates to 3 mm), with the wide
+rem Queued 1 Dec 2026 (approved by Gijs), after the leg-diffusion test and before run_smooth_wide.bat. Library of 2^24 chains instead of 2^22 (gates to 3 mm), with the wide
 rem part smoothed (w1 = 200 um). The half-library check (results_modelC/fits/SUMMARY_smooth.md) puts the library noise of
 rem the v-dependence at 0.6-7.5 per point (against the data noise) at 1-3 mm with 2^22 chains and smoothing, and at
 rem 0.2-1.9 with 2^24 chains. (1) forward run of 2^24 chains, seed 2 (nested with the existing runs), storing all
