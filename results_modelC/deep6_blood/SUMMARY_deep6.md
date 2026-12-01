@@ -174,3 +174,26 @@ Seed-to-seed spread of the band means (2^26, |log ratio|): rate 0.001-0.03 to 3 
   in/out legs also omit the angular spread at the first and last wide event (directions taken as exactly down / up);
   adding it would raise the signal further, so it is not the compensation. Not resolved; a per-order comparison with
   the gated MC (tallying events > 20 deg) would locate the order that is off.
+
+### Per-order comparison with the MC at 30 deg (1 Dec 2026; `compare_orders_abs.py`, `orders_abs_th30.md`)
+
+Absolute signal per number of events above 30 deg, model C at theta_c 30 / gated MC (MC tally Hwide at 30 deg), band
+sums:
+
+| band | MC share n = 0 / 1 / 2 / 3 / >=4 | straight legs: n = 1 / 2 / 3 / >=4 / total | leg diffusion + end delay |
+|---|---|---|---|
+| 0.3-1 mm | 0.000 / 0.400 / 0.285 / 0.159 / 0.157 | 0.96 / 1.05 / 1.04 / 1.00 / 1.00 | 0.96 / 1.17 / 1.14 / 1.06 / 1.06 |
+| 1-2 mm | 0.000 / 0.012 / 0.042 / 0.084 / 0.863 | 1.16 / 0.96 / 1.01 / 0.94 / 0.95 | 1.16 / 1.75 / 1.54 / 1.15 / 1.21 |
+| 2-3 mm | 0.000 / 0.000 / 0.001 / 0.004 / 0.995 | 3.56 / 0.44 / 0.67 / 0.85 / 0.85 | 3.56 / 4.31 / 3.20 / 1.19 / 1.21 |
+| 3-4.5 mm | 0 / 0 / 0 / 0 / 1.000 | - / 0.03 / 0.08 / 0.73 / 0.73 | - / 14.6 / 10.1 / 1.19 / 1.19 |
+| 4.5-6 mm | 0 / 0 / 0 / 0 / 1.000 | - / - / 0.02 / 0.69 / 0.69 | - / - / 182 / 1.15 / 1.15 |
+
+- Straight legs are right per order to 2 mm (0.94-1.05; n = 1 at 1-2 mm 1.16 on a 1 % share). Below the channel the
+  signal is too low, and all of it is in the long paths with >= 4 wide events (0.85 / 0.73 / 0.69).
+- With leg diffusion and end delay the low orders overshoot already at 0.3-1 mm (n = 2: 1.17), where straight legs
+  are right, and n >= 4 overshoots by 15-21 % below the channel. Paths with few wide events at deep gates (only
+  possible with long, delayed legs) are produced 3-180 times too often: the delay of the dressed legs is too large in
+  the tail, or applied where the MC has none.
+- So the error is not one compensating term at shallow depth: straight legs miss transport in long paths, and the two
+  options add too much, in the low orders and in the delay. Separating the two options (leg diffusion alone at 30 deg)
+  and an MC tally at 20 deg are the next comparisons.
