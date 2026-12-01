@@ -69,12 +69,14 @@ class CorrDiff:
     def mudec(self, tau):
         return K0 ** 2 * tau ** 2 * self.l2 * self.vp ** 2 / 15.0
 
-    def R(self, taus, mode_block=256):
-        """R(s, tau) on the s grid (self.s): (ntau, Ns), arbitrary common scale."""
+    def R(self, taus, mode_block=256, point=True):
+        """R(s, tau) on the s grid (self.s): (ntau, Ns), arbitrary common scale. point=False: detection over the whole
+        surface (no transverse factor), for comparison with broad-detection Monte Carlo checks."""
         taus = np.asarray(taus, float); dz = self.dz; N = len(self.z)
         out = np.zeros((len(taus), self.Ns))
         n_s = np.arange(self.L) * dz
-        trans = 1.0 / (4 * math.pi * self.D * np.maximum(n_s, self.sigma_min))  # transverse factor, clamped
+        trans = (1.0 / (4 * math.pi * self.D * np.maximum(n_s, self.sigma_min)) if point
+                 else np.ones(self.L))                                          # transverse factor, clamped
         trans[self.Ns:] = 0.0                       # sigma <= s_max: no wrap-around in the circular convolution
         nh = self.nh; jm = self.jm; tidx = self.i[jm]                           # z_j = tidx dz >= 0
         for it, t in enumerate(taus):

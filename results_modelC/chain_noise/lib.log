@@ -1,0 +1,27 @@
+library: 23048557 vertices, 14897931 scores, 4194304 chains; setup 50 s
+  per_score block 0-2999997: 1937458 scores
+  per_score block 2999997-5999994: 1936762 scores
+  per_score block 5999994-8999985: 1940109 scores
+  per_score block 8999985-11999979: 1939101 scores
+  per_score block 11999979-14999972: 1940341 scores
+  per_score block 14999972-17999963: 1940606 scores
+  per_score block 17999963-20999957: 1939838 scores
+  per_score block 20999957-23048557: 1323716 scores
+  per_score block 0-2999997: 1937458 scores
+  per_score block 2999997-5999994: 1936762 scores
+  per_score block 5999994-8999985: 1940109 scores
+  per_score block 8999985-11999979: 1939101 scores
+  per_score block 11999979-14999972: 1940341 scores
+  per_score block 14999972-17999963: 1940606 scores
+  per_score block 17999963-20999957: 1939838 scores
+  per_score block 20999957-23048557: 1323716 scores
+  per_score block 0-2999997: 1937458 scores
+  per_score block 2999997-5999994: 1936762 scores
+  per_score block 5999994-8999985: 1940109 scores
+  per_score block 8999985-11999979: 1939101 scores
+  per_score block 11999979-14999972: 1940341 scores
+  per_score block 14999972-17999963: 1940606 scores
+  per_score block 17999963-20999957: 1939838 scores
+  per_score block 20999957-23048557: 1323716 scores
+per-score contributions done, 1679 s
+stage lib done in 1811 s

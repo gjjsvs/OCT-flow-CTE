@@ -1,0 +1,18 @@
+lags (1/e of the MC data, band medians 0.3-1 / 1-2 / 2-3 mm): [0.00019002 0.00013026 0.00011653]
+  batch 1/16: 147 s
+  batch 2/16: 198 s
+  batch 3/16: 251 s
+  batch 4/16: 302 s
+  batch 5/16: 355 s
+  batch 6/16: 405 s
+  batch 7/16: 457 s
+  batch 8/16: 512 s
+  batch 9/16: 570 s
+  batch 10/16: 625 s
+  batch 11/16: 681 s
+  batch 12/16: 735 s
+  batch 13/16: 792 s
+  batch 14/16: 848 s
+  batch 15/16: 905 s
+  batch 16/16: 951 s
+stage fresh done in 952 s; 599633 scores

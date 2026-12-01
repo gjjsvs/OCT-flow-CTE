@@ -1,0 +1,24 @@
+matched: batch 1 done
+matched: batch 2 done
+matched: batch 3 done
+matched: batch 4 done
+matched: path length (mm) / photons / rate MC (1/ms) / rate model D / ratio D / MC / <Omega^2> D / MC / kurtosis MC (Gaussian 3)
+     2.9    16068    8.48    5.30  0.625  0.608  2.68
+     3.9    12081    9.14    6.89  0.754  0.742  2.69
+     4.9     9277    9.45    8.37  0.885  0.937  2.73
+     5.9     7274    9.85    9.58  0.973  1.074  2.84
+     7.9     4127   10.60   11.62  1.096  1.291  2.97
+     9.9     2391   11.55   13.34  1.156  1.404  2.97
+    11.9     1338   12.09   14.87  1.230  1.567  3.01
+static: batch 1 done
+static: batch 2 done
+static: batch 3 done
+static: batch 4 done
+static: path length (mm) / photons / rate MC (1/ms) / rate model D / ratio D / MC / <Omega^2> D / MC / kurtosis MC (Gaussian 3)
+     2.9    15854    8.48    5.30  0.625  0.609  2.67
+     3.9    12039    9.13    6.84  0.749  0.736  2.68
+     4.9     9386    9.58    8.15  0.851  0.877  2.73
+     5.9     7694    9.94    9.26  0.932  1.012  2.80
+     7.9     5299   10.97   11.09  1.011  1.097  2.99
+     9.9     3820   12.20   12.55  1.029  1.160  2.87
+    11.9     2859   13.38   13.72  1.025  1.082  3.12
