@@ -208,11 +208,11 @@ The verbatim transcript of session 90d79c33 now exists as a Claude doc (without 
 - Yura: https://pubmed.ncbi.nlm.nih.gov/20119152/
 - Charnotskii: https://pubmed.ncbi.nlm.nih.gov/26367166/
 - Yakushkin / Dashen path-integral treatment: https://www.arxiv.org/pdf/quant-ph/0604213
-- Rytov review: https://link.springer.com/article/10.1007/s10712-015-9319-1
+- Priyadarshi, A review of ionospheric scintillation models, Surv. Geophys. 36, 295 (2015), covers Rytov and phase-screen methods (link labelled "Rytov review" before 1 Dec 2026): https://link.springer.com/article/10.1007/s10712-015-9319-1
 - Strong-fluctuation transition (GJI): https://academic.oup.com/gji/article/155/1/139/711276
 - Lewis moments (Geant4 manual): https://geant4.web.cern.ch/documentation/dev/prm_html/PhysicsReferenceManual/electromagnetic/elastic_scattering/msc.html
 - Boas & Yodh, JOSA A 14, 192 (1997): https://web.sas.upenn.edu/yodh-lab/files/2019/11/JOSAA_vol14p192_1997.pdf
-- Correlation transfer review: https://pmc.ncbi.nlm.nih.gov/articles/PMC8838687/
+- Zhang & Lo, Non-invasive blood flow speed measurement using optics, Sensors 22, 897 (2022), an original article deriving the correlation transfer and diffusion equations (labelled "Correlation transfer review" before 1 Dec 2026): https://pmc.ncbi.nlm.nih.gov/articles/PMC8838687/
 - Yadlowsky: https://pubmed.ncbi.nlm.nih.gov/21060400/
 - Karamata et al., JOSA A 22, 1369: https://opg.optica.org/josaa/abstract.cfm?uri=josaa-22-7-1369
 - Knepp 1983 (phase-screen simulation): https://sites.bc.edu/ies2015/wp-content/uploads/sites/196/2015/05/038-Knepp-Paper.pdf

@@ -180,8 +180,8 @@ Forward model C / MC at the true profile (rate; absolute signal):
   seed 3 (synthetic data), theta_c 15 / 25 / 30; forward comparison with the MC to 6 mm.
 - Option 5 (`make_synth.py`, `run_synth.bat`): synthetic data = model C at the true profile, seed 3 (independent of
   the seed-2 library and control-variate runs), with the MC noise level; inverted with gates to 3 mm and to 6 mm.
-- Baseline blood (MC data) with gates to 6 mm (`run_deep6_invert.bat`).
-- Static retry from the generic start (`run_static_generic.bat`).
+- Baseline blood (MC data) with gates to 6 mm (`run_deep6_invert.bat`): done 1 Dec 2026 08:50 (section below).
+- Static retry from the generic start (`run_static_generic.bat`): running since 1 Dec 2026 08:50.
 
 ## Option 5, gates to 3 mm: done (1 Dec 2026, details in SUMMARY_smooth.md)
 
@@ -191,3 +191,43 @@ runs): chi2/n 3.17 (true profile 3.73); error 0-0.5 / 0.5-1 / 1-1.5 / 1.5-2 mm -
 noise variance beyond 1 mm (`smooth_noise_check.py`), and the residuals are weighted by the data noise only. Option 2
 (smoothing the wide part over gates, `--smooth-wide 200`) cuts it 4-12 times to 3 mm at negligible bias; queued for the
 synthetic test and the MC data with gates to 6 mm (`run_smooth_wide.bat`).
+
+## Baseline blood, MC data, gates to 6 mm: done (1 Dec 2026)
+
+`run_deep6_invert.bat` (spec `../deep6_spec_blood.json`): model C, theta_c 20, library and control-variate run from
+`../deep6_blood` (seed 2, 2^22 / 2^25 chains, gates to 6 mm, 27.2 M library vertices), start = plain-EHF fit to 2 mm,
+3 outer iterations, 4.1 h. Figure `invert_c_deep6_blood.png` (blood fits with gates to 2 / 3 / 6 mm, and the two
+synthetic fits of SUMMARY_smooth.md), table `invert_c_deep6_blood.md`.
+
+| fit | chi2/n (true profile, separate run) | 0-0.5 mm | 0.5-1 mm | 1-1.5 mm | 1.5-2 mm | sigma_v per band |
+|---|---|---|---|---|---|---|
+| C 20 deg, gates to 2 mm | 2.01 (2.23) | +0.2 (0.6) | +1.5 (1.5) | -5.3 (12.1) | +50.9 (59.1) | |
+| C 20 deg, gates to 3 mm | 3.34 (5.09) | +0.2 (0.3) | +2.1 (2.8) | -10.5 (11.8) | +38.8 (46.8) | |
+| C 20 deg, gates to 6 mm | 7.13 (7.06) | +0.5 (0.8) | +0.4 (3.7) | -1.3 (3.7) | +46.9 (51.7) | 0.2 / 0.2 / 0.3 / 0.5 |
+
+- Outer iterations: chi2/n 18.43 / 7.48 / 7.13; 1.5-2 mm +46.6 / +48.4 / +46.9 %. The offsets of the control-variate
+  run agree to three decimals between the outer iterations (as in the earlier fits: library and control-variate run
+  are nested, so the offset is set mostly by the extra chains).
+- v_est - v_true in % of v_max at 1.0 / 1.25 / 1.5 / 1.75 / 1.95 mm: +3 / -3 / +12 / +53 / +60 (gates to 3 mm: -7 / -15
+  / +9 / +57 / +40; to 2 mm: +1 / -18 / +23 / +59 / +68). The 6 mm fit is closer to 1.5 mm (rms 3.7 % at 1-1.5 mm,
+  against 11.8 % with gates to 3 mm), but the far wall is as wrong as before: all three fits stay at 4.8-5.1 mm/s at
+  1.75 mm, where the true profile has 2.2 mm/s.
+- The 60 extra planes (3-6 mm) do not carry the far-wall velocity into the fit. Instead they add the largest model
+  noise: chi2/n per 0.5 mm band at the estimate 1.5 / 3.0 / 4.2 / 3.2 / 3.7 / 5.3 (0-3 mm) and 6.8 / 21.9 / 6.9 / 7.2 /
+  9.3 / 12.8 (3-6 mm).
+- Own-model check (`chi2_true_own.py`, `logs/chi2_true_deep6_blood.log`, CPU 18 min): with the fit's own model the true
+  profile has chi2/n 36.7 against 7.13 at the estimate, so this is not a local minimum. The difference sits beyond
+  3 mm (data chi2 per band 3-3.5 / ... / 5.5-6 mm 21050 / 12981 / 28402 / 18876 / 17643 / 4530 at the true profile
+  against 1765 / 5683 / 1805 / 1870 / 2409 / 3331) and at 1.5-2.5 mm (2355 / 4362 against 822 / 955). Single planes
+  carry much of it (3.25 mm +10 490, 4.2 mm +20 072, 5.1 mm +11 864). At the true profile the fit's own model differs
+  from the separate 2^26-chain run in the rate of the wide part by +8 / -10 / +29 % at 1.95 / 2.25 / 2.5 mm.
+  Same signature as the 6 mm synthetic test (SUMMARY_smooth.md): the v-dependence of the 2^22-chain library is noisy
+  at the deep gates, and the fit follows it.
+- With the separate run, which does not depend on the fit, the true profile scores slightly better than the estimate
+  (7.06 against 7.13). With gates to 3 mm it scored worse (5.09 against 3.34). So the extra gates do not make the data
+  prefer the wrong profile; the fit's own model does. The data / separate run rate at the true profile is 0.96 / 0.92 /
+  1.01 / 0.94 / 0.90 at 1.95 / 2.25 / 2.5 / 2.75 / 2.95 mm: the systematic excess of model C at the deep gates
+  (previous sections) is still there.
+- Reading: the gates beyond the far wall are not used well with the present library. The smoothed fits
+  (`run_smooth_wide.bat`, queued) address the control-variate noise; the library noise needs smoothing plus a larger
+  library (SUMMARY_smooth.md, `run_lib24.bat`, prepared, not run).

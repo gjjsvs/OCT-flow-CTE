@@ -15,6 +15,8 @@ COLS = [REF, BLUE, '#84b9f3', '#0e3d7e']        # plain EHF, model C, further mo
 p = argparse.ArgumentParser()
 p.add_argument('--cases', nargs='+', required=True)
 p.add_argument('--out', default='results_modelC/fits/invert_c')
+p.add_argument('--zmax', type=float, default=None, help='plot depth limit in um (default: each fit to its own gate depth)')
+p.add_argument('--elim', type=float, default=40.0, help='error axis limit in % of v_max')
 a = p.parse_args()
 fig, ax = plt.subplots(len(a.cases), 2, figsize=(11, 3.4 * len(a.cases)), squeeze=False)
 L = ['# Inversions: plain EHF vs model C\n', 'Error v_est - v_true in % of v_max, median (rms) per depth band; chi2/n of the fit '
@@ -30,7 +32,7 @@ for r, spec in enumerate(a.cases):
             continue
         o = np.load(f, allow_pickle=True)
         zc, ve, vt, vmax = o['zc'], o['v_est'], o['v_true'], float(o['vmax'])
-        zf = float(o['zfit']); m = zc <= zf
+        zf = float(o['zfit']); m = zc <= (zf if a.zmax is None else min(zf, a.zmax))
         if first:
             x0.plot(zc[m], vt[m] / 1000, color=INK, lw=1.4, label='true')
             first = False
@@ -50,7 +52,7 @@ for r, spec in enumerate(a.cases):
         x.set_xlabel('depth z (um)'); x.grid(alpha=0.25, lw=0.6)
         for sp in ('top', 'right'):
             x.spines[sp].set_visible(False)
-    x1.set_ylim(-40, 40)
+    x1.set_ylim(-a.elim, a.elim)
     if r == 0:
         x0.legend(fontsize=8, frameon=False)
 fig.tight_layout()

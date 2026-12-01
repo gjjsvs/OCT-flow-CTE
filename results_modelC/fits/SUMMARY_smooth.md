@@ -172,3 +172,11 @@ python chi2_true_own.py results_modelC/fits/invc_blood_synthC20s3_zg6000_cap15_C
 python lib_noise_check.py results_modelC/fits/invc_blood_synthC20s3_zg6000_cap15_C_th20_z3000_n26.npz --ctrue results_modelC/deep_blood/modelC_blood_th20_n26.npz --w1 200
 run_smooth_wide.bat
 ```
+
+## MC data, gates to 6 mm, unsmoothed (1 Dec 2026; details in SUMMARY_invert_cases.md)
+
+chi2/n 7.13 (true profile, separate run: 7.06); error 0-0.5 / 0.5-1 / 1-1.5 / 1.5-2 mm +0.5 (0.8), +0.4 (3.7), -1.3
+(3.7), +46.9 (51.7). With the fit's own model the true profile scores 36.7 (`logs/chi2_true_deep6_blood.log`), mainly
+from single planes beyond 3 mm. Same pattern as the 6 mm synthetic test: library noise in the v-dependence. This is the
+unsmoothed reference for item 3 of the queue above.
+Reproduce: `python chi2_true_own.py results_modelC/fits/invc_blood_zg6000_cap15_C_th20_z6000_n26.npz@results_modelC/deep6_blood/modelC_blood_th20_n26.npz`
