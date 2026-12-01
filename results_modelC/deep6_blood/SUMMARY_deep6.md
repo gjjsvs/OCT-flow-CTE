@@ -201,3 +201,35 @@ sums:
   delay alone at 30 deg, end delay alone at 20 deg) and #3 (blood gated MC rerun with an event tally at 20 deg, same
   walks as results_mcG12; `run_mc_gated.py --wide`, checked bit for bit on a small CPU run), then
   `orders_abs_th30_split.md` and `orders_abs_th20.md`.
+
+### Accuracy against the number of chains: full result (1 Dec 2026, `run_chain_conv.bat`, 13:01-13:58)
+
+Seeds 2 and 3, checkpoints at 2^22 ... 2^26 chains (`fwd_chain_conv.png/.md`, replaces the preliminary figure). The
+seed-2 checkpoint run reproduces the original run: its 2^22 and 2^26 values equal Hs and H of `wide_blood_th20_n26`
+(plot_chain_conv.py checks this to 1e-9 and would stop otherwise).
+
+chi2 per point of |g| against the MC data (data noise units; seed 2 / seed 3), and the chain noise of one estimate
+(half the seed difference):
+
+| N | 0.3-1.0 | 1.0-1.6 | 1.6-2.0 | 2.0-2.5 | 2.5-3.0 | 3-4 | 4-5 | 5-6 mm |
+|---|---|---|---|---|---|---|---|---|
+| 2^22 | 5.5 / 4.0 | 8.2 / 11.4 | 15.7 / 13.6 | 33 / 41 | 27 / 19 | 34 / 20 | 38 / 65 | 34 / 34 |
+| 2^23 | 3.2 / 2.0 | 4.3 / 7.9 | 5.7 / 8.8 | 12 / 26 | 16 / 44 | 44 / 14 | 24 / 65 | 22 / 33 |
+| 2^24 | 1.8 / 1.8 | 4.4 / 4.8 | 5.3 / 4.7 | 6.3 / 15 | 8.4 / 20 | 29 / 21 | 21 / 29 | 13 / 26 |
+| 2^25 | 1.4 / 1.7 | 3.6 / 4.6 | 2.7 / 2.7 | 6.1 / 9.2 | 5.5 / 15 | 22 / 16 | 14 / 12 | 11 / 15 |
+| 2^26 | 1.5 / 1.4 | 1.9 / 2.7 | 2.7 / 2.8 | 7.7 / 6.2 | 6.2 / 12 | 12 / 8.3 | 13 / 6.6 | 5.9 / 11 |
+| chain noise, 2^22 | 3.29 | 7.09 | 18.1 | 30.3 | 13.4 | 20.2 | 48.5 | 36.8 |
+| chain noise, 2^24 | 0.61 | 1.64 | 3.33 | 7.01 | 11.1 | 20.3 | 24.3 | 13.2 |
+| chain noise, 2^25 | 0.36 | 1.63 | 1.26 | 3.41 | 4.70 | 11.9 | 10.9 | 9.23 |
+| chain noise, 2^26 | 0.17 | 0.88 | 1.13 | 1.06 | 3.01 | 4.85 | 5.85 | 6.67 |
+
+- The chain noise falls about as 1/N to 2 mm (0.3-1 mm: 3.3 / 1.9 / 0.61 / 0.36 / 0.17). Deeper it falls more slowly
+  between 2^22 and 2^24 (heavy tails: a few chains dominate, and a small sample underestimates them), then as 1/N.
+- chi2 = 1 (data noise) + chain noise + model error. At 0.3-1 mm it reaches its floor of about 1.5 at 2^25: model error
+  about 0.3. At 1-2 mm it is still falling at 2^26 (1.9-2.8): model error 0-0.8. At 2-2.5 mm it stops at 6-8 from 2^24
+  on: model error about 5, the systematic rate excess. Beyond 2.5 mm model error and chain noise are both several times
+  the data noise, and the two seeds differ by up to 2 times in chi2.
+- For the inversions: the level of the fit's model (2^25 control-variate chains) has chain noise 0.4-1.6 per point to
+  2 mm and 3.4-4.7 at 2-3 mm; the library (2^22) 3-18 to 2 mm and 13-30 at 2-3 mm. More chains help to 2 mm;
+  below the channel the model error sets the floor from about 2^24 on.
+- The band-mean rates differ between the seeds by up to 0.05 at 2.5-6 mm even at 2^26 (2.5-3.0 mm 1.058 / 1.089).
