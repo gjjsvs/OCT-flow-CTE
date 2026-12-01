@@ -1,0 +1,1 @@
+results_modelC/synth/mcC_GX_blood_synthC20s3_zg6000_cap15.npz: 120 gates to 6000 um from results_modelC/deep6_blood/modelC_blood_th20_n26s3.npz; noise sigma median 0.0057 (range 0.0001-0.0242)

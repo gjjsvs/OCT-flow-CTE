@@ -26,6 +26,8 @@ Usage:
   python invert_model_c.py --data ... --medium blood --model C --thc 30 --lib results_modelC/paths/paths_blood_th30.npz
          --start <ehf fit npz> --outer 3 --wide-chains 33554432 [--ctrue results_modelC/modelC_blood_th30.npz]
 Output: <out>/invc_<data tag>_<model>[_th<thc>]_z<zfit>[_<label>].npz and a line per outer iteration in the log.
+--smooth-wide w1 [--smooth-from 1000]: G_wide (library + offset) smoothed over neighbouring gates by smooth_matrix /
+smooth_wide, to cut the chain noise of the model (option 2, 1 Dec 2026; results_modelC/fits/SUMMARY_smooth.md).
 Gates below the medium (zfit > zmod, model C only; library made with run_model_c.py --zgate): no EHF plane, so the
 n = 1 term there is model A at v_k alone (Delta_k), and G_wide carries the v-dependence; the control-variate run uses
 the library's path-length cap.
@@ -54,6 +56,36 @@ def load_data(fn, zfit, dzc):
                 skew=float(o['skew']) if 'skew' in o.files else 0.0,
                 bottom=str(o['bottom']) if 'bottom' in o.files else 'matched')
     return Zp, taus, gd, sig, meta
+
+
+def smooth_matrix(Z, z0, w1):
+    """Smoothing of the wide part over neighbouring gates (option 2, 1 Dec 2026). Row i of S (gates Z_i >= z0) gives
+    the value at Z_i of the least-squares straight line through the gates within |Z_j - Z_i| <= w(Z_i) / 2, with the
+    full window width w(Z) = w1 Z / (1 mm); rows above z0 are the identity. A straight-line fit is a running mean in
+    the interior and stays unbiased for a linear trend at the deepest gate, where the window is one-sided."""
+    Z = np.asarray(Z, float); S = np.eye(len(Z))
+    for i in range(len(Z)):
+        if Z[i] < z0:
+            continue
+        j = np.nonzero(np.abs(Z - Z[i]) <= 0.5 * w1 * Z[i] / 1000.0 + 1e-6)[0]
+        if len(j) < 3:
+            continue
+        X = np.stack([np.ones(len(j)), Z[j] - Z[i]], 1)
+        S[i] = 0.0; S[i, j] = np.linalg.pinv(X)[0]
+    return S
+
+
+def smooth_wide(W, S):
+    """Apply S to the normalised wide part W(Z, tau) / W(Z, 0) and restore the amplitude W(Z, 0) gate by gate. The
+    normalised correlation varies slowly with depth, W(Z, 0) falls about exponentially; the amplitude enters g only
+    through the ratio to the n = 1 part, which is below 1 % of G(0) beyond 1 mm in blood."""
+    rows = np.nonzero(np.any(S != np.eye(len(S)), axis=1))[0]
+    if not len(rows):
+        return W
+    cols = np.nonzero(np.any(S[rows] != 0, axis=0))[0]
+    out = W.copy()
+    out[rows] = W[rows, :1] * (S[np.ix_(rows, cols)] @ (W[cols] / W[cols, :1]))
+    return out
 
 
 class ModelC:
@@ -88,6 +120,7 @@ class ModelC:
             self.lib_seed = int(P['seed']); self.lib_dZ = float(P['dZ'])
         self.Woff = np.zeros((len(Zp), len(taus)))
         self.Delta = np.zeros((len(Zp), len(taus)))
+        self.S = None                            # smoothing of the wide part over gates (smooth_matrix), off by default
         self.data_fn = data_fn
         self.nev = 0
 
@@ -120,6 +153,8 @@ class ModelC:
         if self.model == 'ehf':
             return g1
         gw = self.g_wide(self.vfun_of(vl)) if parts is None or 'gw' not in parts else parts['gw']
+        if self.S is not None:
+            return g1 + self.Delta + smooth_wide(gw + self.Woff, self.S)
         return g1 + self.Delta + gw + self.Woff
 
     def wide_offset(self, vl, nchain, zmod, log=print):
@@ -275,6 +310,9 @@ def main():
     p.add_argument('--cpu', action='store_true', help='library evaluation on the CPU (tests only)')
     p.add_argument('--wide-chains', type=int, default=0, help='chains of the control-variate run per outer iteration '
                    '(0: library only)')
+    p.add_argument('--smooth-wide', type=float, default=0.0, help='window width w1 (um at 1 mm depth, growing as Z) of '
+                   'the smoothing of the wide part over gates (smooth_matrix); 0: off')
+    p.add_argument('--smooth-from', type=float, default=1000.0, help='smoothing only at gates Z_g >= this depth (um)')
     a = p.parse_args()
     global POOL
     if a.threads > 1:
@@ -299,6 +337,12 @@ def main():
     log(f'{name}: {len(Zp)} planes to {a.zfit:g} um, channel D = {D:g} um, vmax {meta["vmax"]:g} um/s, skew {meta["skew"]:g}, '
         f'bottom {meta["bottom"]}; model {a.model}' + (f', theta_c {a.thc:g}, library {M.lib_nchain} chains, '
                                                       f'{M.lib_nvert} vertices' if a.model == 'C' else ''))
+    if a.model == 'C' and a.smooth_wide > 0:
+        M.S = smooth_matrix(Zp, a.smooth_from, a.smooth_wide)
+        nw = M.S.astype(bool).sum(axis=1)
+        log(f'wide part smoothed over gates from {a.smooth_from:g} um, window {a.smooth_wide:g} um x Z / 1 mm; gates per '
+            'window at 1/2/3/6 mm: ' + ' '.join(str(int(nw[int(np.argmin(np.abs(Zp - z)))])) for z in (1000, 2000, 3000, 6000)
+                                                if z <= Zp.max() + 1e-6))
     # start
     if a.start:
         S = np.load(a.start)
@@ -349,7 +393,10 @@ def main():
     if a.model == 'C' and a.ctrue:
         T = np.load(a.ctrue)
         ix = np.array([int(np.argmin(np.abs(T['Zg'] - z))) for z in Zp])
-        gt = np.abs(T['G'][ix]) / np.abs(T['G'][ix, :1])
+        Gt = T['G'][ix]
+        if M.S is not None:                     # same smoothing as the fit's model
+            Gt = T['G1'][ix] + smooth_wide(Gt - T['G1'][ix], M.S)
+        gt = np.abs(Gt) / np.abs(Gt[:, :1])
     else:
         gt, _ = F.g(ct)
     chi2_true = float(F.resid_from_g(gt, ct) @ F.resid_from_g(gt, ct))
@@ -366,7 +413,7 @@ def main():
              medium=a.medium, data=a.data, lib=str(a.lib), D=D, vmax=meta['vmax'], skew=meta['skew'], zfit=a.zfit,
              rate_data=rate(gd, taus), rate_fit=rate(gfit, taus), v_hist=np.array([h['v'] for h in hist]),
              chi2_hist=np.array([h['chi2'] for h in hist]), Delta=M.Delta, Woff=M.Woff, lobe=a.lobe, start=str(a.start),
-             wide_chains=a.wide_chains)
+             wide_chains=a.wide_chains, smooth_wide=a.smooth_wide, smooth_from=a.smooth_from)
     logf.close()
 
 

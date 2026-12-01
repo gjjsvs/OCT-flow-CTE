@@ -33,6 +33,8 @@ for spec in a.res:
     M = ModelC(str(R['medium']), 'C', Zp, taus, D, zmod, thc=float(R['thc']), lib=str(R['lib']), gpu=False)
     F = Fit(M, gd, sig)
     M.Delta = R['Delta']; M.Woff = R['Woff']
+    if float(R.get('smooth_wide', 0.0)) > 0:      # fits with the wide part smoothed over gates
+        M.S = IMC.smooth_matrix(Zp, float(R['smooth_from']), float(R['smooth_wide']))
     vt = vprof(M.zl, D, meta['vmax'], meta['skew'])
     LO = np.arange(0, Zp.max(), 500)
     blab = '/'.join(f'{lo / 1000:g}-{(lo + 500) / 1000:g}' for lo in LO) + ' mm'
@@ -58,6 +60,8 @@ for spec in a.res:
         T = np.load(ctrue)
         ix = np.array([int(np.argmin(np.abs(T['Zg'] - z))) for z in Zp])
         Gt, G1t = T['G'][ix], T['G1'][ix]
+        if M.S is not None:
+            Gt = G1t + IMC.smooth_wide(Gt - G1t, M.S)
         c = np.linalg.lstsq(F.Bl, vt, rcond=None)[0]
         vl, vp = F.vel(c)
         Gm = M.G(vl, vp); n1m = M.last_g1 + M.Delta; wm = Gm - n1m

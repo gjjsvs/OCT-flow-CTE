@@ -182,3 +182,12 @@ Forward model C / MC at the true profile (rate; absolute signal):
   the seed-2 library and control-variate runs), with the MC noise level; inverted with gates to 3 mm and to 6 mm.
 - Baseline blood (MC data) with gates to 6 mm (`run_deep6_invert.bat`).
 - Static retry from the generic start (`run_static_generic.bat`).
+
+## Option 5, gates to 3 mm: done (1 Dec 2026, details in SUMMARY_smooth.md)
+
+Exact-model test (synthetic data = model C seed 3 + MC-level noise, fit with the seed-2 library and control-variate
+runs): chi2/n 3.17 (true profile 3.73); error 0-0.5 / 0.5-1 / 1-1.5 / 1.5-2 mm -0.0 (0.1), +0.4 (6.8), -29.5 (30.8),
+-10.1 (11.0). The far half fails even without physics error. Cause: the chain noise of model C is 2-13 times the data
+noise variance beyond 1 mm (`smooth_noise_check.py`), and the residuals are weighted by the data noise only. Option 2
+(smoothing the wide part over gates, `--smooth-wide 200`) cuts it 4-12 times to 3 mm at negligible bias; queued for the
+synthetic test and the MC data with gates to 6 mm (`run_smooth_wide.bat`).

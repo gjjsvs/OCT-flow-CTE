@@ -6,6 +6,7 @@ control-variate chain run per outer iteration. Cases run one after another (the 
 Usage: python run_invert_c.py --cases blood ps5 ps10 [--thc 20] [--label _n26] [--outer 3] [--wide-chains 33554432]
        python run_invert_c.py --spec <json file with a list of case dicts>   (new geometries)
 Case dict keys: name, medium, data, zfit, [zmod], lib, ctrue, [start], [lobe], [ehf_start].
+--smooth-wide w1 [--smooth-from z0]: model-C fits with the wide part smoothed over gates (invert_model_c.smooth_matrix).
 """
 import os, sys, json, time, argparse, subprocess
 
@@ -19,6 +20,8 @@ p.add_argument('--maxit', type=int, default=15)
 p.add_argument('--wide-chains', type=int, default=2 ** 25)
 p.add_argument('--out', default='results_modelC/fits')
 p.add_argument('--skip-ehf', action='store_true')
+p.add_argument('--smooth-wide', type=float, default=0.0, help='passed to invert_model_c.py (0: off)')
+p.add_argument('--smooth-from', type=float, default=1000.0)
 p.add_argument('--generic', action='store_true', help='model C from the generic shape with depth continuation '
                '(instead of the plain-EHF estimate)')
 a = p.parse_args()
@@ -59,6 +62,8 @@ for c in cases:
         cmd += ['--ctrue', c['ctrue']]
     if c.get('lobe'):
         cmd += ['--lobe']
+    if a.smooth_wide > 0:
+        cmd += ['--smooth-wide', f'{a.smooth_wide:g}', '--smooth-from', f'{a.smooth_from:g}']
     print(f'{time.time() - t0:7.0f} s  {c["name"]}: model C', flush=True)
     rc = subprocess.call(cmd, stdout=open(f"{a.out}/run_C_{c['name']}{lab}.log", 'w'), stderr=subprocess.STDOUT)
     print(f'{time.time() - t0:7.0f} s  {c["name"]}: model C exit {rc}', flush=True)

@@ -39,7 +39,8 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 | `invert_model_c.py`, `run_invert_c.py` | Global inversion with model C (frozen-path library, n = 1 correction from model A, control-variate chain run per outer iteration) or the plain EHF; driver running the cases one GPU job at a time |
 | `sigma_invert_c.py`, `chi2_true_own.py` | Formal sigma_v of a finished model-C fit; objective at the estimate vs the true profile with the fit's own model, and the split of the model difference into n = 1 and wide parts (CPU) |
 | `jac_farwall.py` | Jacobian column norms per gate band for chosen spline coefficients at the true profile (which gates see the far wall; CPU, no fit needed) |
-| `make_synth.py` | Synthetic MC-format data from a model-C forward run (other chain seed than the fit's library) with the MC noise level, for the exact-model inversion test |
+| `make_synth.py` | Synthetic MC-format data from a model-C forward run (other chain seed than the fit's library) with the MC noise level, for the exact-model inversion test (`--smooth-wide`: truth smoothed as the fit's model) |
+| `smooth_noise_check.py` | Chain noise of model C (two seeds) against the data noise per depth band, and the noise and bias of `invert_model_c --smooth-wide` (wide part smoothed over gates; off by default) |
 | `compare_legdiff.py`, `test_model_c_legdiff.py` | Band means of rate and signal ratio C / MC for model-C variants (theta_c, seeds, narrow-angle options); CPU checks of the options `WidePaths(leg_diff=, end_delay=)` (off = previous code bit for bit; chain transport rate = mu_s (1 - g) with leg_diff) |
 | `mc_transport.py`, `mc_stageC.py`, `phasefn.py`, `ehf_core.py` | Plane-model MC (fixed turnaround, no gate), phase functions, older EHF |
 
@@ -48,6 +49,9 @@ control-variate run are the first 2^22 / 2^25 chains of the forward run they com
 model_c_path options `leg_diff` (narrow-angle diffusion in the mid legs) and `end_delay` (delay of the dressed in/out legs)
 are off by default and not yet adopted (see results_modelC/deep6_blood/SUMMARY_deep6.md); runs with them draw more random numbers,
 so they are not nested with runs without them.
+Chain noise of model C exceeds the data noise beyond 1 mm (2-13 x in variance at 2^25 control-variate chains); the exact-model
+test fails at the far wall because of it. `invert_model_c.py --smooth-wide 200` smooths the wide part over gates from 1 mm
+(results_modelC/fits/SUMMARY_smooth.md); off by default.
 
 ## Conventions
 - Units: um, us, um/s internally; v_max = 5 mm/s, channel 2 mm, w0 = 30 um, focus 1000 um, lambda 1.31 um, n = 1.326.

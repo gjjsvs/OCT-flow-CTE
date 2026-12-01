@@ -25,6 +25,8 @@ M = ModelC(str(R['medium']), model, Zp, taus, D, zmod, thc=float(R['thc']), lib=
 F = Fit(M, gd, sig)
 if model == 'C':
     M.Delta = R['Delta']; M.Woff = R['Woff']
+    if float(R.get('smooth_wide', 0.0)) > 0:
+        M.S = IMC.smooth_matrix(Zp, float(R['smooth_from']), float(R['smooth_wide']))
 c = np.linalg.lstsq(F.Bl, R['v_est'], rcond=None)[0]
 gm, _ = F.g(c); r = F.resid_from_g(gm, c); base = dict(g1=M.last_g1.copy())
 print(f'chi2 at the saved estimate {r @ r:.1f} (saved {float(R["chi2"]):.1f})', flush=True)
