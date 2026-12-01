@@ -197,3 +197,7 @@ sums:
 - So the error is not one compensating term at shallow depth: straight legs miss transport in long paths, and the two
   options add too much, in the low orders and in the delay. Separating the two options (leg diffusion alone at 30 deg)
   and an MC tally at 20 deg are the next comparisons.
+- Queued at the end of the GPU queue (Gijs, 1 Dec 2026): `run_order_checks.bat`, checks #2 (leg diffusion alone and end
+  delay alone at 30 deg, end delay alone at 20 deg) and #3 (blood gated MC rerun with an event tally at 20 deg, same
+  walks as results_mcG12; `run_mc_gated.py --wide`, checked bit for bit on a small CPU run), then
+  `orders_abs_th30_split.md` and `orders_abs_th20.md`.

@@ -39,6 +39,7 @@ p.add_argument('--cap-deg', type=float, default=0.0, help='cap the junction phas
 p.add_argument('--zgmax', type=float, default=2000.0, help='deepest gate depth tallied (um); paths up to ~2*zgmax')
 p.add_argument('--out', default='results_mcG')
 p.add_argument('--seed', type=int, default=1)
+p.add_argument('--wide', nargs='+', type=float, default=[30.0, 60.0, 90.0], help='angle thresholds (deg) of the Hwide tally (signal by number of events above each); counting only, the walks do not change')
 p.add_argument('--check', action='store_true')
 p.add_argument('--pconst', action='store_true')
 p.add_argument('--cpu', action='store_true')
@@ -87,7 +88,7 @@ for name in a.media:
         pf = PF_MIE; mus = float(name[2:]); dz = 10.0
     Zp = np.arange(dz, a.zgmax + 1e-6, dz)
     tag = name + ('_static' if a.bottom == 'static' else '') + ('_pconst' if a.pconst else '')         + (f'_D{a.dch:g}' if a.dch != 2000.0 else '') + (f'_v{a.vmax / 1000:g}' if a.vmax != 5000.0 else '')         + (f'_skew{a.skew:g}' if a.skew != 0.0 else '')         + (f'_zg{a.zgmax:g}' if a.zgmax != 2000.0 else '') + (f'_cap{a.cap_deg:g}' if a.cap_deg > 0 else '')
-    M = MCG(mus, Zp, pf, Dch=a.dch, vmax=a.vmax, skew=a.skew, bottom=a.bottom, dlam=a.dlam, xp=xp)
+    M = MCG(mus, Zp, pf, Dch=a.dch, vmax=a.vmax, skew=a.skew, bottom=a.bottom, dlam=a.dlam, xp=xp, wide=tuple(a.wide))
     if a.pconst:
         pb = float(M.p_of(xp.asarray([-1.0]))[0]); M.p_of = lambda ct: xp.full_like(ct, pb)
     say(f'{tag}: {pf.name if hasattr(pf, "name") else pf}, mus {mus}/mm, bottom {a.bottom}, gate FWHM {M.fwhm_gate:.2f} um, '
