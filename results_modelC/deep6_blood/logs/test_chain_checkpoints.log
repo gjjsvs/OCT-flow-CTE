@@ -1,0 +1,5 @@
+no checkpoints: H, Hs identical to git 8531427: True True ; no H_cp key: True
+with checkpoints: H identical: True ; n_cp [1024, 2048, 4096]
+last checkpoint vs H: max |diff| / max 0.0e+00
+checkpoint 2^11 vs Hs (first 2^11 chains): max |diff| / max 0.0e+00
+max |H| 9.539e-05; nonzero bins 61

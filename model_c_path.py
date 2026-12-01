@@ -187,10 +187,12 @@ class WidePaths:
 
     # ------------------------------------------------------------------ run
     def run(self, taus, nchain=2 ** 24, batch=2 ** 16, Lmax=4100.0, dZ=10.0, nclass=3, nmax=400, seed=1,
-            mix=0.5, nstore=0, log=None):
+            mix=0.5, nstore=0, log=None, checkpoints=()):
         """Returns dict: Zc (bin centres), H (nclass, ntau, nbin) G per unit Z_g for orders 2, 3, ..., >= nclass+1,
         Hb (nbatch, nclass, nbin) tau = 0 per batch (for errors), mean order; with nstore > 0 also 'paths' (the first
-        nstore chains, rounded up to whole batches, sorted by chain and vertex) and Hs (H of those chains only)."""
+        nstore chains, rounded up to whole batches, sorted by chain and vertex) and Hs (H of those chains only).
+        checkpoints: chain counts (multiples of batch) at which the running H is also returned, as H_cp (ncp, nclass,
+        ntau, nbin) with n_cp, for the convergence in the number of chains (1 Dec 2026; no effect on the sampling)."""
         xp = self.xp
         taus = np.asarray(taus, float); nt = len(taus)
         tau_d = xp.asarray(taus)
@@ -200,7 +202,7 @@ class WidePaths:
         H = xp.zeros((nclass, nt, nb)); Hs = xp.zeros((nclass, nt, nb))
         nbat = int(math.ceil(nchain / batch)); nsb = int(math.ceil(nstore / batch)) if nstore > 0 else 0
         Hb = np.zeros((nbat, nclass, nb))
-        rec = []
+        rec = []; cps = set(int(c) for c in checkpoints); Hcp = []; ncp = []
         rng = cp.random.default_rng(seed) if xp is not np else np.random.default_rng(seed)
         lam = self.muw; zs = self.zmed
         ord_w = 0.0; w_sum = 0.0
@@ -264,6 +266,8 @@ class WidePaths:
                 P = P + (sn[:, 0] - s[:, 0]) * self._v(z)
                 s = sn
             Hb[ib] = self._host(Hbat) / (batch * dZ)
+            if (ib + 1) * batch in cps:
+                Hcp.append(self._host(H) / ((ib + 1) * batch * dZ)); ncp.append((ib + 1) * batch)
             if log and (ib % 16 == 0 or ib == nbat - 1):
                 log(f'batch {ib + 1}/{nbat}')
         out = dict(Zc=Zc, H=self._host(H) / (nbat * batch * dZ), Hb=Hb, taus=taus,
@@ -275,6 +279,8 @@ class WidePaths:
             out['paths'] = {kk: cols[i][o].astype(dt[i]) for i, kk in enumerate(PATH_KEYS)}
             out['paths']['nchain'] = nsb * batch
             out['Hs'] = self._host(Hs) / (nsb * batch * dZ)
+        if cps:
+            out['H_cp'] = np.array(Hcp); out['n_cp'] = np.array(ncp, np.int64)
         return out
 
     # ------------------------------------------------------------------ frozen paths

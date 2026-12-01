@@ -44,6 +44,7 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 | `test_patheval_chunk.py` | Chunked library evaluation (`PathEval(chunk=)`, `WidePaths.eval_paths_chunked`, `chain_cuts`) against the unchunked one (CPU); `--lib-chunk` in run_model_c.py / invert_model_c.py / run_invert_c.py for libraries much larger than 2^22 chains (off by default) |
 | `smooth_noise_check.py` | Chain noise of model C (two seeds) against the data noise per depth band, and the noise and bias of `invert_model_c --smooth-wide` (wide part smoothed over gates; off by default) |
 | `compare_legdiff.py`, `test_model_c_legdiff.py` | Band means of rate and signal ratio C / MC for model-C variants (theta_c, seeds, narrow-angle options); CPU checks of the options `WidePaths(leg_diff=, end_delay=)` (off = previous code bit for bit; chain transport rate = mu_s (1 - g) with leg_diff) |
+| `plot_chain_conv.py`, `test_chain_checkpoints.py` | Model C at the true profile vs the gated MC against the number of chains N (rate and signal ratio, chi2 per point against the MC data, chain noise from two seeds); chains from `run_model_c.py --checkpoints` (running wide histogram at given chain counts, H_cp / n_cp), the library's Hs and full runs; CPU check that checkpoints leave the sampling unchanged |
 | `mc_transport.py`, `mc_stageC.py`, `phasefn.py`, `ehf_core.py` | Plane-model MC (fixed turnaround, no gate), phase functions, older EHF |
 
 Model-C chain runs with the same seed and batch size are nested (chain sampling does not depend on v): the library and the

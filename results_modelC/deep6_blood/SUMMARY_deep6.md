@@ -89,3 +89,35 @@ run_deep6_fwd.bat
 python compare_legdiff.py --runs "th30_n26:C 30" "th25_n26:C 25" "th20_n26:C 20" "th20_n26s3:C 20, seed 3" "th15_n26:C 15" --noise th20_n26,th20_n26s3 --out results_modelC/deep6_blood/fwd_deep6_bands
 run_legdiff_fwd.bat
 ```
+
+## Accuracy against the number of chains (1 Dec 2026, asked by Gijs; preliminary)
+
+Model C at the true profile (theta_c 20, current model: dressed in/out beams, straight mid legs, leg_diff and end_delay
+off) against the gated MC, for N chains. `plot_chain_conv.py` combines the n = 1 term with the wide part of the first N
+chains and compares per gate: rate ratio and signal ratio C / MC, and chi2 per point of |g| against the MC data with the
+fits' data noise sigma(Z) (1 = data noise only). Preliminary, from the runs on disk: N = 2^22 (the library's own
+histogram Hs of the seed-2 run), 2^26 (seeds 2 and 3). `fwd_chain_conv_prelim.png/.md`.
+
+| seed, N | 0.3-1.0 | 1.0-1.6 | 1.6-2.0 | 2.0-2.5 | 2.5-3.0 | 3-4 | 4-5 | 5-6 mm |
+|---|---|---|---|---|---|---|---|---|
+| rate ratio, 2, 2^22 | 0.982 | 0.996 | 1.012 | 1.090 | 1.055 | 1.053 | 1.061 | 0.946 |
+| rate ratio, 2, 2^26 | 0.981 | 0.995 | 1.020 | 1.073 | 1.058 | 1.084 | 1.121 | 0.980 |
+| plane-to-plane sd of log rate ratio, 2^22 | 0.047 | 0.058 | 0.101 | 0.161 | 0.142 | 0.194 | 0.301 | 0.409 |
+| plane-to-plane sd of log rate ratio, 2^26 | 0.014 | 0.022 | 0.025 | 0.032 | 0.041 | 0.070 | 0.113 | 0.151 |
+| chi2 per point vs MC data, 2^22 | 5.48 | 8.16 | 15.7 | 33.3 | 26.9 | 33.5 | 38.4 | 33.8 |
+| chi2 per point vs MC data, 2^26 (seed 2 / 3) | 1.52 / 1.44 | 1.94 / 2.70 | 2.72 / 2.83 | 7.69 / 6.16 | 6.22 / 11.6 | 12.2 / 8.30 | 13.4 / 6.57 | 5.88 / 11.0 |
+| chain noise alone, one 2^26 estimate | 0.17 | 0.88 | 1.13 | 1.06 | 3.01 | 4.85 | 5.85 | 6.67 |
+
+- The band-mean rates hardly change from 2^22 to 2^26 to 2 mm; the plane-to-plane scatter drops 2.6-5 times (pure
+  chain noise would give 4; the MC data's own noise adds to the scatter of the ratio).
+- chi2 per point = data noise (1) + chain noise + model bias. At 2^26: to 2 mm the bias is 0-0.6 per point; at
+  2.0-2.5 mm about 5 (the 7 % rate excess); beyond 3 mm chain noise and bias are both several times the data noise.
+- The signal of model C falls below the MC beyond 2.5 mm (0.81-0.94 at 2^26).
+- Queued (`run_chain_conv.bat`, after the leg-diffusion test): seeds 2 and 3 with checkpoints at 2^22 ... 2^26
+  (`run_model_c.py --checkpoints`), so that every N has two independent estimates; the seed-2 run repeats the chains
+  of `wide_blood_th20_n26` and is checked against its H and Hs. Output `fwd_chain_conv.png/.md`.
+- Checkpoint code: `test_chain_checkpoints.py` (`logs/test_chain_checkpoints.log`, CPU): without checkpoints the run is
+  identical to the previous code bit for bit; with them H is unchanged, the last checkpoint equals H and the
+  checkpoint at the stored-chain count equals Hs exactly.
+
+Reproduce: `python plot_chain_conv.py --src results_modelC/deep6_blood --wide th20_n26 th20_n26s3 --out results_modelC/deep6_blood/fwd_chain_conv_prelim`; `run_chain_conv.bat`.

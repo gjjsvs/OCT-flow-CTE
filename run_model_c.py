@@ -164,9 +164,9 @@ def stage_wide(a, name, thc):
           f'leg_diff {C.leg_diff} (nsub {C.nsub}, D_th {C.Dth * 1e3:.4f} rad^2/mm), end_delay {C.end_delay}', flush=True)
     Lmax = 2 * _zgate(a) + 100.0                                 # path length cap from the deepest gate
     r = C.run(taus, nchain=a.nchain, batch=a.batch, Lmax=Lmax, dZ=a.dZ, seed=a.seed, nstore=a.nstore,
-              log=lambda s: print(f'{tag}: {s}, {time.time() - t0:.0f} s', flush=True))
+              log=lambda s: print(f'{tag}: {s}, {time.time() - t0:.0f} s', flush=True), checkpoints=a.checkpoints)
     se = r['Hb'].std(axis=0) / np.sqrt(r['Hb'].shape[0])
-    extra = {}
+    extra = dict(H_cp=r['H_cp'], n_cp=r['n_cp']) if 'H_cp' in r else {}
     if 'paths' in r:
         args = (r['edges0'], r['dZ'], r['nb'])
         P = r['paths']; Hs = r['Hs'].sum(axis=0)
@@ -178,7 +178,7 @@ def stage_wide(a, name, thc):
         Pp = C.prune_paths(P, *args, frac=a.frac)
         Ep = ev(Pp)
         sc = np.abs(Hs).max()
-        extra = dict(lib_err_unpruned=np.abs(E - Hs).max() / sc, lib_err_pruned=np.abs(Ep - Hs).max() / sc,
+        extra.update(lib_err_unpruned=np.abs(E - Hs).max() / sc, lib_err_pruned=np.abs(Ep - Hs).max() / sc,
                      lib_vertices=len(P['z']), lib_vertices_pruned=len(Pp['z']), lib_nchain=P['nchain'], Hs=r['Hs'])
         os.makedirs(os.path.join(a.out, 'paths'), exist_ok=True)
         np.savez(os.path.join(a.out, 'paths', f'paths_{tag}.npz'), gid=Pp['gid'].astype(np.int32), n=Pp['n'].astype(np.int16),
@@ -248,6 +248,8 @@ if __name__ == '__main__':
                    '(model_c_path docstring); use a --label of its own')
     p.add_argument('--nsub', type=int, default=8, help='sub-steps per leg with --leg-diff')
     p.add_argument('--end-delay', action='store_true', help='path delay of the dressed in/out legs (n >= 2)')
+    p.add_argument('--checkpoints', nargs='*', type=int, default=[], help='chain counts (multiples of --batch) at which '
+                   'the running wide histogram is saved too (H_cp, n_cp in the wide file): convergence in the chain number')
     a = p.parse_args()
     os.makedirs(os.path.join(a.out, 'logs'), exist_ok=True)
     pairs = [(m, t) for t in a.thc for m in a.media]
@@ -263,7 +265,8 @@ if __name__ == '__main__':
               '--nstore', str(a.nstore), '--frac', str(a.frac), '--lib-chunk', str(a.lib_chunk), '--seed', str(a.seed),
               '--gk-alpha', str(a.gk_alpha),
               '--label', a.label, '--dch', str(a.dch), '--vmax', str(a.vmax), '--skew', str(a.skew),
-              '--nsub', str(a.nsub), *(['--leg-diff'] if a.leg_diff else []), *(['--end-delay'] if a.end_delay else [])]
+              '--nsub', str(a.nsub), *(['--leg-diff'] if a.leg_diff else []), *(['--end-delay'] if a.end_delay else []),
+              *(['--checkpoints', *map(str, a.checkpoints)] if a.checkpoints else [])]
     env1 = dict(os.environ, OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='1')
     logs = os.path.join(a.out, 'logs')
     thc_args = [f'{t:g}' for t in a.thc]
