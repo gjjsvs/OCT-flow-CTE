@@ -181,7 +181,7 @@ Forward model C / MC at the true profile (rate; absolute signal):
 - Option 5 (`make_synth.py`, `run_synth.bat`): synthetic data = model C at the true profile, seed 3 (independent of
   the seed-2 library and control-variate runs), with the MC noise level; inverted with gates to 3 mm and to 6 mm.
 - Baseline blood (MC data) with gates to 6 mm (`run_deep6_invert.bat`): done 1 Dec 2026 08:50 (section below).
-- Static retry from the generic start (`run_static_generic.bat`): running since 1 Dec 2026 08:50.
+- Static retry from the generic start (`run_static_generic.bat`): done 1 Dec 2026 12:02 (section below).
 
 ## Option 5, gates to 3 mm: done (1 Dec 2026, details in SUMMARY_smooth.md)
 
@@ -231,3 +231,32 @@ synthetic fits of SUMMARY_smooth.md), table `invert_c_deep6_blood.md`.
 - Reading: the gates beyond the far wall are not used well with the present library. The smoothed fits
   (`run_smooth_wide.bat`, queued) address the control-variate noise; the library noise needs smoothing plus a larger
   library (SUMMARY_smooth.md, `run_lib24.bat`, prepared, not run).
+
+## Static backdrop, retry from the generic start: far half much better (1 Dec 2026)
+
+`run_static_generic.bat`: model C, theta_c 20, gates to 3 mm, static medium to 3 mm (`../case_static`, library 2^22
+chains, 21.8 M vertices), generic start (half-sine on the known channel, v = A sin(pi z / D) for z < D, A by grid
+search: 4159 um/s), depth continuation in the first outer iteration (gates to 1 / 2 / 3 mm), 3 outer iterations, 3.2 h.
+Figure `invert_c_static_retry.png`, table `invert_c_static_retry.md`.
+
+| fit | chi2/n (true profile, separate run) | 0-0.5 mm | 0.5-1 mm | 1-1.5 mm | 1.5-2 mm | sigma_v per band |
+|---|---|---|---|---|---|---|
+| plain EHF, z 3000 | 31.3 (577) | -56.2 (54.3) | -68.5 (67.1) | -63.6 (62.0) | -36.1 (31.4) | |
+| C 20 deg, EHF start (first fit) | 19.57 (7.22) | -35.3 (35.1) | -35.6 (35.4) | -41.7 (38.7) | -20.1 (20.9) | |
+| C 20 deg, generic start | 6.79 (7.22) | +0.0 (0.7) | -1.2 (2.2) | -10.1 (11.4) | +2.3 (15.8) | 0.2 / 0.3 / 0.8 / 1.4 |
+
+- Outer iterations: chi2/n 8.09 / 6.84 / 6.79; 1-1.5 mm -7.5 / -8.4 / -10.1 %, 1.5-2 mm +5.2 / +3.2 / +2.3 %.
+- v_est - v_true in % of v_max at 1.0 / 1.25 / 1.5 / 1.75 / 1.95 mm: -5 / -18 / +2 / +2 / +29 (matched backdrop, gates to
+  3 mm, EHF start: -7 / -15 / +9 / +57 / +40). A dip at 1.25 mm and a bump of +29-34 % at 1.9 mm remain, but at 1.75 mm
+  the estimate is 2.27 mm/s (true 2.19) where all matched-backdrop fits give 4.8-5.1 mm/s. This is the best far half of
+  any fit to MC data so far.
+- With the fit's own model (`chi2_true_own.py`, `logs/chi2_true_static_g.log`) the true profile scores 12.10 against 6.79
+  at the estimate; the difference is at 1.5-3 mm (data chi2 per band 1.5-2 / 2-2.5 / 2.5-3 mm 2425 / 9559 / 5070 against
+  1004 / 6087 / 1623). With the separate run the true profile also scores a little worse (7.22). At the true profile
+  the data are slower than the separate run below the channel (rate 0.96 / 0.85 / 0.99 / 0.91 / 0.91 at 1.95 / 2.25 /
+  2.5 / 2.75 / 2.95 mm): the systematic rate excess of model C at deep gates is present with the static backdrop too.
+- Caveat: the start is closer to the truth than the plain-EHF start of the matched fits. The half-sine uses the known
+  channel depth and differs from the parabola by at most 5 % of the peak (here 17 % low in amplitude). So the
+  comparison with the matched backdrop is not yet on equal terms. Queued (Gijs, 1 Dec 2026): matched backdrop and
+  skewed profile from the generic start, gates to 3 mm (`run_generic_cases.bat`), and the static backdrop with gates to
+  6 mm (`run_static6.bat`, with a new model-C forward run and library for a 6 mm static medium).
