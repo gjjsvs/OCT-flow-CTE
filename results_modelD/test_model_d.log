@@ -1,0 +1,9 @@
+1. D 238.1 um, z_b 480 um, l* 714 um, l2 366 um, grid 4047 nodes
+   s   2000 um: R model D 9.095263e-11, image solution 9.039444e-11, ratio 1.00618
+   s   4000 um: R model D 2.795545e-11, image solution 2.792137e-11, ratio 1.00122
+   s   6000 um: R model D 1.074045e-11, image solution 1.073832e-11, ratio 1.00020
+   s   8000 um: R model D 5.367632e-12, image solution 5.367471e-12, ratio 1.00003
+   s  12000 um: R model D 2.038829e-12, image solution 2.038817e-12, ratio 1.00001
+2. <phi^2> per um of path (fit over mean path 12001-30000 um, 40000 walkers): MC 4.9324e-05, model D 2 a^2 l2 / 15 = 4.8832e-05, ratio 1.010
+   full sum of free walkers (with the end terms): 2.0467e-04 per um, ratio 4.191
+   bulk <phi^2> at mean path 2.0 mm: 0.0805, 10.0 mm: 0.4732, 18.0 mm: 0.8654, 26.0 mm: 1.2586
