@@ -46,6 +46,7 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 | `smooth_noise_check.py` | Chain noise of model C (two seeds) against the data noise per depth band, and the noise and bias of `invert_model_c --smooth-wide` (wide part smoothed over gates; off by default) |
 | `compare_legdiff.py`, `test_model_c_legdiff.py` | Band means of rate and signal ratio C / MC for model-C variants (theta_c, seeds, narrow-angle options); CPU checks of the options `WidePaths(leg_diff=, end_delay=)` (off = previous code bit for bit; chain transport rate = mu_s (1 - g) with leg_diff) |
 | `plot_chain_conv.py`, `test_chain_checkpoints.py` | Model C at the true profile vs the gated MC against the number of chains N (rate and signal ratio, chi2 per point against the MC data, chain noise from two seeds); chains from `run_model_c.py --checkpoints` (running wide histogram at given chain counts, H_cp / n_cp), the library's Hs and full runs; CPU check that checkpoints leave the sampling unchanged |
+| `plot_ps_phasefn.py` | Mie phase functions of 4 and 5 um PS at 1310 nm (polar and Cartesian; n_m = 1.326 as in the runs, water n_m = 1.3202 in the table for comparison) -> results_mcC/ps_phasefn_4_5um.png/.md |
 | `mc_transport.py`, `mc_stageC.py`, `phasefn.py`, `ehf_core.py` | Plane-model MC (fixed turnaround, no gate), phase functions, older EHF |
 
 Model-C chain runs with the same seed and batch size are nested (chain sampling does not depend on v): the library and the
