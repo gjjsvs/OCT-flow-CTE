@@ -296,10 +296,16 @@ v_est - v_true in % of v_max at 0.25 / 0.5 / 0.7 / 1.0 / 1.25 / 1.5 / 1.75 / 1.9
   result.
 - Matched against static, both from the generic start: the matched fit ends where the EHF-start fit did (dip at
   1.25 mm, far-wall bump: 4.1 / 4.0 mm/s at 1.75 / 1.95 mm, true 2.2 / 0.5), while the static fit has the far half to
-  1.75 mm. So the start does not explain the better far half of the static fit; the backdrop does. With a static
-  medium below the channel, the gates below 2 mm see light that crossed the whole channel twice and carries the
-  far-wall Doppler; with the matched backdrop they see only light scattered back within the channel. Caveat: each
-  backdrop has its own library (one chain-noise realisation each), so part of the difference may be library noise.
+  1.75 mm. The start does not explain the difference. The backdrop probably does not either (corrected the same
+  evening; the first version of this section said it did, without checking the data): the two MC data sets are the
+  same to 2.4 mm (P0 and rate static / matched 0.99-1.02 at single gates to 2.25 mm; paths with z_max > 2 mm carry
+  0 / 3 / 7 / 10 % of the signal at 2.25 / 2.5 / 2.75 / 2.95 mm, and the rate differs by 1-4 % there), while the two
+  model-C runs at the true profile differ by 2-5 % at 1-2 mm and 4-23 % below the channel (G(0) and rate;
+  independent chain realisations, since the medium depth changes the chain sampling). So the far-half difference
+  between the two fits is more likely the chain noise of two different libraries than light from below the channel.
+  Light from below becomes a large share only deeper (MC P0 static / matched 1.15 / 1.41 / 1.93 / 2.59 at 3 / 4 / 5 /
+  5.9 mm), i.e. in the static fit with gates to 6 mm (`run_static6.bat`, queued). The order mix (MC Hwide at 30 / 60 /
+  90 deg) is the same for both backdrops within 0.02 per band to 6 mm.
 - Skew: the generic start is worse in the far half (+62 % at 1.5 mm: 5.1 mm/s, true 2.0). The symmetric half-sine is
   far from this profile there, and the fit stays close to it. Its chi2/n is lower than that of the EHF-start fit (3.11
   against 3.54) with a worse profile: the data with the present model do not fix the far half, and the prior decides.
