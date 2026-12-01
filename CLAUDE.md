@@ -42,6 +42,7 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 | `make_synth.py` | Synthetic MC-format data from a model-C forward run (other chain seed than the fit's library) with the MC noise level, for the exact-model inversion test (`--smooth-wide`: truth smoothed as the fit's model) |
 | `lib_noise_check.py` | Noise of the library's v-dependence G_lib(v) - G_lib(v_k), from two half libraries (even / odd chain id) evaluated at a fit's estimate and the true profile (CPU), with and without smoothing |
 | `test_patheval_chunk.py` | Chunked library evaluation (`PathEval(chunk=)`, `WidePaths.eval_paths_chunked`, `chain_cuts`) against the unchunked one (CPU); `--lib-chunk` in run_model_c.py / invert_model_c.py / run_invert_c.py for libraries much larger than 2^22 chains (off by default) |
+| `test_model_noise.py`, `plot_noise_remedies.py` | CPU checks of `invert_model_c.py --model-noise kappa` (option 4: residuals weighted by sigma(Z)^2 + kappa var_cv, var_cv the chain noise of the model's modulus of g from the two halves of each control-variate run; off by default); comparison of the chain-noise remedies (2^22 library as run, 2^24 library, smoothing, model-noise weights) on the synthetic and MC data |
 | `smooth_noise_check.py` | Chain noise of model C (two seeds) against the data noise per depth band, and the noise and bias of `invert_model_c --smooth-wide` (wide part smoothed over gates; off by default) |
 | `compare_legdiff.py`, `test_model_c_legdiff.py` | Band means of rate and signal ratio C / MC for model-C variants (theta_c, seeds, narrow-angle options); CPU checks of the options `WidePaths(leg_diff=, end_delay=)` (off = previous code bit for bit; chain transport rate = mu_s (1 - g) with leg_diff) |
 | `plot_chain_conv.py`, `test_chain_checkpoints.py` | Model C at the true profile vs the gated MC against the number of chains N (rate and signal ratio, chi2 per point against the MC data, chain noise from two seeds); chains from `run_model_c.py --checkpoints` (running wide histogram at given chain counts, H_cp / n_cp), the library's Hs and full runs; CPU check that checkpoints leave the sampling unchanged |
@@ -55,6 +56,7 @@ so they are not nested with runs without them.
 Chain noise of model C exceeds the data noise beyond 1 mm (2-13 x in variance at 2^25 control-variate chains); the exact-model
 test fails at the far wall because of it. `invert_model_c.py --smooth-wide 200` smooths the wide part over gates from 1 mm
 (results_modelC/fits/SUMMARY_smooth.md); off by default.
+`invert_model_c.py --model-noise 1` instead weights the residuals by data plus control-variate chain noise (chi2 then also reported with the data noise only, `chi2_data`); off by default.
 
 ## Conventions
 - Units: um, us, um/s internally; v_max = 5 mm/s, channel 2 mm, w0 = 30 um, focus 1000 um, lambda 1.31 um, n = 1.326.

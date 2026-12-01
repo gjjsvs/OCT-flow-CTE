@@ -28,6 +28,10 @@ Usage:
 Output: <out>/invc_<data tag>_<model>[_th<thc>]_z<zfit>[_<label>].npz and a line per outer iteration in the log.
 --smooth-wide w1 [--smooth-from 1000]: G_wide (library + offset) smoothed over neighbouring gates by smooth_matrix /
 smooth_wide, to cut the chain noise of the model (option 2, 1 Dec 2026; results_modelC/fits/SUMMARY_smooth.md).
+--model-noise kappa (option 4, 1 Dec 2026): residuals weighted by sigma_tot^2 = sigma(Z)^2 + kappa var_cv(Z, tau), with
+var_cv the chain-noise variance of the model's |g| at v_k, from the two halves of each control-variate run
+(chain_noise_var); kappa = 1 counts the control-variate noise of the model level. chi2 is then reported with these
+weights and, for comparison with the other fits, with the data noise only.
 Gates below the medium (zfit > zmod, model C only; library made with run_model_c.py --zgate): no EHF plane, so the
 n = 1 term there is model A at v_k alone (Delta_k), and G_wide carries the v-dependence; the control-variate run uses
 the library's path-length cap.
@@ -73,6 +77,26 @@ def smooth_matrix(Z, z0, w1):
         X = np.stack([np.ones(len(j)), Z[j] - Z[i]], 1)
         S[i] = 0.0; S[i, j] = np.linalg.pinv(X)[0]
     return S
+
+
+def chain_noise_var(G1, H1, H2, S=None, wz=2, wt=1):
+    """Chain-noise variance of |g| = |G| / |G(0)| of the model G = G1 + H, H = (H1 + H2) / 2, from two independent
+    halves H1, H2 of the wide part (nZ, ntau): E[(g1 - g2)^2] / 4 = var of the mean, averaged over +-wz gates and +-wt
+    lags (windows truncated at the edges; lag 0 kept apart) because one pair is a single-degree-of-freedom estimate.
+    With S, the wide part is smoothed over gates as in the fit's model."""
+    if S is not None:
+        H1, H2 = smooth_wide(H1, S), smooth_wide(H2, S)
+    ga = np.abs(G1 + H1); ga = ga / ga[:, :1]
+    gb = np.abs(G1 + H2); gb = gb / gb[:, :1]
+    d2 = (ga - gb) ** 2 / 4.0
+    nz, nt = d2.shape
+    out = np.empty_like(d2)
+    for i in range(nz):
+        i0, i1 = max(0, i - wz), min(nz, i + wz + 1)
+        for t in range(nt):
+            t0, t1 = (max(1, t - wt), min(nt, t + wt + 1)) if t > 0 else (0, 1)
+            out[i, t] = d2[i0:i1, t0:t1].mean()
+    return out
 
 
 def smooth_wide(W, S):
@@ -158,15 +182,19 @@ class ModelC:
             return g1 + self.Delta + smooth_wide(gw + self.Woff, self.S)
         return g1 + self.Delta + gw + self.Woff
 
-    def wide_offset(self, vl, nchain, zmod, log=print):
+    def wide_offset(self, vl, nchain, zmod, log=print, halves=False):
         """Control variate for the library noise: a fresh chain run of nchain chains at the current estimate gives
         G_big(v_k); the offset G_big(v_k) - G_lib(v_k) is held fixed, so that G_wide(v) = G_big(v_k) + [G_lib(v) -
         G_lib(v_k)]: the level comes from the big run, the variation with v from the frozen library."""
         vfun = self.vfun_of(vl); W = self.W
         W.vfun = vfun; W.v_tab = W.xp.asarray(vfun(W.zv))
         t0 = time.time()
-        r = W.run(self.taus, nchain=nchain, batch=2 ** 16, Lmax=self.lib_Lmax, dZ=self.lib_dZ, seed=self.lib_seed)
+        r = W.run(self.taus, nchain=nchain, batch=2 ** 16, Lmax=self.lib_Lmax, dZ=self.lib_dZ, seed=self.lib_seed,
+                  checkpoints=(nchain // 2, nchain) if halves else ())
         Hb = r['H'].sum(axis=0)[:, self.bins].T
+        if halves:                               # first and second half of the chains (option 4: chain-noise weights)
+            H1 = r['H_cp'][0].sum(axis=0)[:, self.bins].T
+            self.Hhalves = (H1, 2 * Hb - H1)
         se = np.sqrt(((r['Hb'].std(axis=0) / np.sqrt(r['Hb'].shape[0])) ** 2).sum(axis=0))[self.bins]
         self.Woff = Hb - self.g_wide(vfun)
         log(f'  wide offset from {nchain} chains in {time.time() - t0:.0f} s; offset / G_big(0) at 0.5/1/1.5 mm: '
@@ -211,6 +239,7 @@ class Fit:
         t = np.concatenate([[0.0] * 4, kin, [D] * 4])
         self.lo = np.array([t[i + 1] for i in range(nb)])                  # basis i+1 of the full set, start of support
         self.sel = np.ones(len(M.Zp), bool)
+        self.sw = None                           # (nZ, ntau) total noise sd per point (--model-noise); None: sig per gate
 
     def vel(self, c):
         return self.Bl @ c, self.Bp @ c
@@ -232,7 +261,8 @@ class Fit:
 
     def resid_from_g(self, gm, c):
         s = self.sel
-        r = ((gm[s, 1:] - self.gd[s, 1:]) / self.sig[s, None]).ravel()
+        den = self.sw[s, 1:] if self.sw is not None else self.sig[s, None]
+        r = ((gm[s, 1:] - self.gd[s, 1:]) / den).ravel()
         return np.concatenate([r, self.R @ c])
 
     def resid(self, c):
@@ -277,6 +307,11 @@ class Fit:
         return np.sqrt(np.einsum('ij,jk,ik->i', self.Bl, cov, self.Bl))
 
 
+def chi2_data(gm, gd, sig, F, c):
+    """chi2 with the data noise only (all gates, lags >= 1) plus the penalty: the objective of the unweighted fits."""
+    return float((((gm[:, 1:] - gd[:, 1:]) / sig[:, None]) ** 2).sum() + (F.R @ c) @ (F.R @ c))
+
+
 def band_errors(zl, ve, vt, vmax, zfit, edges=(0, 500, 1000, 1500, 2000)):
     """Median and rms of v_est - v_true (% of vmax) per depth band, depths <= zfit only."""
     e = 100 * (ve - vt) / vmax
@@ -316,7 +351,10 @@ def main():
     p.add_argument('--smooth-from', type=float, default=1000.0, help='smoothing only at gates Z_g >= this depth (um)')
     p.add_argument('--lib-chunk', type=int, default=0, help='evaluate the library in blocks of this many vertices '
                    '(PathEval chunk; 0: at once). Needed for libraries much larger than 2^22 chains (GPU memory)')
+    p.add_argument('--model-noise', type=float, default=0.0, help='weight residuals by sigma^2 + kappa var_cv (chain '
+                   'noise of the model from the halves of the control-variate run, option 4); kappa, 0: off')
     a = p.parse_args()
+    assert a.model_noise == 0 or (a.model == 'C' and a.wide_chains > 0), '--model-noise needs model C and --wide-chains'
     global POOL
     if a.threads > 1:
         from concurrent.futures import ThreadPoolExecutor
@@ -369,13 +407,19 @@ def main():
             fut = None
             if a.wide_chains > 0:                    # GPU chain run in a thread while model A runs on the CPU
                 from concurrent.futures import ThreadPoolExecutor
-                fut = ThreadPoolExecutor(1).submit(M.wide_offset, vl, a.wide_chains, zmod, log)
+                fut = ThreadPoolExecutor(1).submit(M.wide_offset, vl, a.wide_chains, zmod, log, a.model_noise > 0)
             G1A = M.n1_model_a(vl, ref_dir, suffix, zmod, a.lobe)
             M.Delta = G1A - M.g1_ehf(vl, vp)
             if fut is not None:
                 fut.result()
             log(f'outer {k + 1}: n = 1 correction in {time.time() - t0:.0f} s; Delta/G(0) at tau = 0, 0.5/1/1.5 mm: '
                 + ' '.join(f'{np.interp(z, Zp, M.Delta[:, 0] / np.abs(M.G(vl, vp)[:, 0])):+.3f}' for z in (500, 1000, 1500)))
+            if a.model_noise > 0:
+                var_cv = chain_noise_var(G1A, *M.Hhalves, S=M.S)
+                F.sw = np.sqrt(sig[:, None] ** 2 + a.model_noise * var_cv)
+                q = (a.model_noise * var_cv[:, 1:] / sig[:, None] ** 2).mean(axis=1)
+                log(f'outer {k + 1}: model-noise weights, kappa {a.model_noise:g}: kappa var_cv / sigma^2 per 0.5 mm band '
+                    + ' '.join(f'{q[(Zp > lo) & (Zp <= lo + 500)].mean():.2f}' for lo in np.arange(0, Zp.max(), 500)))
         if a.continuation and k == 0:
             for frac in (1 / 3, 2 / 3):
                 F.sel = Zp <= frac * Zp.max() + 1e-9
@@ -386,6 +430,9 @@ def main():
         vl, vp = F.vel(c)
         be = band_errors(M.zl, vl, vt, meta['vmax'], a.zfit)
         hist.append(dict(c=c.copy(), v=vl.copy(), chi2=f, Delta=M.Delta.copy(), Woff=M.Woff.copy()))
+        if F.sw is not None:
+            gmk, _ = F.g(c)
+            log(f'outer {k + 1}: chi2/n with the data noise only {chi2_data(gmk, gd, sig, F, c) / gd[:, 1:].size:.2f}')
         log(f'outer {k + 1}: chi2/n {f / gd[:, 1:].size:.2f}; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: '
             + ', '.join(f'{m_:+.1f} ({r_:.1f})' for m_, r_ in be) + f'; {time.time() - t0:.0f} s; {M.nev} evaluations')
     # final quantities
@@ -405,6 +452,9 @@ def main():
         gt, _ = F.g(ct)
     chi2_true = float(F.resid_from_g(gt, ct) @ F.resid_from_g(gt, ct))
     n = gd[:, 1:].size
+    c2d, c2td = chi2_data(gfit, gd, sig, F, c), chi2_data(gt, gd, sig, F, ct)
+    if F.sw is not None:
+        log(f'{name}: with the data noise only (as the unweighted fits): chi2/n {c2d / n:.2f} (true profile {c2td / n:.2f})')
     be = band_errors(M.zl, vl, vt, meta['vmax'], a.zfit)
     log(f'{name}: chi2/n {f / n:.2f} (true profile {chi2_true / n:.2f}); error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: '
         + ', '.join(f'{m_:+.1f} ({r_:.1f})' for m_, r_ in be) + f'; total {time.time() - t00:.0f} s')
@@ -417,7 +467,8 @@ def main():
              medium=a.medium, data=a.data, lib=str(a.lib), D=D, vmax=meta['vmax'], skew=meta['skew'], zfit=a.zfit,
              rate_data=rate(gd, taus), rate_fit=rate(gfit, taus), v_hist=np.array([h['v'] for h in hist]),
              chi2_hist=np.array([h['chi2'] for h in hist]), Delta=M.Delta, Woff=M.Woff, lobe=a.lobe, start=str(a.start),
-             wide_chains=a.wide_chains, smooth_wide=a.smooth_wide, smooth_from=a.smooth_from)
+             wide_chains=a.wide_chains, smooth_wide=a.smooth_wide, smooth_from=a.smooth_from,
+             model_noise=a.model_noise, sig_w=F.sw if F.sw is not None else np.zeros(0), chi2_data=c2d, chi2_true_data=c2td)
     logf.close()
 
 

@@ -1,0 +1,24 @@
+# Chain-noise remedies for model C: band errors and fitted rate / signal
+
+Gates to 3 mm, theta_c 20, plain-EHF start, 3 outer iterations. Error v_est - v_true in % of v_max, median (rms). chi2/n with the data noise only (the objective of the unweighted fits; true profile with the separate run in brackets). Rate and signal: fitted model / data, band means (geometric for the rate) over gates 0-1 / 1-2 / 2-3 mm.
+
+
+## exact-model test (synthetic data)
+
+| variant | chi2/n data noise (true) | 0-0.5 mm | 0.5-1 mm | 1-1.5 mm | 1.5-2 mm | rate 0-1 / 1-2 / 2-3 mm | signal 0-1 / 1-2 / 2-3 mm (v-independent) |
+|---|---|---|---|---|---|---|---|
+| 2^22 as run | 3.17 (3.73) | -0.0 (0.1) | +0.4 (6.8) | -29.5 (30.8) | -10.1 (11.0) | 0.995 / 1.005 / 1.014 | 1.052 / 1.024 / 0.956 |
+| 2^24 library | not run yet | | | | | | |
+| 2^22 smoothed | not run yet | | | | | | |
+| 2^22 model-noise weights | not run yet | | | | | | |
+| 2^24 smoothed | not run yet | | | | | | |
+
+## MC data
+
+| variant | chi2/n data noise (true) | 0-0.5 mm | 0.5-1 mm | 1-1.5 mm | 1.5-2 mm | rate 0-1 / 1-2 / 2-3 mm | signal 0-1 / 1-2 / 2-3 mm (v-independent) |
+|---|---|---|---|---|---|---|---|
+| 2^22 as run | 3.34 (5.09) | +0.2 (0.3) | +2.1 (2.8) | -10.5 (11.8) | +38.8 (46.8) | 0.993 / 0.997 / 1.000 | 1.052 / 1.024 / 0.956 |
+| 2^24 library | not run yet | | | | | | |
+| 2^22 smoothed | not run yet | | | | | | |
+| 2^22 model-noise weights | not run yet | | | | | | |
+| 2^24 smoothed | not run yet | | | | | | |

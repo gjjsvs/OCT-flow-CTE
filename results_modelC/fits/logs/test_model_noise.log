@@ -1,0 +1,4 @@
+1. mean estimate / empirical variance of |g| (interior points): median 1.011, 5-95 % 0.931-1.086
+   single-replica relative scatter: raw pair 1.42, averaged over 5 gates x 3 lags 0.42
+2. resid_from_g with sw = None equals the previous expression: True
+   with sw = sig for every lag: equal as well: True

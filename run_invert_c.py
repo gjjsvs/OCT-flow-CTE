@@ -23,6 +23,7 @@ p.add_argument('--skip-ehf', action='store_true')
 p.add_argument('--smooth-wide', type=float, default=0.0, help='passed to invert_model_c.py (0: off)')
 p.add_argument('--smooth-from', type=float, default=1000.0)
 p.add_argument('--lib-chunk', type=int, default=0, help='passed to invert_model_c.py (0: off)')
+p.add_argument('--model-noise', type=float, default=0.0, help='passed to invert_model_c.py (0: off)')
 p.add_argument('--generic', action='store_true', help='model C from the generic shape with depth continuation '
                '(instead of the plain-EHF estimate)')
 a = p.parse_args()
@@ -67,6 +68,8 @@ for c in cases:
         cmd += ['--smooth-wide', f'{a.smooth_wide:g}', '--smooth-from', f'{a.smooth_from:g}']
     if a.lib_chunk > 0:
         cmd += ['--lib-chunk', str(a.lib_chunk)]
+    if a.model_noise > 0:
+        cmd += ['--model-noise', f'{a.model_noise:g}']
     print(f'{time.time() - t0:7.0f} s  {c["name"]}: model C', flush=True)
     rc = subprocess.call(cmd, stdout=open(f"{a.out}/run_C_{c['name']}{lab}.log", 'w'), stderr=subprocess.STDOUT)
     print(f'{time.time() - t0:7.0f} s  {c["name"]}: model C exit {rc}', flush=True)

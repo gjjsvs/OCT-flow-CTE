@@ -35,6 +35,8 @@ for spec in a.res:
     M.Delta = R['Delta']; M.Woff = R['Woff']
     if float(R.get('smooth_wide', 0.0)) > 0:      # fits with the wide part smoothed over gates
         M.S = IMC.smooth_matrix(Zp, float(R['smooth_from']), float(R['smooth_wide']))
+    if float(R.get('model_noise', 0.0)) > 0:      # fits weighted by data + model chain noise (option 4)
+        F.sw = R['sig_w']
     vt = vprof(M.zl, D, meta['vmax'], meta['skew'])
     LO = np.arange(0, Zp.max(), 500)
     blab = '/'.join(f'{lo / 1000:g}-{(lo + 500) / 1000:g}' for lo in LO) + ' mm'
@@ -46,6 +48,9 @@ for spec in a.res:
         pen = float((F.R @ c) @ (F.R @ c))
         per = rd.sum(1)
         bands = [per[(Zp > lo) & (Zp <= lo + 500)].sum() for lo in LO]
+        if F.sw is not None:
+            rw = float(F.resid_from_g(gm, c) @ F.resid_from_g(gm, c))
+            print(f"  {lab}: chi2/n with the fit's weights (data + model noise) {rw / gd[:, 1:].size:.3f}", flush=True)
         rows.append((lab, rd.sum() + pen, pen, bands, per))
     n = gd[:, 1:].size
     print(f'{fn}: saved chi2/n {float(R["chi2"]) / n:.2f}, saved true (separate run) {float(R["chi2_true"]) / n:.2f}')

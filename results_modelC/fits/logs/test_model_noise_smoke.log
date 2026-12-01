@@ -1,0 +1,21 @@
+invc_blood_zg6000_cap15_C_th20_z1000_smoke: 20 planes to 1000 um, channel D = 2000 um, vmax 5000 um/s, skew 0, bottom matched; model C, theta_c 20, library 50000 chains, 276646 vertices
+start from results_modelC/fits/invc_blood_zg6000_cap15_ehf_z2000.npz
+  wide offset from 131072 chains in 115 s; offset / G_big(0) at 0.5/1/1.5 mm: -0.229 -1.057 -1.057; se / G_big(0): 0.058 0.193 0.193
+outer 1: n = 1 correction in 379 s; Delta/G(0) at tau = 0, 0.5/1/1.5 mm: +0.008 +0.001 +0.001
+outer 1: model-noise weights, kappa 1: kappa var_cv / sigma^2 per 0.5 mm band 12.90 16.76
+    LM it 0: chi2 422.4, mu 3.3e-03, 52 s
+outer 1: chi2/n with the data noise only 40.82
+outer 1: chi2/n 0.81; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -0.4 (1.0), -2.1 (2.8), +nan (nan), +nan (nan); 453 s; 18 evaluations
+  wide offset from 131072 chains in 101 s; offset / G_big(0) at 0.5/1/1.5 mm: -0.229 -1.057 -1.057; se / G_big(0): 0.058 0.193 0.193
+outer 2: n = 1 correction in 389 s; Delta/G(0) at tau = 0, 0.5/1/1.5 mm: +0.008 +0.001 +0.001
+outer 2: model-noise weights, kappa 1: kappa var_cv / sigma^2 per 0.5 mm band 11.21 18.24
+    LM it 0: chi2 248.1, mu 3.3e-03, 50 s
+outer 2: chi2/n with the data noise only 27.12
+outer 2: chi2/n 0.48; error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +0.3 (0.9), +0.9 (2.1), +nan (nan), +nan (nan); 460 s; 36 evaluations
+invc_blood_zg6000_cap15_C_th20_z1000_smoke: with the data noise only (as the unweighted fits): chi2/n 27.12 (true profile 2.34)
+invc_blood_zg6000_cap15_C_th20_z1000_smoke: chi2/n 0.48 (true profile 0.28); error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +0.3 (0.9), +0.9 (2.1), +nan (nan), +nan (nan); total 957 s
+formal sigma_v (scaled by sqrt(chi2/n)), % of vmax, median per band: 0.3, 1.0
+
+real	16m1.833s
+user	0m0.015s
+sys	0m0.000s
