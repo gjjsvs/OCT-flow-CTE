@@ -1,0 +1,10 @@
+tau = 0 signal per order, leg diffusion only / straight legs (and leg diffusion + end delay / straight); share of each order in the straight run
+G1  : 0.3-1 mm 1.000 (1.000; share 0.20) | 1-2 mm 1.000 (1.000; share 0.00) | 2-3 mm 1.000 (1.000; share 0.00) | 3-4.5 mm 1.000 (1.000; share 0.00) | 4.5-6 mm 1.000 (1.000; share 0.00)
+C:\Users\Gijs\AppData\Local\Temp\claude\a6abb1878a60555d\7ad72a29-8cfe-4b65-b774-a6becddb69a8\scratchpad\order_ratio.py:12: RuntimeWarning: invalid value encountered in scalar divide
+  row.append(f'{b / a:.3f} ({c / a:.3f}; share {a / t:.2f})')
+C:\Users\Gijs\AppData\Local\Temp\claude\a6abb1878a60555d\7ad72a29-8cfe-4b65-b774-a6becddb69a8\scratchpad\order_ratio.py:12: RuntimeWarning: divide by zero encountered in scalar divide
+  row.append(f'{b / a:.3f} ({c / a:.3f}; share {a / t:.2f})')
+G2  : 0.3-1 mm 1.034 (1.100; share 0.25) | 1-2 mm 1.052 (1.738; share 0.00) | 2-3 mm 1.254 (11.862; share 0.00) | 3-4.5 mm 1.573 (14958.766; share 0.00) | 4.5-6 mm nan (inf; share 0.00)
+G3  : 0.3-1 mm 1.037 (1.060; share 0.20) | 1-2 mm 1.083 (1.466; share 0.02) | 2-3 mm 1.222 (5.477; share 0.00) | 3-4.5 mm 2.572 (1742.024; share 0.00) | 4.5-6 mm nan (nan; share 0.00)
+G4p : 0.3-1 mm 1.036 (1.028; share 0.35) | 1-2 mm 1.099 (1.129; share 0.98) | 2-3 mm 1.169 (1.214; share 1.00) | 3-4.5 mm 1.303 (1.340; share 1.00) | 4.5-6 mm 1.435 (1.398; share 1.00)
+mean order 2.7879769056506514 2.8312433104438957 2.833095338140754

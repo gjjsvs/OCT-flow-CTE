@@ -153,3 +153,24 @@ Seed-to-seed spread of the band means (2^26, |log ratio|): rate 0.001-0.03 to 3 
   theta_c dependence in place. Recommendation: do not adopt it (decision for Gijs). The theta_c dependence and the
   deep excess remain open; one candidate is double counting of narrow-angle scattering between the gamma_mid factors
   and the diffused geometry, which would also explain the higher signal, but this is not tested.
+
+### Why leg diffusion raises the signal (1 Dec 2026; `legdiff_geometry.py`, `legdiff_orders.py`, logs of the same names)
+
+- Mean leg between wide events (arc length) 1 / mu_w: 292 um at theta_c 20 (median 202 um), 481 um at 30.
+- With diffusion the arc length, and so the path delay and the gate, is unchanged by construction. The straight-line
+  distance between the two events becomes 1.9 % shorter at 20 deg (287 against 292 um) and 4.8 % at 30 deg. The
+  geometry hardly changes.
+- The direction does: the rms change of direction over a leg is 19 deg at 20 deg (median 12 deg) and 31 deg at 30 deg,
+  as large as theta_c itself (sqrt(D_th / mu_w); D_th = 0.39 and 0.63 rad^2/mm).
+- Angular factor of the simplest chain (n = 2, score p(arriving direction -> up)): +4.1 % at 20 deg, +11.6 % at 30 deg.
+  p_w falls steeply with angle, so spreading the arriving direction raises the mean score.
+- Per order (tau = 0 signal, leg diffusion only / straight, seed 2): at 0.3-1 mm every order gains 3.4-3.7 %, as the
+  n = 2 estimate. Deeper the gain grows with path length: n >= 4 (all of the signal beyond 1 mm) +10 / +17 / +30 / +44 %
+  at 1-2 / 2-3 / 3-4.5 / 4.5-6 mm. Long chains lose their directional memory faster, turn around more often and stay
+  in the 2 mm medium instead of leaving it; mean wide order 2.79 -> 2.83.
+- Open: physically the narrow deflections exist in the MC too, and leg diffusion restores the missing part of the
+  transport rate (mu_s (1 - g) instead of mu_s (1 - g) - D_th / 2, 14 % more at 20 deg). That it overshoots the signal
+  by 12-22 % suggests that the straight-leg agreement rested partly on a compensating error elsewhere in model C. The
+  in/out legs also omit the angular spread at the first and last wide event (directions taken as exactly down / up);
+  adding it would raise the signal further, so it is not the compensation. Not resolved; a per-order comparison with
+  the gated MC (tallying events > 20 deg) would locate the order that is off.

@@ -1,0 +1,16 @@
+theta_c 20 deg: mu_w 3.422/mm, mean leg 1/mu_w 292 um (median 202 um); D_th 0.390 rad^2/mm (persistence 2/D_th 5.1 mm)
+  end-to-end distance / arc length: mean 0.9906; mean distance 287 um against arc 292 um (1.9 % shorter); arc length (path delay) unchanged
+  direction change over a leg: rms 19.2 deg, median 12.1 deg; over a mean-length leg sqrt(D_th / mu_w) = 19.3 deg
+  n = 2 angular score <p(arriving -> up)>: diffused / straight 1.041; fraction of chains with a wide final turn 0.997 straight, 0.996 diffused
+    first wide angle 20-60 deg: share 0.785, score straight 0.393 of the total, diffused / straight in this class 1.057
+    first wide angle 60-90 deg: share 0.126, score straight 0.107 of the total, diffused / straight in this class 1.103
+    first wide angle 90-120 deg: share 0.056, score straight 0.107 of the total, diffused / straight in this class 1.215
+    first wide angle 120-180 deg: share 0.033, score straight 0.394 of the total, diffused / straight in this class 0.962
+theta_c 30 deg: mu_w 2.080/mm, mean leg 1/mu_w 481 um (median 334 um); D_th 0.631 rad^2/mm (persistence 2/D_th 3.2 mm)
+  end-to-end distance / arc length: mean 0.9753; mean distance 458 um against arc 482 um (4.8 % shorter); arc length (path delay) unchanged
+  direction change over a leg: rms 30.8 deg, median 19.7 deg; over a mean-length leg sqrt(D_th / mu_w) = 31.6 deg
+  n = 2 angular score <p(arriving -> up)>: diffused / straight 1.116; fraction of chains with a wide final turn 0.988 straight, 0.985 diffused
+    first wide angle 30-60 deg: share 0.647, score straight 0.333 of the total, diffused / straight in this class 1.206
+    first wide angle 60-90 deg: share 0.206, score straight 0.168 of the total, diffused / straight in this class 1.292
+    first wide angle 90-120 deg: share 0.092, score straight 0.168 of the total, diffused / straight in this class 1.284
+    first wide angle 120-180 deg: share 0.055, score straight 0.330 of the total, diffused / straight in this class 0.848
