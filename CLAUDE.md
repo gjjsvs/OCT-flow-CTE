@@ -40,6 +40,7 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 | `sigma_invert_c.py`, `chi2_true_own.py` | Formal sigma_v of a finished model-C fit; objective at the estimate vs the true profile with the fit's own model, and the split of the model difference into n = 1 and wide parts (CPU) |
 | `jac_farwall.py` | Jacobian column norms per gate band for chosen spline coefficients at the true profile (which gates see the far wall; CPU, no fit needed) |
 | `make_synth.py` | Synthetic MC-format data from a model-C forward run (other chain seed than the fit's library) with the MC noise level, for the exact-model inversion test (`--smooth-wide`: truth smoothed as the fit's model) |
+| `lib_noise_check.py` | Noise of the library's v-dependence G_lib(v) - G_lib(v_k), from two half libraries (even / odd chain id) evaluated at a fit's estimate and the true profile (CPU), with and without smoothing |
 | `smooth_noise_check.py` | Chain noise of model C (two seeds) against the data noise per depth band, and the noise and bias of `invert_model_c --smooth-wide` (wide part smoothed over gates; off by default) |
 | `compare_legdiff.py`, `test_model_c_legdiff.py` | Band means of rate and signal ratio C / MC for model-C variants (theta_c, seeds, narrow-angle options); CPU checks of the options `WidePaths(leg_diff=, end_delay=)` (off = previous code bit for bit; chain transport rate = mu_s (1 - g) with leg_diff) |
 | `mc_transport.py`, `mc_stageC.py`, `phasefn.py`, `ehf_core.py` | Plane-model MC (fixed turnaround, no gate), phase functions, older EHF |

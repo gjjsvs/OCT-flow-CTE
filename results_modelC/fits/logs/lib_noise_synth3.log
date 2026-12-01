@@ -1,0 +1,19 @@
+results_modelC/fits/invc_blood_synthC20s3_zg6000_cap15_C_th20_z3000_n26.npz: library results_modelC/deep_blood/paths/paths_blood_th20_n26.npz, 4194304 chains, 23048557 vertices; model built in 43 s
+  half 0, true: 188 s
+  half 0, est: 320 s
+  half 1, true: 464 s
+  half 1, est: 622 s
+chi2 per point of g_a - g_b (half libraries), bands 0-0.5 | 0.5-1 | 1-1.5 | 1.5-2 | 2-2.5 | 2.5-3 mm
+unsmoothed         halves      |    0.00 |    0.03 |    5.83 |   54.71 |   33.20 |  121.36
+unsmoothed         full (/4)   |    0.00 |    0.01 |    1.46 |   13.68 |    8.30 |   30.34
+unsmoothed         2^24 (/16)  |    0.00 |    0.00 |    0.36 |    3.42 |    2.07 |    7.58
+                   largest planes: 1950 um 6201, 2500 um 4772, 2850 um 19770, 3000 um 5173
+smoothed w1 200    halves      |    0.00 |    0.08 |    2.39 |    9.87 |   14.56 |   29.88
+smoothed w1 200    full (/4)   |    0.00 |    0.02 |    0.60 |    2.47 |    3.64 |    7.47
+smoothed w1 200    2^24 (/16)  |    0.00 |    0.00 |    0.15 |    0.62 |    0.91 |    1.87
+                   largest planes: 2850 um 1238, 2900 um 1296, 2950 um 1519, 3000 um 2316
+done in 622 s
+
+real	10m27.033s
+user	0m0.077s
+sys	0m0.030s
