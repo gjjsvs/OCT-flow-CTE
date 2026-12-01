@@ -1,0 +1,21 @@
+2460239 records; R_ex 50 um, 131072 chains
+0.3-1 mm: mean analog 2.248e+00 forced 2.366e+00; batch variance analog 2.87e-01, forced 9.91e-01 = part l<R 7.78e-02 + forced samples 8.16e-01 + 2 cov 9.81e-02
+   forced samples: n 169282, top 0.1 % carry 0.99 of Sum W^2; top 0.1 %: median r_k 42 z_k 321 z' 246 rho' 51 l 93 z1 304 um
+   analog part l<R: n 44113, top 0.1 % carry 0.94 of Sum W^2; top 0.1 %: median r_k 27 z_k 278 z' 278 rho' 27 l 27 z1 291 um
+   analog (present): n 240413, top 0.1 % carry 0.96 of Sum W^2; top 0.1 %: median r_k 46 z_k 241 z' 241 rho' 46 l 108 z1 309 um
+1-1.5 mm: mean analog 1.825e-01 forced 1.897e-01; batch variance analog 7.45e+00, forced 2.51e+00 = part l<R 1.07e+00 + forced samples 1.20e+00 + 2 cov 2.48e-01
+   forced samples: n 186323, top 0.1 % carry 0.99 of Sum W^2; top 0.1 %: median r_k 165 z_k 522 z' 283 rho' 83 l 219 z1 275 um
+   analog part l<R: n 39250, top 0.1 % carry 1.00 of Sum W^2; top 0.1 %: median r_k 104 z_k 395 z' 395 rho' 104 l 30 z1 353 um
+   analog (present): n 235869, top 0.1 % carry 1.00 of Sum W^2; top 0.1 %: median r_k 101 z_k 335 z' 335 rho' 101 l 243 z1 338 um
+1.5-2 mm: mean analog 7.341e-02 forced 7.342e-02; batch variance analog 1.86e+00, forced 1.06e+00 = part l<R 9.24e-02 + forced samples 9.28e-01 + 2 cov 3.73e-02
+   forced samples: n 236262, top 0.1 % carry 0.99 of Sum W^2; top 0.1 %: median r_k 193 z_k 502 z' 223 rho' 71 l 278 z1 231 um
+   analog part l<R: n 45976, top 0.1 % carry 1.00 of Sum W^2; top 0.1 %: median r_k 126 z_k 443 z' 443 rho' 126 l 23 z1 309 um
+   analog (present): n 275233, top 0.1 % carry 1.00 of Sum W^2; top 0.1 %: median r_k 128 z_k 373 z' 373 rho' 128 l 265 z1 371 um
+2-2.5 mm: mean analog 3.120e-02 forced 3.477e-02; batch variance analog 1.29e+00, forced 1.25e+00 = part l<R 2.71e-02 + forced samples 1.10e+00 + 2 cov 1.20e-01
+   forced samples: n 240653, top 0.1 % carry 0.99 of Sum W^2; top 0.1 %: median r_k 213 z_k 497 z' 189 rho' 76 l 326 z1 278 um
+   analog part l<R: n 36892, top 0.1 % carry 0.96 of Sum W^2; top 0.1 %: median r_k 160 z_k 390 z' 390 rho' 160 l 25 z1 404 um
+   analog (present): n 233167, top 0.1 % carry 0.99 of Sum W^2; top 0.1 %: median r_k 154 z_k 388 z' 388 rho' 154 l 216 z1 415 um
+2.5-3 mm: mean analog 1.714e-02 forced 2.232e-02; batch variance analog 3.38e+00, forced 3.59e+00 = part l<R 7.18e-02 + forced samples 3.45e+00 + 2 cov 7.21e-02
+   forced samples: n 184728, top 0.1 % carry 1.00 of Sum W^2; top 0.1 %: median r_k 241 z_k 505 z' 218 rho' 69 l 331 z1 235 um
+   analog part l<R: n 25391, top 0.1 % carry 0.98 of Sum W^2; top 0.1 %: median r_k 165 z_k 343 z' 343 rho' 165 l 27 z1 420 um
+   analog (present): n 161307, top 0.1 % carry 1.00 of Sum W^2; top 0.1 %: median r_k 164 z_k 372 z' 372 rho' 164 l 207 z1 399 um
