@@ -1,0 +1,13 @@
+kappa(Z_g) from the mcfit profile at 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3 mm: +0.023 +0.045 +0.039 +0.030 +0.038 +0.056 +0.050 +0.002 -0.052 -0.037 +0.018
+    LM it 0: chi2 4441.0, mu 3.3e-03, 112 s
+    LM it 1: chi2 4314.2, mu 1.8e-02, 133 s
+    LM it 2: chi2 2446.5, mu 5.9e-03, 111 s
+    LM it 3: chi2 2328.1, mu 2.0e-03, 112 s
+    LM it 4: chi2 2316.9, mu 6.7e-01, 161 s
+    LM it 5: chi2 2313.1, mu 2.2e-01, 111 s
+    LM it 6: chi2 2313.0, mu 3.0e-01, 124 s
+    LM it 7: chi2 2312.8, mu 4.0e-01, 144 s
+    LM it 8: chi2 2312.8, mu 5.3e-01, 157 s
+kernel fit mc_pade: chi2/n 1.483 (true profile 2.984); error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +0.1 (0.3), +0.8 (2.6), +5.4 (13.6), +44.5 (52.6); 1197 s; 130 evaluations
+v_est - v_true (% of v_max) at 0.75, 1, 1.125, 1.25, 1.375, 1.5, 1.625, 1.75, 1.875, 1.95 mm: +1.1 +1.3 +5.4 +1.0 +15.4 +32.1 +37.0 +48.9 +78.4 +61.5
+formal sigma_v (% of v_max) per band: 0.1 / 0.3 / 2.0 / 10.8

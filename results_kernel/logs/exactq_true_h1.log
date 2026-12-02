@@ -1,0 +1,2 @@
+c_b = 0.11118 /um^2, d_b = 0.013324 /um^4, mus = 0.035 /um, nleg = 8
+exactq true: 413 s -> results_kernel/kc_n26_h1_exactq_true.npz
