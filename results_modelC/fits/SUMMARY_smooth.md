@@ -244,7 +244,17 @@ free B-spline profiles, the far half of this channel is beyond what the gates de
 chi2/n 0.71 with the fit's weights (true profile, separate run: 0.73), 3.15 with the data noise only (3.73); error
 -0.0 (0.0), +0.7 (7.3), -32.4 (32.6), -10.0 (10.9); sigma_v 0.1 / 0.2 / 0.9 / 2.5. The same as the unweighted fit
 (-29.5 (30.8) at 1-1.5 mm): the weights make chi2 honest but do not add information, and the far-half error is
-below the model noise as above. The MC-data fit with these weights is running.
+below the model noise as above.
+
+MC data, same weights (`invc_blood_zg6000_cap15_C_th20_z3000_n26mn`, 1.7 h): chi2/n 0.77 with the fit's weights (true
+profile, separate run: 1.16), 3.28 with the data noise only (5.09); error +0.3 (0.5), +2.2 (3.1), -12.3 (12.6),
++44.9 (59.0); sigma_v 0.1 / 0.2 / 0.9 / 2.8. The unweighted fit `_n26` gave +0.2, +2.1, -10.5, +38.8, so the weights
+do not help on MC data either; the far half is slightly worse. kappa var_cv / sigma^2 is 0.04 / 0.34 / 2.5 / 4.1 /
+3.4 / 3.1 per 0.5 mm band, so beyond 1 mm the weights are set by the chain noise. Unlike the exact-model test, where
+the true profile scores as well as the estimate (0.73 against 0.71, about 30 in chi2 over about 1560 points), on MC
+data the true profile is worse by about 600 in chi2 even with the chain noise in the weights. That difference is the
+model-C physics error against the MC (rates 3-7 % off, see the 2^24 section), not chain noise, and no weighting of
+the residuals removes it.
 
 ## Queued (`run_smooth_wide.bat`, after the leg-diffusion forward test and `run_lib24.bat`)
 
