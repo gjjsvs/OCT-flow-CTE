@@ -5,7 +5,6 @@ rem 4-7 (seed 3 made the synthetic data, so it is excluded) give the spread of t
 rem Per seed: (1) model C forward at the true profile, blood, theta_c 20, 2^26 chains, gates to 3 mm, with its own
 rem 2^22-chain library (as run_deep_gates.bat for seed 2; n = 1 part reused), about 0.45 h; (2) the exact-model test
 rem with the smoothed synthetic data and smoothed model (as run_smooth_wide.bat, label _n26w200 for seed 2), library and
-rem with the smoothed synthetic data and smoothed model (as run_smooth_wide.bat, label _n26w200 for seed 2), library and
 rem control-variate runs from that seed, about 2.3 h. Then (3), after all four synthetic fits (Gijs, 2 Dec 2026): the MC
 rem data fitted with each seed's model, same settings as the seed-2 fit invc_blood_zg6000_cap15_C_th20_z3000_n26w200
 rem (specs ens_mc_w200_s*.json), about 2.3 h each. Seed 2 is the pair ..._z3000_n26w200. Total about 20 h.
