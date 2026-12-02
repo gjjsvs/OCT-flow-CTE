@@ -256,11 +256,21 @@ data the true profile is worse by about 600 in chi2 even with the chain noise in
 model-C physics error against the MC (rates 3-7 % off, see the 2^24 section), not chain noise, and no weighting of
 the residuals removes it.
 
-## Queued (`run_smooth_wide.bat`, after the leg-diffusion forward test and `run_lib24.bat`)
+## 2^22-chain library with smoothing (`run_smooth_wide.bat`, 2 Dec 2026)
 
-Order on the GPU from 1 Dec 2026: static retry (running), leg-diffusion forward test, `run_lib24.bat` (2^24-chain
+Exact-model test, smoothed truth and model, gates to 3 mm (`invc_blood_synthC20s3w200_zg6000_cap15_C_th20_z3000_n26w200`,
+2.3 h): chi2/n 1.03 (true profile, separate run: 0.98); error -0.0 (0.1), +0.5 (10.0), -24.7 (30.1), +1.2 (4.8);
+sigma_v 0.1 / 0.2 / 0.9 / 3.8. Per outer iteration at 1-1.5 mm: -33.5, -28.4, -24.7; the last LM pass stopped at
+mu 1.3 after 11 iterations, so the fit is not fully converged. Against the 2^24 library with the same smoothing
+(-29.9 (29.4), -7.3 (13.4)) the 2^22 library is no worse: the same dip at 1.1-1.4 mm, which all these fits share
+through the seed-2 control-variate chains. The library size is not what limits the far half.
+
+The two MC-data runs below are still running (2 Dec, 07:45).
+
+Order on the GPU from 1 Dec 2026: static retry, leg-diffusion forward test, `run_lib24.bat` (2^24-chain
 library; exact-model test and MC data, gates to 3 mm, smoothed), then the three runs below with the 2^22-chain
-library, which serve as the comparison for the library size.
+library, which serve as the comparison for the library size. `run_lib24_plain.bat` (2^24 library, unsmoothed) was
+dropped by Gijs on 2 Dec.
 
 1. Synthetic data with the same smoothing of the seed-3 truth (`make_synth.py --smooth-wide 200`), so that its own
    chain noise is cut as well; exact-model test with gates to 3 mm, smoothed model (`_n26w200`).
