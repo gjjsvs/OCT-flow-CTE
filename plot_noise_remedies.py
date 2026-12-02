@@ -55,7 +55,7 @@ for r, (case, path) in enumerate(CASES):
     for name, lab, col, ls in VARIANTS:
         fn = path(lab)
         if not os.path.exists(fn):
-            L.append(f'| {name} | not run yet | | | | | | |'); continue
+            L.append(f'| {name} | {"dropped by Gijs (2 Dec)" if lab == "_n26L24p" else "not run yet"} | | | | | | |'); continue
         R = np.load(fn, allow_pickle=True)
         zc, ve, vt, vmax = R['zc'], R['v_est'], R['v_true'], float(R['vmax'])
         Z = R['Z']; n = float(R['n'])

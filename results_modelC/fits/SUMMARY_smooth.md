@@ -265,7 +265,25 @@ mu 1.3 after 11 iterations, so the fit is not fully converged. Against the 2^24 
 (-29.9 (29.4), -7.3 (13.4)) the 2^22 library is no worse: the same dip at 1.1-1.4 mm, which all these fits share
 through the seed-2 control-variate chains. The library size is not what limits the far half.
 
-The two MC-data runs below are still running (2 Dec, 07:45).
+MC data, gates to 3 mm, smoothed model (`invc_blood_zg6000_cap15_C_th20_z3000_n26w200`, 2.4 h): chi2/n 1.54 (true
+profile, separate run: 3.52); error +0.3 (0.6), +1.8 (2.9), -13.6 (13.8), +28.9 (49.0); sigma_v 0.1 / 0.2 / 0.9 / 2.7.
+Per outer iteration at 1-1.5 / 1.5-2 mm: -0.4 / +36.5, -9.9 / +33.0, -13.6 / +28.9 (chi2/n 2.22, 1.47, 1.54).
+The true profile scores the same 3.52 as with the 2^24 library, as it must: at v_k = v_true the library terms cancel
+and only the control-variate run counts. The true profile is still rejected by about 3100 in chi2 over 1560 points.
+
+v_est - v_true in % of v_max at single depths, the two 2^22 smoothed fits (compare the table in the 2^24 section):
+
+| fit | 0.75 | 1.0 | 1.125 | 1.25 | 1.375 | 1.5 | 1.625 | 1.75 | 1.875 | 1.95 mm |
+|---|---|---|---|---|---|---|---|---|---|---|
+| synthetic 2^22 smoothed | +2.9 | -33.1 | -47.1 | -24.7 | -8.2 | -0.1 | +5.8 | +2.4 | -6.6 | -6.8 |
+| MC 2^22 smoothed | +2.9 | -8.0 | -18.8 | -16.3 | -9.0 | -3.3 | +5.4 | +33.8 | +86.5 | +73.1 |
+
+On MC data the smoothed 2^22 fit lies between the unsmoothed one (+38.8 (46.8) at 1.5-2 mm) and the smoothed 2^24 one
+(+14.2 (16.0)): the dip at 1-1.4 mm is shallower than with 2^24 chains, the overshoot at 1.75-1.95 mm larger. Both
+libraries share the seed-2 chains, so the difference between them is library noise; the pattern (dip near 1.1 mm,
+overshoot near the far wall) is common to all MC fits. The seed ensemble will show how much of it is chain noise.
+
+The MC fit with gates to 6 mm (`..._z6000_n26w200`) started at 10:09 on 2 Dec.
 
 Queued after them (agreed with Gijs, 2 Dec): `run_seed_ensemble.bat`, the same smoothed exact-model test with
 independent chain seeds 4-7 (each with its own 2^22-chain library and control-variate runs; labels `_n26w200s4` ...
