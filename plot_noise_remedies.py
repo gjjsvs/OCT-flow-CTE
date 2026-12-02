@@ -82,7 +82,7 @@ for r, (case, path) in enumerate(CASES):
     ax[r, 0].set_title(f'{case}: v_est - v_true', loc='left', fontsize=10)
     ax[r, 0].set_ylabel('error (% of v_max)'); ax[r, 0].set_xlabel('depth z (um)'); ax[r, 0].set_ylim(-60, 100)
     ax[r, 1].set_title(f'{case}: rate ratio fit / data', loc='left', fontsize=10); ax[r, 1].set_ylim(0.7, 1.3)
-    ax[r, 2].set_title(f'{case}: chi2 per point vs data (data noise)', loc='left', fontsize=10); ax[r, 2].set_yscale('log')
+    ax[r, 2].set_title(f'{case.split(" (")[0]}: chi2 per point vs data', loc='left', fontsize=10); ax[r, 2].set_yscale('log')
     for x in ax[r, 1:]:
         x.set_xlabel('gate depth Z_g (mm)'); x.axvline(2.0, color=GRID, lw=0.8, ls=':')
     for x in ax[r]:
