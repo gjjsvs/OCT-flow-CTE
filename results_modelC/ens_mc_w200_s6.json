@@ -1,0 +1,5 @@
+[
+ {"name": "blood_z3000", "medium": "blood", "data": "results_mcG12/mcC_GX_blood_zg6000_cap15.npz", "zfit": 3000, "zmod": 2000,
+  "lib": "results_modelC/deep_blood/paths/paths_blood_th20_n26s6.npz", "ctrue": "results_modelC/deep_blood/modelC_blood_th20_n26s6.npz",
+  "start": "results_modelC/fits/invc_blood_zg6000_cap15_ehf_z2000.npz"}
+]
