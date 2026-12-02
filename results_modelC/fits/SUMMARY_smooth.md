@@ -271,7 +271,9 @@ Queued after them (agreed with Gijs, 2 Dec): `run_seed_ensemble.bat`, the same s
 independent chain seeds 4-7 (each with its own 2^22-chain library and control-variate runs; labels `_n26w200s4` ...
 `_n26w200s7`; specs `results_modelC/ens_synth_w200_s*.json`), about 11 h. With the seed-2 fit above it gives five
 members: their spread is the chain-noise error of the retrieved profile, and it shows whether the dip at 1.1-1.4 mm
-belongs to seed 2 or to the method.
+belongs to seed 2 or to the method. Then the MC data fitted with the same four seeds (specs
+`results_modelC/ens_mc_w200_s*.json`, same settings as the seed-2 MC fit), about 9 h more: the spread there against
+the mean error separates chain noise from the model's physics error on MC data.
 
 Order on the GPU from 1 Dec 2026: static retry, leg-diffusion forward test, `run_lib24.bat` (2^24-chain
 library; exact-model test and MC data, gates to 3 mm, smoothed), then the three runs below with the 2^22-chain
