@@ -7,7 +7,7 @@ model: rebuilds the model on the CPU (GPU stays free), fixes the saved Delta and
 chi2 per depth band (data part) and the penalty part. With <invc npz>@<modelC npz at the true profile> it also splits
 the difference between the two models at the true profile into the n = 1 part (EHF(v) + Delta_k against model A at
 v_true) and the wide part (G_lib(v) + Woff against the separate run), as rate ratios and G(0) ratios per depth.
-Usage: python chi2_true_own.py <invc npz>[@<ctrue npz>] [...] [--threads 8]
+Usage: python chi2_true_own.py <invc npz>[@<ctrue npz>] [...] [--threads 8] [--lib-chunk 20000000]
 """
 import argparse
 import numpy as np
@@ -19,6 +19,7 @@ from ehf_core import rate
 p = argparse.ArgumentParser()
 p.add_argument('res', nargs='+')
 p.add_argument('--threads', type=int, default=8)
+p.add_argument('--lib-chunk', type=int, default=0, help='evaluate the library in blocks of this many vertices (for 2^24-chain libraries)')
 a = p.parse_args()
 from concurrent.futures import ThreadPoolExecutor
 IMC.POOL = ThreadPoolExecutor(a.threads)
@@ -30,7 +31,8 @@ for spec in a.res:
     D = float(R['D'])
     P = np.load(str(R['lib']))
     zmod = float(P['zmed']) if 'zmed' in P else max(zfit, D)   # deep-gate fits: medium shallower than the gates
-    M = ModelC(str(R['medium']), 'C', Zp, taus, D, zmod, thc=float(R['thc']), lib=str(R['lib']), gpu=False)
+    M = ModelC(str(R['medium']), 'C', Zp, taus, D, zmod, thc=float(R['thc']), lib=str(R['lib']), gpu=False,
+               lib_chunk=a.lib_chunk or None)
     F = Fit(M, gd, sig)
     M.Delta = R['Delta']; M.Woff = R['Woff']
     if float(R.get('smooth_wide', 0.0)) > 0:      # fits with the wide part smoothed over gates

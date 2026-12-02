@@ -1,0 +1,35 @@
+blood_th20_n25ld: mu_w 3.4223/mm, wide fraction 0.09776 (1 - b_f(0) = 0.09778); leg_diff True (nsub 8, D_th 0.3895 rad^2/mm), end_delay False
+blood_th20_n25ld: batch 1/512, 32 s
+blood_th20_n25ld: batch 17/512, 69 s
+blood_th20_n25ld: batch 33/512, 107 s
+blood_th20_n25ld: batch 49/512, 145 s
+blood_th20_n25ld: batch 65/512, 182 s
+blood_th20_n25ld: batch 81/512, 219 s
+blood_th20_n25ld: batch 97/512, 257 s
+blood_th20_n25ld: batch 113/512, 294 s
+blood_th20_n25ld: batch 129/512, 332 s
+blood_th20_n25ld: batch 145/512, 368 s
+blood_th20_n25ld: batch 161/512, 403 s
+blood_th20_n25ld: batch 177/512, 440 s
+blood_th20_n25ld: batch 193/512, 476 s
+blood_th20_n25ld: batch 209/512, 511 s
+blood_th20_n25ld: batch 225/512, 547 s
+blood_th20_n25ld: batch 241/512, 584 s
+blood_th20_n25ld: batch 257/512, 620 s
+blood_th20_n25ld: batch 273/512, 658 s
+blood_th20_n25ld: batch 289/512, 695 s
+blood_th20_n25ld: batch 305/512, 731 s
+blood_th20_n25ld: batch 321/512, 770 s
+blood_th20_n25ld: batch 337/512, 810 s
+blood_th20_n25ld: batch 353/512, 849 s
+blood_th20_n25ld: batch 369/512, 888 s
+blood_th20_n25ld: batch 385/512, 926 s
+blood_th20_n25ld: batch 401/512, 964 s
+blood_th20_n25ld: batch 417/512, 1003 s
+blood_th20_n25ld: batch 433/512, 1043 s
+blood_th20_n25ld: batch 449/512, 1082 s
+blood_th20_n25ld: batch 465/512, 1119 s
+blood_th20_n25ld: batch 481/512, 1157 s
+blood_th20_n25ld: batch 497/512, 1195 s
+blood_th20_n25ld: batch 512/512, 1236 s
+blood_th20_n25ld: wide done in 1236 s, mean wide order (n >= 2) 2.83

@@ -117,6 +117,11 @@ seed-2 run against the synthetic data, per band 0-0.5 / ... / 2.5-3 mm:
 So with both smoothed, the true profile fits the synthetic data at about the data-noise level, and the test asks the
 intended question: can the gates determine the far wall when the model is right?
 
+Correction (2 Dec 2026): the last sentence is wrong. With these weights (sigma(Z) with the floor 0.005) the data noise
+alone gives chi2/n 0.45, not 1: the noise-free synthetic truth scores 701 for n = 1560 against the noisy data
+(`checks/modulus_bias_synthL24.log`). The 0.98 of the separate run is therefore about half data noise and half chain
+noise of the two model runs, even with both smoothed. See "2^24-chain library with smoothing: result" below.
+
 ## The library noise in the v-dependence is larger still
 
 `lib_noise_check.py` (`logs/lib_noise_synth3.log`, CPU, 10 min): the 2^22-chain library of the 3 mm fit is split by
@@ -153,6 +158,94 @@ within 5e-12 of the maximum; blocks cut at chain starts only, also for chains lo
 leg-diffusion regression test (`test_model_c_legdiff.py`) gives the same numbers as before. Estimated GPU memory of
 a resident 92 M-vertex library: about 10 GB stored plus about 4 GB per 10 M-vertex block during an evaluation.
 
+## 2^24-chain library with smoothing: result (2 Dec 2026)
+
+`run_lib24.bat`: library of 2^24 chains (seed 2, nested with the 2^22 library; 91.3 M vertices), wide part smoothed
+(w1 = 200 um from 1 mm), 2^25 control-variate chains per outer iteration, three outer iterations, plain-EHF start;
+2.9 h (synthetic) and 3.7 h (MC data) on the GPU.
+
+| fit | chi2/n (true profile, separate run) | 0-0.5 mm | 0.5-1 mm | 1-1.5 mm | 1.5-2 mm | sigma_v per band |
+|---|---|---|---|---|---|---|
+| synthetic, 2^22 unsmoothed (above) | 3.17 (3.73) | -0.0 (0.1) | +0.4 (6.8) | -29.5 (30.8) | -10.1 (11.0) | 0.1 / 0.2 / 0.6 / 1.9 |
+| synthetic (smoothed truth), 2^24 smoothed | 0.96 (0.98) | -0.0 (0.1) | +1.0 (5.5) | -29.9 (29.4) | -7.3 (13.4) | 0.1 / 0.2 / 1.0 / 2.3 |
+| MC data, 2^22 unsmoothed (SUMMARY_invert_cases.md) | 3.34 (5.09) | +0.2 (0.3) | +2.1 (2.8) | -10.5 (11.8) | +38.8 (46.8) | |
+| MC data, 2^24 smoothed | 1.63 (3.52) | +0.3 (0.5) | +2.1 (3.8) | -20.9 (20.3) | +14.2 (16.0) | 0.1 / 0.3 / 1.5 / 4.1 |
+
+v_est - v_true in % of v_max at single depths (`fits/checks` and the fit files):
+
+| fit | 0.75 | 1.0 | 1.125 | 1.25 | 1.375 | 1.5 | 1.625 | 1.75 | 1.875 | 1.95 mm |
+|---|---|---|---|---|---|---|---|---|---|---|
+| synthetic 2^22 unsmoothed, gates to 3 mm | +2.0 | -25.3 | -44.2 | -32.0 | -17.2 | -11.2 | -9.8 | -5.4 | -15.3 | -16.2 |
+| synthetic 2^22 unsmoothed, gates to 6 mm | -1.1 | -18.9 | -42.5 | -35.1 | -30.5 | -23.8 | -6.9 | +9.6 | +35.3 | +32.0 |
+| synthetic 2^24 smoothed | +3.1 | -19.5 | -36.4 | -34.4 | -24.2 | -12.8 | -3.4 | -0.8 | -22.3 | -24.7 |
+| MC 2^22 unsmoothed | +3.7 | -6.7 | -16.0 | -14.7 | +0.8 | +9.4 | +15.8 | +57.3 | +71.3 | +39.7 |
+| MC 2^24 smoothed | +3.5 | -12.1 | -24.5 | -25.0 | -17.0 | -5.5 | +7.7 | +22.3 | +21.4 | +10.1 |
+
+The larger library does not rescue the exact-model test: the same dip at 1.1-1.4 mm appears in all three synthetic fits
+(two library sizes, gates to 3 and 6 mm, with and without smoothing). On the MC data the far wall improves (1.5-2 mm
+rms 46.8 -> 16.0 %), but the dip at 1.1-1.4 mm deepens.
+
+### Why (CPU checks in `checks/`)
+
+1. With the fit's own model (`logs/chi2_true_L24.log`) the true profile scores chi2/n 2.11 against 0.96 at the
+   estimate; the largest differences are at the planes 800 um (+181), 1.9-1.95 mm (+196) and 2.9-3.0 mm (+978, where the
+   smoothing window is one-sided). So it is again the model, not the optimiser.
+2. Not the modulus bias of |g| (`checks/modulus_bias.py`, `modulus_bias_synthL24.log`). The noise does lift E|g_data|
+   above |g| where g is in the noise floor (lags beyond about 15, 40-48 % of the points beyond 0.5 mm), but there the
+   model is zero at both profiles; the weighted correlation between the bias and the fitted change is -0.004.
+3. The data contain the information, the model does not resolve it. Against the noise-free synthetic truth, chi2 per
+   band 0-0.5 / ... / 2.5-3 mm (fit weights; n = 1560):
+
+   | | 0-0.5 | 0.5-1 | 1-1.5 | 1.5-2 | 2-2.5 | 2.5-3 | all |
+   |---|---|---|---|---|---|---|---|
+   | data noise (noisy data against the noise-free truth) | 1 | 20 | 88 | 163 | 182 | 246 | 701 |
+   | fit's g at v_est against the truth | 36 | 251 | 61 | 185 | 174 | 54 | 762 |
+   | seed-2 run, 2^26 chains (3 mm), at v_true, against the truth | 20 | 277 | 48 | 252 | 98 | 99 | 794 |
+   | seed-2 run, 2^26 chains (6 mm), at v_true | 7 | 121 | 45 | 54 | 82 | 122 | 431 |
+   | seed-2 run, 2^24 chains, at v_true | 41 | 460 | 244 | 207 | 67 | 559 | 1577 |
+
+   The chain noise of one 2^26-chain run (430-790) is as large as the data noise and as large as the whole difference
+   between the fitted and the true profile. The fit's level comes from 2^25 chains (twice that variance).
+4. How much the error changes g (`checks/rate_step.py`; library variation G_lib(v_est) - G_lib(v_true) from each half
+   of the 2^24 library, correlated sampling; `rate_step_synthL24_lib24.log`): the rates of g at the estimate differ
+   from those at the true profile by +3 % at the 0.75-0.9 mm gates, but by only -2 to +2 % at 1-1.6 mm and by -5 to
+   +5 % with large half-to-half scatter deeper. In chi2 units, per band 0.5-1 / 1-1.5 / 1.5-2 / 2-2.5 / 2.5-3 mm: the
+   step (mean of the halves, which still holds a quarter of the halves' noise) 240 / 93 / 261 / 56 / 898; the noise
+   of the full library's step 1 / 77 / 154 / 79 / 771. So beyond 1 mm the step is about 200-300 in chi2 in total
+   against a library noise of about 1100 and a level noise of about 400-800: the 30 % dip at 1.1-1.4 mm is close to
+   invisible to the gates at this chain count. At 0.5-1 mm it is resolved (240 against 1).
+5. The dip is shared because the chains are. All synthetic fits use seed-2 chains (the 2^22 library is the first
+   2^22 chains of the 2^24 one, and the control-variate runs are nested too). At the 800 um gate, which is not
+   smoothed, every seed-2 run decorrelates 4-6 % more slowly than the seed-3 truth (rate ratio 0.951 / 0.961 / 0.942;
+   `rate_seeds.log`). The data resolve that gate, so the fit adjusts the profile at 0.75-1 mm, and the weakly constrained
+   far half follows the B-splines.
+
+6. MC data (`logs/chi2_true_L24.log`, second fit): with the fit's own model the true profile scores 4.01 against 1.63
+   at the estimate (separate run 3.52). At the true profile the rate of the MC data differs from model C's by
+   +3 / +4 / +2 % at the 0.5 / 0.75 / 1 mm gates and by -5 to -7 % at 1.95-3 mm (column "rate data"). That physics
+   difference is 2-4 times the 1-2 % by which the far-half error changes the rates (item 4), so on the MC data the far
+   half is set by the model error, whatever the chain count.
+
+Consequence: to recover the far half in the exact-model test, the chain noise of the model must fall well below the
+signal of a 30 % error beyond 1 mm (200-300 in chi2), i.e. 5-10 times less variance in both the level (2^25 -> about
+2^28 chains per outer iteration) and the library (2^24 -> about 2^27 chains, 700 M vertices). With the present
+estimator this is not affordable (about 8 times the 2^24 evaluation time per LM step). The earlier statement that the
+2^24 library would bring the library noise to "0.2-1.9 per point" was right in size but that is still as large as the
+signal of the error.
+
+More generally: a 30 % error of v at 1.1-1.4 mm in a 2 mm blood channel changes the 1/e rates of g at the 1-2 mm gates
+by only 1-2 %. Recovering it needs a model whose rates are right to well below 1 % at those gates, both in chain noise
+(model C now: 1-5 % per gate between two 2^26-chain runs, smoothed) and in physics (model C against the MC: 3-7 %). With
+free B-spline profiles, the far half of this channel is beyond what the gates determine at this model accuracy.
+
+## Option 4, model-noise weights: exact-model test (2 Dec 2026)
+
+`run_model_noise.bat` (2^22 library, unsmoothed truth and model, residuals weighted by sigma(Z)^2 + var_cv; 1.6 h):
+chi2/n 0.71 with the fit's weights (true profile, separate run: 0.73), 3.15 with the data noise only (3.73); error
+-0.0 (0.0), +0.7 (7.3), -32.4 (32.6), -10.0 (10.9); sigma_v 0.1 / 0.2 / 0.9 / 2.5. The same as the unweighted fit
+(-29.5 (30.8) at 1-1.5 mm): the weights make chi2 honest but do not add information, and the far-half error is
+below the model noise as above. The MC-data fit with these weights is running.
+
 ## Queued (`run_smooth_wide.bat`, after the leg-diffusion forward test and `run_lib24.bat`)
 
 Order on the GPU from 1 Dec 2026: static retry (running), leg-diffusion forward test, `run_lib24.bat` (2^24-chain
@@ -175,6 +268,12 @@ python smooth_noise_check.py
 python chi2_true_own.py results_modelC/fits/invc_blood_synthC20s3_zg6000_cap15_C_th20_z6000_n26.npz@results_modelC/deep6_blood/modelC_blood_th20_n26.npz
 python lib_noise_check.py results_modelC/fits/invc_blood_synthC20s3_zg6000_cap15_C_th20_z3000_n26.npz --ctrue results_modelC/deep_blood/modelC_blood_th20_n26.npz --w1 200
 run_smooth_wide.bat
+run_lib24.bat
+python chi2_true_own.py results_modelC/fits/invc_blood_synthC20s3w200_zg6000_cap15_C_th20_z3000_n26w200L24.npz@results_modelC/deep_blood/modelC_blood_th20_n26.npz results_modelC/fits/invc_blood_zg6000_cap15_C_th20_z3000_n26w200L24.npz@results_modelC/deep_blood/modelC_blood_th20_n26.npz --threads 6 --lib-chunk 20000000
+python make_synth.py --mc results_mcG12/mcC_GX_blood_zg6000_cap15.npz --model results_modelC/deep6_blood/modelC_blood_th20_n26s3.npz --out <nf.npz> --seed 1 --smooth-wide 200 --smooth-from 1000 --no-noise
+python results_modelC/fits/checks/modulus_bias.py results_modelC/fits/invc_blood_synthC20s3w200_zg6000_cap15_C_th20_z3000_n26w200L24.npz <nf.npz> results_modelC/synth/mcC_GX_blood_synthC20s3w200_zg6000_cap15.npz results_modelC/deep_blood/modelC_blood_th20_n26.npz results_modelC/deep6_blood/modelC_blood_th20_n26.npz results_modelC/deep_blood/modelC_blood_th20_n24L.npz
+python results_modelC/fits/checks/rate_seeds.py <nf.npz>
+python results_modelC/fits/checks/rate_step.py results_modelC/fits/invc_blood_synthC20s3w200_zg6000_cap15_C_th20_z3000_n26w200L24.npz --lib results_modelC/deep_blood/paths/paths_blood_th20_n24L.npz --ctrue results_modelC/deep_blood/modelC_blood_th20_n26.npz --lib-chunk 20000000 --out results_modelC/fits/checks/rate_step_synthL24_lib24.npz
 ```
 
 ## MC data, gates to 6 mm, unsmoothed (1 Dec 2026; details in SUMMARY_invert_cases.md)

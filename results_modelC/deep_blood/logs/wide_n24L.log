@@ -1,0 +1,20 @@
+blood_th20_n24L: mu_w 3.4223/mm, wide fraction 0.09776 (1 - b_f(0) = 0.09778); leg_diff False (nsub 8, D_th 0.3895 rad^2/mm), end_delay False
+blood_th20_n24L: batch 1/256, 31 s
+blood_th20_n24L: batch 17/256, 47 s
+blood_th20_n24L: batch 33/256, 63 s
+blood_th20_n24L: batch 49/256, 79 s
+blood_th20_n24L: batch 65/256, 96 s
+blood_th20_n24L: batch 81/256, 112 s
+blood_th20_n24L: batch 97/256, 129 s
+blood_th20_n24L: batch 113/256, 145 s
+blood_th20_n24L: batch 129/256, 161 s
+blood_th20_n24L: batch 145/256, 178 s
+blood_th20_n24L: batch 161/256, 194 s
+blood_th20_n24L: batch 177/256, 211 s
+blood_th20_n24L: batch 193/256, 227 s
+blood_th20_n24L: batch 209/256, 243 s
+blood_th20_n24L: batch 225/256, 259 s
+blood_th20_n24L: batch 241/256, 275 s
+blood_th20_n24L: batch 256/256, 291 s
+blood_th20_n24L: library 173026572 -> 91288621 vertices; max |eval - run| / max: unpruned 5.7e-06, pruned 4.9e-04
+blood_th20_n24L: wide done in 476 s, mean wide order (n >= 2) 2.73
