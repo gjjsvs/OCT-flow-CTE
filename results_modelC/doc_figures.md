@@ -14,5 +14,4 @@ create a blob from the returned id, replace the image block, update the caption 
 | 10.5 chain-noise remedies, exact-model test and MC data (2 Dec 05:50; 2^22 as run, 2^22 model-noise weights, 2^24 smoothed) | 10 | results_modelC/fits/noise_remedies.png | f5950385ac1cc0667b6af53ae2ca8b77 | blob/5520843a-6aa7 |
 
 To be replaced or added when the queued runs finish (9.2 replaced 1 Dec 14:05; the preliminary asset 12f88bb4... is no longer used): 10.3 with the static
-6 mm fit (run_static6.bat); 10.5 with the 2^22 smoothed fits (_n26w200) and, if run, the 2^24 unsmoothed ones (_n26L24p) (2^22 as
-run, 2^24 library, 2^22 smoothed, 2^22 with model-noise weights); leg diffusion (fwd_legdiff.png) if adopted.
+6 mm fit (run_static6.bat); 10.5 with the 2^22 smoothed fits (_n26w200) and, if run, the 2^24 unsmoothed ones (_n26L24p); leg diffusion (fwd_legdiff.png) if adopted.
