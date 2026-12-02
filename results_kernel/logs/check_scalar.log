@@ -1,0 +1,2 @@
+c_b = 0.11118 /um^2, d_b = 0.013324 /um^4, mus = 0.035 /um, nleg = 8
+scalar_moments in 60 s; max relative difference to results_kernel/kc_n26_moments.npz: S0 0.0e+00, SQ_true 0.0e+00, SR_true 0.0e+00

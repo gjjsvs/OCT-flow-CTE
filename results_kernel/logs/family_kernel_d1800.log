@@ -1,0 +1,6 @@
+c_b = 0.11118 /um^2, d_b = 0.013324 /um^4, mus = 0.035 /um, nleg = 8
+  block 1/77: 9 s
+  block 21/77: 274 s
+  block 41/77: 483 s
+  block 61/77: 685 s
+family kernel (walls at 0 and 1800 um) in 867 s -> results_kernel/kc_n26_fam_d1800_moments.npz; check, D = 2 mm basis against the spline kernel: max relative difference 1.2e-13, S0 0.0e+00

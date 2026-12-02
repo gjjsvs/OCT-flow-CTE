@@ -1,0 +1,38 @@
+mc_skew, kappa from true, gates to 3 mm, walls assumed at 0 and 2 mm, 3 outer iterations of kappa per K; kappa at 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3 mm: +0.032 +0.049 +0.043 +0.016 +0.013 +0.062 +0.043 +0.002 -0.042 -0.007 +0.049
+    projection on the splines: family basis 1.3e-15 1.2e-15 1.6e-04 7.5e-04, true profile 1.5e-15 of v_max (max)
+    K = 1, outer 0: chi2/n 27.548, error -16.2 / -2.8 / +30.5 / +29.7, a = 5169, 3 LM iterations
+      kappa at the estimate (351 s; max change 0.001): +0.032 +0.050 +0.044 +0.016 +0.013 +0.062 +0.043 +0.002 -0.042 -0.007 +0.049
+    K = 1, outer 1: chi2/n 27.553, error -16.2 / -2.8 / +30.5 / +29.7, a = 5169, 1 LM iterations
+      kappa at the estimate (138 s; max change 0.000): +0.032 +0.050 +0.044 +0.016 +0.013 +0.062 +0.043 +0.002 -0.042 -0.007 +0.049
+    K = 1, outer 2: chi2/n 27.553, error -16.2 / -2.8 / +30.5 / +29.7, a = 5169, 1 LM iterations
+      kappa at the estimate (133 s; max change 0.000): +0.032 +0.050 +0.044 +0.016 +0.013 +0.062 +0.043 +0.002 -0.042 -0.007 +0.049
+    K = 1, outer 3: chi2/n 27.553, error -16.2 / -2.8 / +30.5 / +29.7, a = 5169, 1 LM iterations
+K = 1: chi2/n 27.553 (true profile 3.412); a = 5169 um/s; v_mean 3446 +- 12 (true 2954), v_max 5169 +- 18 (true 5000), s -0.000 +- 0.000 (true +0.800), peak at 1000 um (true 704); 1232 s, 42 evaluations
+    error % of v_max median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -16.2 (14.7), -2.8 (9.2), +30.5 (29.9), +29.7 (28.4); at 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 1.9 mm: -16.8 -15.5 -2.8 +14.8 +30.5 +37.7 +29.7 +14.9; formal sigma_v max per band: 0.3 / 0.4 / 0.4 / 0.3
+    K = 2, outer 0: chi2/n 2.179, error -2.0 / -2.6 / -0.9 / +0.3, a = 4337 -3362, 6 LM iterations
+      kappa at the estimate (155 s; max change 0.196): +0.082 +0.099 +0.225 +0.115 +0.032 +0.035 +0.047 +0.022 -0.012 +0.026 +0.108
+    K = 2, outer 1: chi2/n 3.432, error -1.9 / +0.8 / +6.3 / +5.5, a = 4622 -2960, 6 LM iterations
+      kappa at the estimate (160 s; max change 0.031): +0.074 +0.089 +0.195 +0.105 +0.039 +0.041 +0.049 +0.023 -0.016 +0.024 +0.105
+    K = 2, outer 2: chi2/n 2.759, error -1.9 / +0.4 / +5.3 / +4.8, a = 4585 -3024, 3 LM iterations
+      kappa at the estimate (170 s; max change 0.005): +0.075 +0.091 +0.199 +0.107 +0.038 +0.040 +0.049 +0.023 -0.016 +0.024 +0.106
+    K = 2, outer 3: chi2/n 2.842, error -1.9 / +0.5 / +5.5 / +4.9, a = 4592 -3011, 2 LM iterations
+K = 2: chi2/n 2.842 (true profile 3.412); a = 4592 -3011 um/s; v_mean 3061 +- 10 (true 2954), v_max 5011 +- 7 (true 5000), s +0.656 +- 0.011 (true +0.800), peak at 739 um (true 704); 1481 s, 69 evaluations
+    error % of v_max median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: -1.9 (1.8), +0.5 (1.6), +5.5 (5.4), +4.9 (4.7); at 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 1.9 mm: -2.1 -1.6 +0.5 +3.2 +5.5 +6.4 +4.9 +2.4; formal sigma_v max per band: 0.2 / 0.3 / 0.5 / 0.5
+    K = 3, outer 0: chi2/n 2.202, error -0.0 / +2.8 / +14.4 / +16.1, a = 4834 -2312 909, 4 LM iterations
+      kappa at the estimate (131 s; max change 0.024): +0.081 +0.092 +0.200 +0.108 +0.052 +0.064 +0.062 +0.028 -0.015 +0.024 +0.089
+    K = 3, outer 1: chi2/n 2.186, error +0.1 / +3.0 / +14.0 / +15.4, a = 4830 -2368 860, 2 LM iterations
+      kappa at the estimate (113 s; max change 0.002): +0.081 +0.092 +0.200 +0.109 +0.051 +0.062 +0.061 +0.027 -0.015 +0.024 +0.091
+    K = 3, outer 2: chi2/n 2.195, error +0.1 / +3.0 / +14.1 / +15.5, a = 4831 -2362 865, 2 LM iterations
+      kappa at the estimate (109 s; max change 0.000): +0.081 +0.092 +0.200 +0.108 +0.051 +0.062 +0.061 +0.027 -0.015 +0.024 +0.090
+    K = 3, outer 3: chi2/n 2.193, error +0.1 / +3.0 / +14.1 / +15.5, a = 4831 -2362 865, 1 LM iterations
+K = 3: chi2/n 2.193 (true profile 3.412); a = 4831 -2362 865 um/s; v_mean 3336 +- 20 (true 2954), v_max 5134 +- 9 (true 5000), s +0.489 +- 0.015 (true +0.800), peak at 760 um (true 704); 1081 s, 50 evaluations
+    error % of v_max median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +0.1 (0.1), +3.0 (4.1), +14.1 (14.1), +15.5 (14.4); at 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 1.9 mm: -0.0 +0.4 +3.0 +8.0 +14.1 +18.1 +15.5 +8.2; formal sigma_v max per band: 0.2 / 0.4 / 0.9 / 0.9
+    K = 4, outer 0: chi2/n 2.192, error +0.0 / +2.9 / +13.5 / +15.5, a = 4814 -2412 886 85, 2 LM iterations
+      kappa at the estimate (134 s; max change 0.001): +0.081 +0.092 +0.201 +0.109 +0.051 +0.061 +0.060 +0.027 -0.015 +0.023 +0.090
+    K = 4, outer 1: chi2/n 2.204, error +0.0 / +2.9 / +13.7 / +15.6, a = 4818 -2397 895 84, 2 LM iterations
+      kappa at the estimate (122 s; max change 0.000): +0.081 +0.092 +0.201 +0.109 +0.051 +0.062 +0.060 +0.027 -0.015 +0.023 +0.090
+    K = 4, outer 2: chi2/n 2.198, error +0.0 / +2.9 / +13.7 / +15.6, a = 4817 -2398 894 83, 1 LM iterations
+      kappa at the estimate (183 s; max change 0.000): +0.081 +0.092 +0.201 +0.109 +0.051 +0.062 +0.060 +0.027 -0.015 +0.023 +0.090
+    K = 4, outer 3: chi2/n 2.198, error +0.0 / +2.9 / +13.7 / +15.6, a = 4817 -2398 894 83, 1 LM iterations
+K = 4: chi2/n 2.198 (true profile 3.412); a = 4817 -2398 894 83 um/s; v_mean 3331 +- 23 (true 2954), v_max 5130 +- 11 (true 5000), s +0.498 +- 0.022 (true +0.800), peak at 757 um (true 704); 1380 s, 48 evaluations
+    error % of v_max median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +0.0 (0.1), +2.9 (3.9), +13.7 (13.8), +15.6 (14.4); at 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 1.9 mm: -0.0 +0.4 +2.9 +7.7 +13.7 +17.9 +15.6 +8.4; formal sigma_v max per band: 0.2 / 0.6 / 1.1 / 1.1

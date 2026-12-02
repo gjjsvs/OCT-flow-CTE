@@ -15,6 +15,7 @@ create a blob from the returned id, replace the image block, update the caption 
 | 10.6 model-C fits of the 12 mm MC run, gates to 6 mm (unsmoothed, smoothed) and 3 mm smoothed (2 Dec 14:00, asked by Gijs) | 10 | results_modelC/fits/invert_c_mc6.png | 5a2d16fdfa0e7b3a6a272482d0420bd2 | blob/e60e63c1-389e |
 | 12.1 Doppler-variance kernel of model C: closure error, kernel fits, Fisher rate changes (2 Dec 14:30) | 12 | results_kernel/kernel_test.png | f757c4da7a9a981403504ac96100647d | blob/8f8e0515-3278 |
 | 12.2 Parametric profiles with the kernel model, K = 1..4, exact-model and MC data (2 Dec 18:00) | 12 | results_kernel/param/kernel_param.png | e927fa082da0ddf2764e2ff55989f0e1 | blob/f6fe7a12-b181 |
+| 12.3 Parametric profiles: kappa iterated at the estimate; profiles outside the family and wrong walls (2 Dec 21:30) | 12 | results_kernel/param/kernel_param2.png | 21e06c87c91bf08cd912d72bfff55b20 | blob/648627f7-7d57 |
 
 To be replaced or added when the queued runs finish (9.2 replaced 1 Dec 14:05; the preliminary asset 12f88bb4... is no longer used): 10.3 with the static
 6 mm fit (run_static6.bat); 10.5 or a new figure with the seed ensemble (_n26w200s4 ... s7); leg diffusion (fwd_legdiff.png) if adopted.
