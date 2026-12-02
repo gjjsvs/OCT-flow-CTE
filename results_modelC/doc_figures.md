@@ -12,6 +12,7 @@ create a blob from the returned id, replace the image block, update the caption 
 | 10.3 matched / static / skew, EHF start and generic start (replaced 1 Dec 20:00; was invert_c_static_retry.png, asset 8a4e454a..., blob/cdc6f0f0-1e85) | 10 | results_modelC/fits/invert_c_generic_cases.png | aab4e6c53500416904cc43ba9cab4d9c | blob/14f3d4ba-f0ef |
 | 10.4 skewed profile and 1 mm tube | 10 | results_modelC/fits/invert_c_cases_deep.png | 0b8954223817e8a5805a6e91c0ffe68c | blob/31fc8537-27fe |
 | 10.5 chain-noise remedies, exact-model test and MC data (replaced 2 Dec 10:30 with the 2^22 smoothed fits added; was asset f5950385..., blob/5520843a-6aa7) | 10 | results_modelC/fits/noise_remedies.png | 29dde25263afbd595d4300896711704b | blob/8058ae68-fddc |
+| 10.6 model-C fits of the 12 mm MC run, gates to 6 mm (unsmoothed, smoothed) and 3 mm smoothed (2 Dec 14:00, asked by Gijs) | 10 | results_modelC/fits/invert_c_mc6.png | 5a2d16fdfa0e7b3a6a272482d0420bd2 | blob/e60e63c1-389e |
 
 To be replaced or added when the queued runs finish (9.2 replaced 1 Dec 14:05; the preliminary asset 12f88bb4... is no longer used): 10.3 with the static
-6 mm fit (run_static6.bat); 10.5 or a new figure with the seed ensemble (_n26w200s4 ... s7) and the 6 mm smoothed MC fit; leg diffusion (fwd_legdiff.png) if adopted.
+6 mm fit (run_static6.bat); 10.5 or a new figure with the seed ensemble (_n26w200s4 ... s7); leg diffusion (fwd_legdiff.png) if adopted.

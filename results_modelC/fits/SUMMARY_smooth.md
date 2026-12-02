@@ -283,7 +283,13 @@ On MC data the smoothed 2^22 fit lies between the unsmoothed one (+38.8 (46.8) a
 libraries share the seed-2 chains, so the difference between them is library noise; the pattern (dip near 1.1 mm,
 overshoot near the far wall) is common to all MC fits. The seed ensemble will show how much of it is chain noise.
 
-The MC fit with gates to 6 mm (`..._z6000_n26w200`) started at 10:09 on 2 Dec.
+MC data, gates to 6 mm, smoothed model (`invc_blood_zg6000_cap15_C_th20_z6000_n26w200`, 3.4 h): chi2/n 1.38 (true
+profile, separate run: 3.88); error +0.2 (0.5), +1.1 (1.3), +0.9 (5.2), +13.2 (25.8); sigma_v 0.1 / 0.2 / 0.3 / 0.6.
+Per outer iteration at 1-1.5 / 1.5-2 mm: +4.3 / +25.1, +2.6 / +18.1, +0.9 / +13.2. The unsmoothed 6 mm fit (`_n26`) gave
+-1.3 (3.7) / +46.9 (51.7). At single depths 0.75 / 1.0 / 1.125 / 1.25 / 1.375 / 1.5 / 1.625 / 1.75 / 1.875 / 1.95 mm:
++0.8 -2.3 -4.7 +0.9 +5.8 +10.7 +13.0 +9.1 +42.6 +45.5 (unsmoothed: -0.1 +2.8 -3.7 -2.6 +0.5 +11.8 +32.5 +52.8 +78.7
++59.5). The best MC fit so far to 1.75 mm; the last 150 um still overshoot by more than 40 %, and the true profile is
+rejected by about 7800 in chi2 over 3120 points (physics error of model C against the MC, as at 3 mm).
 
 Queued after them (agreed with Gijs, 2 Dec): `run_seed_ensemble.bat`, the same smoothed exact-model test with
 independent chain seeds 4-7 (each with its own 2^22-chain library and control-variate runs; labels `_n26w200s4` ...
