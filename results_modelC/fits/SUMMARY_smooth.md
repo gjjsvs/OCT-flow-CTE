@@ -267,6 +267,12 @@ through the seed-2 control-variate chains. The library size is not what limits t
 
 The two MC-data runs below are still running (2 Dec, 07:45).
 
+Queued after them (agreed with Gijs, 2 Dec): `run_seed_ensemble.bat`, the same smoothed exact-model test with
+independent chain seeds 4-7 (each with its own 2^22-chain library and control-variate runs; labels `_n26w200s4` ...
+`_n26w200s7`; specs `results_modelC/ens_synth_w200_s*.json`), about 11 h. With the seed-2 fit above it gives five
+members: their spread is the chain-noise error of the retrieved profile, and it shows whether the dip at 1.1-1.4 mm
+belongs to seed 2 or to the method.
+
 Order on the GPU from 1 Dec 2026: static retry, leg-diffusion forward test, `run_lib24.bat` (2^24-chain
 library; exact-model test and MC data, gates to 3 mm, smoothed), then the three runs below with the 2^22-chain
 library, which serve as the comparison for the library size. `run_lib24_plain.bat` (2^24 library, unsmoothed) was
