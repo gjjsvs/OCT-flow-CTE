@@ -1,0 +1,44 @@
+kappa(Z_g) from the mcfit profile at 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3 mm: +0.023 +0.045 +0.039 +0.030 +0.038 +0.056 +0.050 +0.002 -0.052 -0.037 +0.018
+    LM it 0: chi2 13565.8, mu 3.3e-03, 97 s
+    LM it 1: chi2 5337.1, mu 1.1e-03, 99 s
+    LM it 2: chi2 2613.1, mu 3.7e-04, 97 s
+    LM it 3: chi2 2304.2, mu 5.1e-01, 159 s
+    LM it 4: chi2 2147.6, mu 1.7e-01, 88 s
+    LM it 5: chi2 2108.1, mu 5.6e-02, 90 s
+    LM it 6: chi2 1951.6, mu 3.0e-01, 98 s
+    LM it 7: chi2 1922.0, mu 1.6e+00, 97 s
+    LM it 8: chi2 1912.1, mu 2.1e+00, 88 s
+    LM it 9: chi2 1906.6, mu 7.1e-01, 81 s
+    LM it 10: chi2 1900.1, mu 9.5e-01, 69 s
+    LM it 11: chi2 1896.2, mu 1.3e+00, 49 s
+    LM it 12: chi2 1891.7, mu 1.7e+00, 44 s
+    LM it 13: chi2 1891.1, mu 5.6e-01, 40 s
+    LM it 14: chi2 1890.0, mu 7.5e-01, 44 s
+    LM it 15: chi2 1887.2, mu 1.0e+00, 46 s
+    LM it 16: chi2 1883.2, mu 1.3e+00, 53 s
+    LM it 17: chi2 1882.1, mu 1.8e+00, 48 s
+    LM it 18: chi2 1881.0, mu 5.9e-01, 44 s
+    LM it 19: chi2 1879.6, mu 3.2e+00, 53 s
+    LM it 20: chi2 1878.7, mu 1.1e+00, 44 s
+    LM it 21: chi2 1877.7, mu 3.5e-01, 44 s
+    LM it 22: chi2 1876.2, mu 1.9e+00, 52 s
+    LM it 23: chi2 1875.6, mu 6.2e-01, 44 s
+    LM it 24: chi2 1874.9, mu 3.3e+00, 40 s
+    LM it 25: chi2 1874.4, mu 1.1e+00, 33 s
+    LM it 26: chi2 1873.6, mu 3.7e-01, 33 s
+    LM it 27: chi2 1872.9, mu 2.0e+00, 39 s
+    LM it 28: chi2 1872.4, mu 6.6e-01, 33 s
+    LM it 29: chi2 1872.3, mu 8.7e-01, 36 s
+    LM it 30: chi2 1871.8, mu 1.2e+00, 36 s
+    LM it 31: chi2 1871.4, mu 1.6e+00, 36 s
+    LM it 32: chi2 1871.1, mu 2.1e+00, 36 s
+    LM it 33: chi2 1870.7, mu 6.9e-01, 33 s
+    LM it 34: chi2 1869.9, mu 2.3e-01, 33 s
+    LM it 35: chi2 1869.6, mu 1.2e+00, 39 s
+    LM it 36: chi2 1869.2, mu 1.6e+00, 36 s
+    LM it 37: chi2 1869.0, mu 5.5e-01, 33 s
+    LM it 38: chi2 1868.6, mu 2.9e+00, 39 s
+    LM it 39: chi2 1868.4, mu 9.7e-01, 33 s
+kernel fit mc_pade_z2500: chi2/n 1.437 (true profile 2.575); error % of vmax median (rms) 0-0.5/0.5-1/1-1.5/1.5-2 mm: +0.1 (0.3), +1.0 (2.4), +9.2 (11.7), +43.9 (50.5); 2248 s; 558 evaluations
+v_est - v_true (% of v_max) at 0.75, 1, 1.125, 1.25, 1.375, 1.5, 1.625, 1.75, 1.875, 1.95 mm: +2.0 -2.4 +3.1 +9.2 +15.2 +22.6 +33.0 +48.9 +76.7 +59.2
+formal sigma_v (% of v_max) per band: 0.1 / 0.3 / 1.2 / 22.2
