@@ -265,7 +265,7 @@ Kernel from the static model-C library (`results_modelC/case_static`, 2^22 chain
 `kernel_closure.py --case static --moments` -> `results_kernel/kc_n26_static_moments.npz`, 73 blocks in 680 s, identity
 check 1.6e-12); Delta, reference kappa and W0 from the static model-C runs; n = 1 EHF in the 3 mm medium. kappa from
 the true profile as reference, then iterated at the estimate (`--kappa ref --outer 3`). Logs
-`logs/fitp_static_mc_true_ref_z{3000,2000}_o3.log`.
+`logs/fitp_static_mc_true_ref_z{3000,2000}_o3.log`; figure `kernel_param_static.png` (`plot_kernel_param_static.py`).
 
 | gates to | K | chi2/n (true profile) | 0-0.5 mm | 0.5-1 mm | 1-1.5 mm | 1.5-2 mm | v_max (true 5000 um/s) | s (true 0) |
 |---|---|---|---|---|---|---|---|---|
@@ -326,6 +326,7 @@ python kernel_closure.py --basis-dfit 1800                      (kernel in the f
 python param_misspec_check.py --threads 6                        -> misspec_check.md / .npz
 python plot_kernel_param.py    -> kernel_param.png
 python plot_kernel_param2.py   -> kernel_param2.png
+python plot_kernel_param_static.py -> kernel_param_static.png
 ```
 CPU, 7 jobs in parallel: 14 fits (K = 1..4 each) in 50 min; Fisher 1 min. With `--outer 3`: 4-6 parallel jobs (2-3
 threads each), 1-2 h per data set (kappa costs 1-3 min per update).
