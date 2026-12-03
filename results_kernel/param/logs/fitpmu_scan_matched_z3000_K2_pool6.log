@@ -1,0 +1,9 @@
+matched data, gates to 3 mm, N_a = 2, mu grid [np.float64(35.0)] x [np.float64(0.0), np.float64(8.75), np.float64(17.5), np.float64(26.25), np.float64(35.0)] /mm, start mu = (35, 26.25) (mu_1 fixed), truth (35, 0) /mm; gate bins below 1990 um pooled with results_modelC/deep_blood/paths/paths_blood_th20_n26.npz, results_modelC/deep_blood/paths/paths_blood_th20_n26s4.npz, results_modelC/deep_blood/paths/paths_blood_th20_n26s5.npz, results_modelC/deep_blood/paths/paths_blood_th20_n26s6.npz, results_modelC/deep_blood/paths/paths_blood_th20_n26s7.npz
+    true profile and true mu: chi2/n 3.822 (kappa from the model-C estimate, interpolated in mu)
+    profile chi2 over mu_2 (mu_1 = 35/mm), start a = 4956 -137; kappa at the estimate, two passes
+    mu_2 =  0.00: chi2/n 2.0239 (chi2 3157.3), a = 4957 -134, error +0.4 / -0.2 / -1.4 / -1.3; Fisher sigma(mu_2) 1.5/mm (x sqrt(chi2/n): 2.1); 852 s
+    mu_2 =  8.75: chi2/n 2.1601 (chi2 3369.7), a = 4949 -145, error +0.4 / -0.3 / -1.6 / -1.4; Fisher sigma(mu_2) 1.6/mm (x sqrt(chi2/n): 2.3); 1540 s
+    mu_2 = 17.50: chi2/n 2.3294 (chi2 3633.9), a = 4941 -158, error +0.4 / -0.4 / -1.8 / -1.5; Fisher sigma(mu_2) 1.4/mm (x sqrt(chi2/n): 2.2); 2233 s
+    mu_2 = 26.25: chi2/n 2.5726 (chi2 4013.2), a = 4933 -174, error +0.5 / -0.4 / -2.1 / -1.7; Fisher sigma(mu_2) 0.9/mm (x sqrt(chi2/n): 1.5); 2919 s
+    mu_2 = 35.00: chi2/n 3.0299 (chi2 4726.7), a = 4920 -200, error +0.5 / -0.6 / -2.4 / -2.0; Fisher sigma(mu_2) 0.6/mm (x sqrt(chi2/n): 1.1); 3621 s
+    Delta chi2 against the minimum over the scan: 0: 0.0 8.75: 212.4 17.5: 476.6 26.25: 855.9 35: 1569.4

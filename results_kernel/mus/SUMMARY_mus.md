@@ -72,3 +72,42 @@ static fit at shallow gates, is answered by the geometry above as far as the ker
     python validate_kernel_mus.py            # full (about 1 h CPU); --reuse loads the saved moments (a few minutes)
     python kernel_mus.py ...                 # see its docstring; grid: results_kernel/kc_n26_static_mu35_*_moments.npz
     python kernel_closure.py --moments --lib results_modelC/deep_blood/paths/paths_blood_th20_n26s<s>.npz --out results_kernel/kc_n26s<s>
+
+## First mu_2 fits (3 Dec 2026, evening)
+
+`kernel_param_mu.py --pool`, MC data with gates to 3 mm, N_a = 2, mu_1 fixed at 35/mm, mu_2 free (grid 0-35/mm),
+kappa iterated at the estimate. The first run clamped mu_2 at 0 inside the model; both data sets went below 0 in the
+first pass (static data -0.71, matched data -3.52/mm) and stayed in the flat region (singular covariance, no result
+saved; logs `results_kernel/param/logs/fitpmu_*_pool6_run1_clamp.log`). mu_2 now enters as |x|. Instead of the fit,
+a profile chi2 over mu_2 (`--scan-mu2`: profile refitted at each value, kappa at the estimate, Fisher sigma of mu_2):
+
+| mu_2 (1/mm) | 0 | 8.75 | 17.5 | 26.25 | 35 |
+|---|---|---|---|---|---|
+| static data (true 35): chi2/n | 2.013 | 2.117 | 2.272 | 2.544 | 3.073 |
+| matched data (true 0): chi2/n | 2.024 | 2.160 | 2.329 | 2.573 | 3.030 |
+| static data: K = 2 error 1-1.5 / 1.5-2 mm | -1.5 / -1.3 | -1.7 / -1.4 | -1.9 / -1.6 | -2.2 / -1.8 | -2.6 / -2.2 |
+
+(n = 1560 points; Delta chi2 at 35/mm against 0: 1653 for the static data, 1569 for the matched data. Fisher sigma of
+mu_2 0.6-1.6/mm.) Both data sets prefer mu_2 = 0, with practically the same curve: the model's mu_2 response is not
+what distinguishes the two data sets. Per gate (scratch analysis at the scan's estimates):
+
+1. The MC data hardly see the backdrop at these gates: the 1/e rates of the static and matched data agree within 2 %
+   to 2.85 mm; only at 2.9-3.0 mm does the static backdrop make the decorrelation about 3.5 % faster.
+2. The model reacts earlier and more strongly: mu_2 = 35 against 0 makes it decorrelate about 5 % faster already at
+   2.5-2.8 mm (paths to the static blood cross the whole channel in their dressed in and out legs), and the kappa of the
+   Pade closure changes by 0.02-0.04 there.
+3. The model decorrelates too fast at depth even at mu_2 = 0: 3-6 % above both data sets at 2.2-2.9 mm. mu_2 = 0 is
+   therefore the least wrong value for both data sets.
+4. Of the chi2 difference between 35 and 0/mm (static data), 1158 is at the 2.5-3 mm gates; 415 at gates shallower than
+   1.5 mm, which mu_2 cannot reach in the model: the profile shifts (a = 4956, -137 at 0; 4913, -214 at 35 um/s) to
+   absorb the deep misfit and pays for it there.
+
+So, with gates to 3 mm, the fit of mu_2 is decided by model error at 2.2-3 mm, and the data themselves carry little
+information on mu_2 there (point 1). Open: whether that model error is the single static library's chain noise at 2-3
+mm (the five static libraries of seeds 8-12, queued tonight, decide it) or model C's physics for paths that reach below
+the channel (model C at the true profile with the static backdrop also decorrelates faster than the MC there, rate data
+/ model 0.85-0.99 at 1.95-2.95 mm; SUMMARY_param.md). The data become informative on mu_2 at deeper gates (the MC data
+go to 6 mm); that needs static libraries with the medium to 6 mm.
+
+Reproduce:
+    python kernel_param_mu.py --data static|matched --K 2 --fix-mu1 --pool --tag pool6 --scan-mu2 0,8.75,17.5,26.25,35

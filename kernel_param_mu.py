@@ -11,7 +11,10 @@ Model: kernel_analyse.KernelModel (Pade closure, smoothed over gates as the fits
              correction Delta of the static model-C fit scaled the same way;
   kappa      first pass: from the moments of the static model-C fit's estimate ('mcfit'), interpolated in mu; outer
              iterations: the library's scalar moments at the estimate (profile and mu), held fixed during each LM pass.
-mu is fitted in units of 0.01/mm internally (finite-difference step 0.2/mm); mu_2 is kept >= 0 (0: matched bottom).
+mu is fitted in units of 0.01/mm internally (finite-difference step 0.2/mm); mu_2 enters as |x| (0: matched bottom).
+The first run (3 Dec) clamped mu_2 at 0 instead: both data sets went below 0 in the first pass and stayed there (flat chi2,
+singular covariance). --scan-mu2 v1,v2,..: profile chi2 over mu_2 instead (profile refitted at each value, kappa at the
+estimate, Fisher sigma of mu_2) -> fitpmu_scan_<data>_z<zfit>_K<K>[_<tag>].npz.
 --data static   : MC data, static bottom (35/mm below the channel; results_mcG12_cases)
        matched  : MC data, matched bottom (non-scattering below: mu_2 = 0; results_mcG12)
        musb17.5 : MC data, static bottom with half mu_s (run_mc_xprof.bat)
@@ -109,7 +112,7 @@ class MuFit(KP.ParamFit):
     def split(self, x):
         x = np.asarray(x, float); a = x[:self.K]
         m1 = self.m1_fixed if self.fix_mu1 else x[self.K] / MSCALE
-        m2 = x[-1] / MSCALE
+        m2 = abs(x[-1]) / MSCALE        # reflection at 0 (the first version clamped at 0: flat below, the fit stuck there)
         return a, m1, m2
 
     def g(self, x, base=None, col=None):
@@ -146,6 +149,36 @@ def kappa_at(P, S, vfun, m1, m2, bins, sm, pool=None):
     return 4 * (rk - mk ** 2 / 8) / mk ** 2
 
 
+def scan_mu2(a, KMd, gd, sig, sel, n, vt, bins, sm, Sm, log):
+    """Profile chi2 over mu_2 (mu_1 = 35/mm): at each value the profile refitted with kappa at the estimate (two passes),
+    and the Fisher sigma of mu_2 there (profile and mu_2 free, data noise; also scaled by chi2/n when above 1)."""
+    S = KC.setup(); P = KC.load_lib(argparse.Namespace(lib=LIBD, half=-1))
+    pool = (Sm, [KC.load_lib(argparse.Namespace(lib=f, half=-1)) for f in POOL_LIB]) if a.pool else None
+    c = np.array([float(v) for v in a.scan_start.split(',')])[:a.K]
+    Fp = KP.ParamFit(KMd, gd, sig, a.K); Fp.sel = sel
+    R = {k: [] for k in ('m2', 'chi2', 'a', 'bands', 's_m2', 'kappa')}; t0 = time.time()
+    log(f'    profile chi2 over mu_2 (mu_1 = 35/mm), start a = {" ".join(f"{v:.0f}" for v in c)}; kappa at the estimate, two passes')
+    for m2 in [float(v) for v in a.scan_mu2.split(',')]:
+        for it in range(2):
+            vl, _ = Fp.vel(c)
+            KMd.kappa_fixed = kappa_at(P, S, KC._layers(KMd.zl, vl), 35.0, m2, bins, sm, pool)
+            KMd.set_mu(35.0, m2); lines = []
+            c, f = Fp.lm(c, maxit=40, log=lines.append)
+        Fm = MuFit(KMd, gd, sig, a.K, True); Fm.m1_fixed = 35.0; Fm.sel = sel
+        J = Fm.jac(np.concatenate([c, [m2 * MSCALE]]))
+        s_m2 = math.sqrt(np.linalg.pinv(J.T @ J)[-1, -1]) / MSCALE
+        vl, _ = Fp.vel(c); be = band_errors(KMd.zl, vl, vt, KP.VMAX, 3000.0)
+        log(f'    mu_2 = {m2:5.2f}: chi2/n {f / n:.4f} (chi2 {f:.1f}), a = {" ".join(f"{v:.0f}" for v in c)}, error '
+            + ' / '.join(f'{b[0]:+.1f}' for b in be) + f'; Fisher sigma(mu_2) {s_m2:.1f}/mm (x sqrt(chi2/n): '
+            f'{s_m2 * math.sqrt(max(f / n, 1.0)):.1f}); {time.time() - t0:.0f} s')
+        for k, v in zip(R, (m2, f, c.copy(), np.array(be), s_m2, KMd.kappa_fixed)):
+            R[k].append(v)
+    ch = np.array(R['chi2'])
+    log('    Delta chi2 against the minimum over the scan: ' + ' '.join(f'{m:g}: {x:.1f}' for m, x in zip(R['m2'], ch - ch.min())))
+    tag = f'fitpmu_scan_{a.data}_z{int(a.zfit)}_K{a.K}' + (f'_{a.tag}' if a.tag else '')
+    np.savez(f'{KP.OUTD}/{tag}.npz', n=n, mu_true=np.array(TRUE_MU[a.data]), **{k: np.array(v) for k, v in R.items()})
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--data', required=True, choices=tuple(DATA))
@@ -158,6 +191,8 @@ def main():
     p.add_argument('--tag', default='')
     p.add_argument('--threads', type=int, default=4)
     p.add_argument('--pool', action='store_true', help='bins below 1.99 mm pooled with the matched seed libraries')
+    p.add_argument('--scan-mu2', default='', help='comma-separated mu_2 (1/mm): profile chi2 instead of the fit (mu_1 = 35)')
+    p.add_argument('--scan-start', default='4956,-137', help='profile parameters to start the scan from')
     a = p.parse_args()
     from concurrent.futures import ThreadPoolExecutor
     IMC.POOL = ThreadPoolExecutor(a.threads)
@@ -199,6 +234,9 @@ def main():
         F.m1_fixed = mt[0]
     c2t = float((F.resid_from_g(F.g(xt)[0], xt) ** 2).sum()); F.m1_fixed = m1s
     log(f'    true profile and true mu: chi2/n {c2t / n:.3f} (kappa from the model-C estimate, interpolated in mu)')
+    if a.scan_mu2:
+        assert a.fix_mu1 and float(F.m1_fixed) == 35.0, '--scan-mu2: mu_1 fixed at 35/mm'
+        return scan_mu2(a, KMd, gd, sig, sel, n, vt, bins, sm, Sm if a.pool else None, log)
     P = S = None; khist = []
     t0 = time.time()
     for it in range(a.outer + 1):
@@ -215,7 +253,7 @@ def main():
             log(f'      kappa at the estimate ({time.time() - t1:.0f} s; max change '
                 f'{float(np.max(np.abs(kn - KMd.kappa)[sel])):.3f})')
             KMd.kappa_fixed = kn; khist.append(kn)
-    J = F.jac(x); cov = np.linalg.inv(J.T @ J) * max(f / n, 1.0); sd = np.sqrt(np.diag(cov))
+    J = F.jac(x); cov = np.linalg.pinv(J.T @ J) * max(f / n, 1.0); sd = np.sqrt(np.diag(cov))
     aa, m1, m2 = F.split(x); vl, _ = F.vel(aa); be = band_errors(KMd.zl, vl, vt, KP.VMAX, 3000.0)
     dv = KP.derived(aa, cov[:a.K, :a.K])
     smu = sd[a.K:] / MSCALE
