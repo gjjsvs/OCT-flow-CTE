@@ -33,7 +33,12 @@ Gate: Z_g = (L + l*)/2 (geometric; n cancels). Gaussian source spectrum, FWHM dl
 in n = 1.326). Contributions are tallied on a fine Z_g grid and convolved with this window afterwards (exact).
 
 Bottom of the channel (z > Dch): 'matched'  index-matched, non-scattering: photons are lost;
-                                  'static'   same scattering medium, no motion (v = 0).
+                                  'static'   same scattering medium, no motion (v = 0);
+                                  'static' with mus_bottom: same phase function and refractive index, scattering
+                                  coefficient mus_bottom (two-layer free-path sampling; junction density mus(z_j);
+                                  junction (track) estimator only; added 3 Dec 2026, asked by Gijs).
+Flow profile in the channel: profile 'poly' (1 - u^2)(1 - skew u), u = 2z/Dch - 1, or the out-of-family test profiles of
+kernel_closure.xprofile ('skewexp', 'blunt3'), all scaled to maximum vmax.
 Paths are stopped when their geometric length exceeds 2 (Zmax + 6 sigma_gate): they can no longer reach any gate.
 
 Diagnostic tallies (weighted by the NEE contribution, per coarse Z_g bin of 20 um):
@@ -70,14 +75,21 @@ class MCG:
 
     def __init__(self, mus, Zp, pf, Dch=2000.0, vmax=5e3, w0=30.0, zf=1000.0, bottom='matched', dlam=0.100,
                  lam0=LAM0, nidx=NIDX, xp=np, hfine=0.5, coarse=20.0, ngroups=8, wide=(30.0, 60.0, 90.0), nwmax=24,
-                 skew=0.0):
+                 skew=0.0, profile='poly', mus_bottom=None):
         assert bottom in ('matched', 'static')
+        assert profile in ('poly', 'skewexp', 'blunt3')
+        assert profile == 'poly' or skew == 0.0
+        assert mus_bottom is None or bottom == 'static'
         self.xp = xp
         self.skew = skew                                   # profile (1 - u^2)(1 - skew u), max vmax (invert_global.vprof)
+        self.profile = profile
         uu = np.linspace(-1, 1, 200001)
         self._vnorm = 1.0 if skew == 0.0 else float(((1 - uu * uu) * (1 - skew * uu)).max())
+        if profile != 'poly':                              # as kernel_closure.xprofile: maximum on 20001 points over [0, Dch]
+            self._vnorm = float(self._xraw(np.linspace(0.0, Dch, 20001), Dch, np).max())
         self.k = 2 * math.pi * nidx / lam0
         self.mus = mus * 1e-3
+        self.mus2 = self.mus if mus_bottom is None else mus_bottom * 1e-3   # below Dch (static bottom only)
         self.Zp = np.asarray(Zp, float)
         self.Dch, self.vmax, self.w0, self.zf, self.bottom = Dch, vmax, w0, zf, bottom
         self.pf = pf
@@ -100,12 +112,42 @@ class MCG:
         self.sth = 1.0 / (self.k * w0)                                         # angular std per axis of the mode
 
     # ------------------------------------------------------------------ medium and mode
+    def _xraw(self, z, D, xp):
+        x = z / D
+        if self.profile == 'skewexp':
+            return (1 - x) * (1 - xp.exp(-x / 0.1))
+        return 1 - xp.abs(2 * x - 1) ** 3                  # blunt3
+
     def v(self, z):
         xp = self.xp
         u = 2 * z / self.Dch - 1
+        if self.profile != 'poly':
+            return xp.where((z > 0) & (z < self.Dch), (self.vmax / self._vnorm) * self._xraw(z, self.Dch, xp), 0.0)
         if self.skew == 0.0:
             return xp.where((z > 0) & (z < self.Dch), self.vmax * (1 - u * u), 0.0)
         return xp.where((z > 0) & (z < self.Dch), (self.vmax / self._vnorm) * (1 - u * u) * (1 - self.skew * u), 0.0)
+
+    def _mus_at(self, z):
+        """Scattering coefficient at depth z (1/um); the scalar self.mus for a homogeneous medium (bit-identical)."""
+        if self.mus2 == self.mus:
+            return self.mus
+        return self.xp.where(z < self.Dch, self.mus, self.mus2)
+
+    def _flight(self, rs, z0, sz):
+        """Free path from depth z0 along a direction with z component sz. Homogeneous: -log(1 - xi) / mus (the previous
+        code, same random numbers). Two layers (mus above Dch, mus2 below): optical depth tau = -log(1 - xi); the
+        straight flight crosses the plane z = Dch at most once, so ell = tau / m1 if that stays in the start layer,
+        otherwise d_I + (tau - m1 d_I) / m2 with d_I the distance to the plane (m1, m2: start and other layer)."""
+        xp = self.xp
+        tau = -xp.log(1 - rs.random_sample(len(z0)))
+        if self.mus2 == self.mus:
+            return tau / self.mus
+        up = z0 < self.Dch
+        m1 = xp.where(up, self.mus, self.mus2); m2 = xp.where(up, self.mus2, self.mus)
+        toward = xp.where(up, sz > 0, sz < 0)
+        dI = xp.where(toward, (self.Dch - z0) / xp.where(toward, sz, 1.0), xp.inf)
+        ell = tau / m1
+        return xp.where(toward & (ell > dI), dI + (tau - m1 * xp.where(toward, dI, 0.0)) / m2, ell)
 
     def p_of(self, ct):
         c, p = self._ptab
@@ -150,6 +192,7 @@ class MCG:
 
     # ------------------------------------------------------------------ run
     def run_nee(self, taus, nphot, batch, seed=1, verbose=True):
+        assert self.mus2 == self.mus, 'NEE: homogeneous medium only'
         xp, k = self.xp, self.k
         T = len(taus); TA = xp.asarray(np.asarray(taus, float))
         NG, nf, nc, nzm, nw = self.ngroups, self.nf, self.nc, self.nzm, self.nwmax + 1
@@ -254,7 +297,7 @@ class MCG:
         nb1 = self.nb1
         while R.shape[1] > 0:
             n = R.shape[1]
-            ell = -xp.log(1 - rs.random_sample(n)) / self.mus
+            ell = self._flight(rs, R[2], s[2])
             z0 = R[2]; z1 = z0 + s[2] * ell
             j1 = xp.floor(xp.minimum(z1, self.zjmax) / dzj - u0).astype(xp.int64)
             j1 = xp.minimum(j1, NJ - 1)
@@ -365,18 +408,19 @@ class MCG:
                         pjc = xp.minimum(pj, pcap)
                     else:
                         pjc = pj
+                    if estimator == 'track':
+                        zj = A['z'][ia].astype(xp.float64)    # junction depth: the source piece (cell of size dzj)
+                    musj = self._mus_at(zj)                   # scattering density at the junction (scalar if homogeneous)
                     if estimator == 'track':                  # lengths of the two track pieces in the cell / cell volume
-                        w0_ = A['ell'][ia].astype(xp.float64) * D['ell'][ib_] / dzj * self.mus * cnt[ia] / mpair / area[bins] * self.etendue / B / B
+                        w0_ = A['ell'][ia].astype(xp.float64) * D['ell'][ib_] / dzj * musj * cnt[ia] / mpair / area[bins] * self.etendue / B / B
                     else:                                     # first plane crossings: lengths dzj/|s_z|
                         w0_ = (1 / xp.maximum(xp.abs(da[2]), szmin)) * (1 / xp.maximum(xp.abs(db[2]), szmin)) \
-                            * self.mus * dzj * cnt[ia] / mpair / area[bins] * self.etendue / B / B
+                            * musj * dzj * cnt[ia] / mpair / area[bins] * self.etendue / B / B
                     wgt = w0_ * pjc
                     if cap_deg > 0:
                         jcl = xp.clip(xp.floor(0.5 * (A['L'][ia] + D['L'][ib_]) / self.coarse).astype(xp.int64), 0, nc - 1)
                         _scatter_add(xp, Wcap, jcl, w0_ * (pj - pjc))
                     Zg = 0.5 * (A['L'][ia].astype(xp.float64) + D['L'][ib_])
-                    if estimator == 'track':
-                        zj = A['z'][ia].astype(xp.float64)    # junction depth: the source piece (cell of size dzj)
                     Om = A['Om'][ia].astype(xp.float64) + D['Om'][ib_] + k * (-db[0] - da[0]) * self.v(zj)
                     ok = Zg < self.ztop
                     wgt, Zg, Om, zj = wgt[ok], Zg[ok], Om[ok], zj[ok]
@@ -445,7 +489,7 @@ def _walks_track(self, rs, B, NJ, dzj, u0, hp=2.5, kill_lat=150.0):
     zlim = (NJ + u0) * dzj
     while R.shape[1] > 0:
         n = R.shape[1]
-        ell = -xp.log(1 - rs.random_sample(n)) / self.mus
+        ell = self._flight(rs, R[2], s[2])
         z0 = R[2]; z1 = z0 + s[2] * ell
         a = xp.maximum(z0, zr); b = xp.minimum(z1, zlim)
         szp = xp.maximum(s[2], 1e-12)

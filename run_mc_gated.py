@@ -8,6 +8,8 @@ Source: Gaussian spectrum, FWHM --dlam (um) around 1.31 um -> |gamma_c|^2 FWHM 4
 Bottom: --bottom matched (index-matched, non-scattering) or static (same scattering medium, no motion).
 Channel: --dch (depth, um), --vmax (um/s), --skew (asymmetric profile, invert_global.vprof); tags _D<dch>, _v<mm/s>,
 _skew<s> when not the defaults (2000 um, 5 mm/s, 0).
+--profile skewexp | blunt3: out-of-family test profiles (kernel_closure.xprofile), tag _<profile>; --mus-bottom (1/mm,
+with --bottom static): static bottom with another scattering coefficient, tag _musb<x> (3 Dec 2026, asked by Gijs).
 
 --check: single-scattering limit (PS, mus = 0.05/mm): G(Z,0) against the analytic confocal result and g(tau)
          against the EHF transit decay. Run this first on a new machine/library version.
@@ -34,6 +36,9 @@ p.add_argument('--dlam', type=float, default=0.100)
 p.add_argument('--dch', type=float, default=2000.0, help='channel depth (um); scatterers below follow --bottom')
 p.add_argument('--vmax', type=float, default=5000.0, help='maximum velocity (um/s)')
 p.add_argument('--skew', type=float, default=0.0, help='profile (1 - u^2)(1 - skew u), u = 2z/dch - 1, max vmax')
+p.add_argument('--profile', default='poly', choices=['poly', 'skewexp', 'blunt3'],
+               help='poly: (1 - u^2)(1 - skew u); skewexp, blunt3: kernel_closure.xprofile; all with maximum vmax')
+p.add_argument('--mus-bottom', type=float, default=None, help='scattering coefficient below the channel (1/mm), --bottom static only')
 p.add_argument('--dzj', type=float, default=5.0)
 p.add_argument('--cap-deg', type=float, default=0.0, help='cap the junction phase function at p(cap_deg) for turns below cap_deg (removes spikes; 0 = off)')
 p.add_argument('--zgmax', type=float, default=2000.0, help='deepest gate depth tallied (um); paths up to ~2*zgmax')
@@ -87,16 +92,19 @@ for name in a.media:
     else:
         pf = PF_MIE; mus = float(name[2:]); dz = 10.0
     Zp = np.arange(dz, a.zgmax + 1e-6, dz)
-    tag = name + ('_static' if a.bottom == 'static' else '') + ('_pconst' if a.pconst else '')         + (f'_D{a.dch:g}' if a.dch != 2000.0 else '') + (f'_v{a.vmax / 1000:g}' if a.vmax != 5000.0 else '')         + (f'_skew{a.skew:g}' if a.skew != 0.0 else '')         + (f'_zg{a.zgmax:g}' if a.zgmax != 2000.0 else '') + (f'_cap{a.cap_deg:g}' if a.cap_deg > 0 else '')
-    M = MCG(mus, Zp, pf, Dch=a.dch, vmax=a.vmax, skew=a.skew, bottom=a.bottom, dlam=a.dlam, xp=xp, wide=tuple(a.wide))
+    tag = name + ('_static' if a.bottom == 'static' else '') + ('_pconst' if a.pconst else '')         + (f'_D{a.dch:g}' if a.dch != 2000.0 else '') + (f'_v{a.vmax / 1000:g}' if a.vmax != 5000.0 else '')         + (f'_skew{a.skew:g}' if a.skew != 0.0 else '')         + (f'_{a.profile}' if a.profile != 'poly' else '')         + (f'_musb{a.mus_bottom:g}' if a.mus_bottom is not None else '')         + (f'_zg{a.zgmax:g}' if a.zgmax != 2000.0 else '') + (f'_cap{a.cap_deg:g}' if a.cap_deg > 0 else '')
+    M = MCG(mus, Zp, pf, Dch=a.dch, vmax=a.vmax, skew=a.skew, bottom=a.bottom, dlam=a.dlam, xp=xp, wide=tuple(a.wide),
+            profile=a.profile, mus_bottom=a.mus_bottom)
     if a.pconst:
         pb = float(M.p_of(xp.asarray([-1.0]))[0]); M.p_of = lambda ct: xp.full_like(ct, pb)
-    say(f'{tag}: {pf.name if hasattr(pf, "name") else pf}, mus {mus}/mm, bottom {a.bottom}, gate FWHM {M.fwhm_gate:.2f} um, '
+    say(f'{tag}: {pf.name if hasattr(pf, "name") else pf}, mus {mus}/mm, bottom {a.bottom}'
+        + (f' (mus {a.mus_bottom}/mm)' if a.mus_bottom is not None else '') + f', profile {a.profile}, gate FWHM {M.fwhm_gate:.2f} um, '
         f'{a.nphot} walk pairs, batch {a.batch}')
     t0 = time.time()
     o = M.run(TAUS, a.nphot, a.batch, seed=a.seed + 17 * len(tag) + int(mus), dzj=a.dzj, verbose=True, cap_deg=a.cap_deg)
     o.update(seconds=time.time() - t0, nphot=a.nphot, mus=mus, pf=getattr(pf, 'name', ''), w0=M.w0, zf=M.zf,
-             Dch=M.Dch, vmax=M.vmax, skew=M.skew, bottom=a.bottom, dlam=a.dlam, gk_alpha=a.gk_alpha if name == 'blood' else np.nan)
+             Dch=M.Dch, vmax=M.vmax, skew=M.skew, profile=a.profile, mus_bottom=np.nan if a.mus_bottom is None else a.mus_bottom,
+             bottom=a.bottom, dlam=a.dlam, gk_alpha=a.gk_alpha if name == 'blood' else np.nan)
     f = os.path.join(a.out, f'mcC_GX_{tag}.npz'); np.savez(f, **o)
     rel = o['sigG'][:, 0].real / np.maximum(o['P0'], 1e-300)
     say(f'  done in {o["seconds"]:.0f} s -> {f}; first crossings per walk {o["crossings_per_walk"].mean():.0f}, '

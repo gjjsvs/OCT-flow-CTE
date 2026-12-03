@@ -1,0 +1,15 @@
+PASS defaults bit-identical (matched): max |dG| 0, G(Z,0) at 1 mm 4.536e-11 (4 s)
+PASS defaults bit-identical (static): max |dG| 0, G(Z,0) at 1 mm 4.536e-11 (6 s)
+PASS profile skewexp: max |v_MC - v_xprofile| 9.1e-13 um/s; max v 5000.00 um/s, at z = 435 um
+PASS profile blunt3: max |v_MC - v_xprofile| 0 um/s; max v 5000.00 um/s, at z = 1000 um
+PASS flight z0 1980 sz +0.8 -> 1995: P 0.51911 analytic 0.51879 (+-0.00035); homogeneous mus would give 0.51879
+PASS flight z0 1980 sz +0.8 -> 2010: P 0.33541 analytic 0.33496 (+-0.00033); homogeneous mus would give 0.26915
+PASS flight z0 1980 sz +0.8 -> 2040: P 0.17433 analytic 0.17377 (+-0.00027); homogeneous mus would give 0.07244
+PASS flight z0 1980 sz +0.8 -> 2080: P 0.07271 analytic 0.07244 (+-0.00018); homogeneous mus would give 0.01259
+PASS flight z0 2040 sz -0.6 -> 2010: P 0.41748 analytic 0.41686 (+-0.00035); homogeneous mus would give 0.17377
+PASS flight z0 2040 sz -0.6 -> 1995: P 0.23308 analytic 0.23262 (+-0.00030); homogeneous mus would give 0.07244
+PASS flight z0 2040 sz -0.6 -> 1985: P 0.12968 analytic 0.12981 (+-0.00024); homogeneous mus would give 0.04042
+PASS flight z0 2040 sz -0.6 -> 1970: P 0.05402 analytic 0.05411 (+-0.00016); homogeneous mus would give 0.01685
+PASS two-layer branch, mus2 = mus: max |dG| / max |G| 3.3e-17
+PASS single scattering, two layers: MC / analytic 1.043 0.980 1.010 0.993 0.997 (+-0.029 0.022 0.020 0.021 0.020) at Z = 300 700 1300 1700 2100 um, bottom of the upper layer at 1000 um (149 s)
+ALL PASS
