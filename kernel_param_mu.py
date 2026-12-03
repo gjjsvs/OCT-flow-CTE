@@ -25,6 +25,10 @@ estimate, Fisher sigma of mu_2) -> fitpmu_scan_<data>_z<zfit>_K<K>[_<tag>].npz.
            only: a path reaching below the channel has Z_g >= 2 mm, so at shallower gates the moments depend on neither mu_2 nor
            the backdrop (validate_kernel_mus.py (5): the static library alone is 31 % high in <Q> at 1.5-2 mm, one chain).
            The first-pass kappa stays the static library's ('mcfit' names another profile in the matched files).
+--pool-static: the static library pooled at every gate bin with the five static libraries of seeds 8-12 (same backdrop;
+           run_lib_static_seeds.bat; grid moments by kernel_mus.py --lib <library> --out results_kernel/mus/kc_n22s<s>_static
+           --moments --mu <the grid>): kernel, W0 ratio and kappa (first pass from the pooled 'mcfit' moments, then at the
+           estimate); with --pool, the bins shallower than 1.99 mm also pooled with the matched libraries (eleven in all).
 -> results_kernel/param/fitpmu_<data>_z<zfit>_K<K>[_<tag>].npz and the log
 Usage: python kernel_param_mu.py --data static --K 2 --start 35,26.25 [--fix-mu1] [--zfit 3000] [--outer 2] [--pool --tag pool6]
 """
@@ -49,18 +53,25 @@ POOL_SEEDS = ['', 's4', 's5', 's6', 's7']                         # matched libr
 POOL_MOM = [f'results_kernel/kc_n26{s}_moments.npz' for s in POOL_SEEDS]
 POOL_LIB = [f'results_modelC/deep_blood/paths/paths_blood_th20_n26{s}.npz' for s in POOL_SEEDS]
 POOL_BELOW = 1990.0
+SPOOL_SEEDS = ['8', '9', '10', '11', '12']                          # static libraries with d pooled with --pool-static
+SPOOL_GRID = [f'results_kernel/mus/kc_n22s{s}_static' for s in SPOOL_SEEDS]
+SPOOL_LIB = [f'results_modelC/libd_static/paths/paths_blood_th20_n22s{s}.npz' for s in SPOOL_SEEDS]
 
 
 class MuGrid:
     """Interpolated wide-part ingredients over the (mu_1, mu_2) grid of moment files."""
 
-    def __init__(self, m1s, m2s, bins, Zp, sm, prefix, pool=None):
+    def __init__(self, m1s, m2s, bins, Zp, sm, prefix, pool=None, spool=()):
         self.m1s, self.m2s = np.array(m1s, float), np.array(m2s, float)
         Kt, W, kap = [], [], []
         for m1 in self.m1s:
             Kr, Wr, kr = [], [], []
             for m2 in self.m2s:
-                M = dict(np.load(f'{prefix}_{KMU.mu_tag(m1, m2)}_moments.npz', allow_pickle=True))
+                tag = KMU.mu_tag(m1, m2)
+                M = dict(np.load(f'{prefix}_{tag}_moments.npz', allow_pickle=True))
+                if spool:                    # further static libraries: same backdrop, so pooled at every gate
+                    Ms = [M] + [dict(np.load(f'{p}_{tag}_moments.npz', allow_pickle=True)) for p in spool]
+                    M = KP.pool_dicts(Ms, ['S0', 'SM', 'SQ_mcfit', 'SR_mcfit'], np.inf)
                 Mk = KP.pool_dicts([M] + pool, ['S0', 'SM'], POOL_BELOW, per_chain=True) if pool else M
                 Kc, fc = KA.kernel_arrays(Mk, bins, Zp, sm)
                 Kr.append(np.einsum('cz,czij->zij', fc, Kc))
@@ -134,10 +145,13 @@ class MuFit(KP.ParamFit):
 
 
 def kappa_at(P, S, vfun, m1, m2, bins, sm, pool=None):
-    """kappa at the estimate: the static library reweighted to (m1, m2); with pool = (matched setup, [libraries]) the
-    bins below POOL_BELOW pooled with the matched libraries' scalar moments (m1 = mu_ref)."""
-    res = KMU.moments_mu(argparse.Namespace(lib=LIBD, out='', chunk=300000), S, [(m1, m2)], {'est': vfun},
-                         matrix=False, save=False, P=P, quiet=True)[(m1, m2)]
+    """kappa at the estimate: the static library reweighted to (m1, m2) (P: one library, or a list of static libraries,
+    pooled at every gate); with pool = (matched setup, [libraries]) the bins below POOL_BELOW pooled with the matched
+    libraries' scalar moments (m1 = mu_ref)."""
+    Pl = P if isinstance(P, list) else [P]
+    rs = [KMU.moments_mu(argparse.Namespace(lib=LIBD, out='', chunk=300000), S, [(m1, m2)], {'est': vfun},
+                         matrix=False, save=False, P=Pi, quiet=True)[(m1, m2)] for Pi in Pl]
+    res = KP.pool_dicts(rs, ['S0', 'SQ_est', 'SR_est'], np.inf) if len(rs) > 1 else rs[0]
     if pool:
         Sm, Ps = pool; Ms = [res]
         for Pm in Ps:
@@ -149,10 +163,16 @@ def kappa_at(P, S, vfun, m1, m2, bins, sm, pool=None):
     return 4 * (rk - mk ** 2 / 8) / mk ** 2
 
 
+def static_libs(a):
+    """The static library with d, plus the further static seeds with --pool-static (a list then)."""
+    P = KC.load_lib(argparse.Namespace(lib=LIBD, half=-1))
+    return [P] + [KC.load_lib(argparse.Namespace(lib=f, half=-1)) for f in SPOOL_LIB] if a.pool_static else P
+
+
 def scan_mu2(a, KMd, gd, sig, sel, n, vt, bins, sm, Sm, log):
     """Profile chi2 over mu_2 (mu_1 = 35/mm): at each value the profile refitted with kappa at the estimate (two passes),
     and the Fisher sigma of mu_2 there (profile and mu_2 free, data noise; also scaled by chi2/n when above 1)."""
-    S = KC.setup(); P = KC.load_lib(argparse.Namespace(lib=LIBD, half=-1))
+    S = KC.setup(); P = static_libs(a)
     pool = (Sm, [KC.load_lib(argparse.Namespace(lib=f, half=-1)) for f in POOL_LIB]) if a.pool else None
     c = np.array([float(v) for v in a.scan_start.split(',')])[:a.K]
     Fp = KP.ParamFit(KMd, gd, sig, a.K); Fp.sel = sel
@@ -191,6 +211,7 @@ def main():
     p.add_argument('--tag', default='')
     p.add_argument('--threads', type=int, default=4)
     p.add_argument('--pool', action='store_true', help='bins below 1.99 mm pooled with the matched seed libraries')
+    p.add_argument('--pool-static', action='store_true', help='all bins pooled with the static seed 8-12 libraries')
     p.add_argument('--scan-mu2', default='', help='comma-separated mu_2 (1/mm): profile chi2 instead of the fit (mu_1 = 35)')
     p.add_argument('--scan-start', default='4956,-137', help='profile parameters to start the scan from')
     a = p.parse_args()
@@ -206,7 +227,8 @@ def main():
     sm = smooth_matrix(Zp, 1000.0, 200.0)
     Zs, ts, gd, sig, meta = load_data(DATA[a.data], 3000, 50.0); assert np.allclose(Zs, Zp) and np.allclose(ts, taus)
     grid = MuGrid([float(x) for x in a.grid1.split(',')], [float(x) for x in a.grid2.split(',')], bins, Zp, sm,
-                  'results_kernel/kc_n26_static', pool=pool_mom if a.pool else None)
+                  'results_kernel/kc_n26_static', pool=pool_mom if a.pool else None,
+                  spool=SPOOL_GRID if a.pool_static else ())
     Kc, fc = KA.kernel_arrays(M, bins, Zp, sm)
     Delta = np.load(KA.MCFIT, allow_pickle=True)['Delta']
     T = np.load(KA.CTRUE); ix = np.array([int(np.argmin(np.abs(T['Zg'] - z))) for z in Zp])
@@ -226,7 +248,8 @@ def main():
     vt = KP.truth('true')[0](KMd.zl); mt = TRUE_MU[a.data]
     log(f'{a.data} data, gates to {a.zfit / 1000:g} mm, N_a = {a.K}, mu grid {list(grid.m1s)} x {list(grid.m2s)} /mm, start '
         f'mu = ({m1s:g}, {m2s:g}){" (mu_1 fixed)" if a.fix_mu1 else ""}, truth ({mt[0]:g}, {mt[1]:g}) /mm'
-        + (f'; gate bins below {POOL_BELOW:g} um pooled with ' + ', '.join(POOL_LIB) if a.pool else ''))
+        + (f'; gate bins below {POOL_BELOW:g} um pooled with ' + ', '.join(POOL_LIB) if a.pool else '')
+        + ('; all gate bins pooled with ' + ', '.join(SPOOL_LIB) if a.pool_static else ''))
     # chi2 of the truth (profile and mu) with kappa of the reference profile at the true mu
     KMd.kappa_fixed = None
     xt = np.concatenate([np.array([KP.VMAX] + [0.0] * (a.K - 1)), ([] if a.fix_mu1 else [mt[0] * MSCALE]), [mt[1] * MSCALE]])
@@ -247,8 +270,8 @@ def main():
             + f', a = {" ".join(f"{v:.0f}" for v in aa)}, {len(lines)} LM iterations, {time.time() - t0:.0f} s')
         if it < a.outer:
             if P is None:
-                S = KC.setup(); P = KC.load_lib(argparse.Namespace(lib=LIBD, half=-1))
-                pool = (Sm, [KC.load_lib(argparse.Namespace(lib=f, half=-1)) for f in POOL_LIB]) if a.pool else None
+                S = KC.setup(); P = static_libs(a)
+                pool = (Sm,[KC.load_lib(argparse.Namespace(lib=f, half=-1)) for f in POOL_LIB]) if a.pool else None
             t1 = time.time(); kn = kappa_at(P, S, KC._layers(KMd.zl, vl), m1, max(m2, 0.0), bins, sm, pool)
             log(f'      kappa at the estimate ({time.time() - t1:.0f} s; max change '
                 f'{float(np.max(np.abs(kn - KMd.kappa)[sel])):.3f})')
