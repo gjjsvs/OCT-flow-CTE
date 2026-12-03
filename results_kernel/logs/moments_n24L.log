@@ -1,0 +1,35 @@
+c_b = 0.11118 /um^2, d_b = 0.013324 /um^4, mus = 0.035 /um, nleg = 8
+  block 1/305: 11 s
+  block 11/305: 122 s
+  block 21/305: 230 s
+  block 31/305: 335 s
+  block 41/305: 434 s
+  block 51/305: 507 s
+  block 61/305: 588 s
+  block 71/305: 695 s
+  block 81/305: 770 s
+  block 91/305: 843 s
+  block 101/305: 935 s
+  block 111/305: 1034 s
+  block 121/305: 1114 s
+  block 131/305: 1191 s
+  block 141/305: 1265 s
+  block 151/305: 1348 s
+  block 161/305: 1620 s
+  block 171/305: 1920 s
+  block 181/305: 2211 s
+  block 191/305: 2493 s
+  block 201/305: 2730 s
+  block 211/305: 2970 s
+  block 221/305: 3197 s
+  block 231/305: 3431 s
+  block 241/305: 3660 s
+  block 251/305: 3818 s
+  block 261/305: 3956 s
+  block 271/305: 4096 s
+  block 281/305: 4234 s
+  block 291/305: 4373 s
+  block 301/305: 4499 s
+moments: 305 blocks in 4534 s -> results_kernel/kc_n24L_moments.npz
+b0 - b(rho) from the table / (c_b rho^2 - d_b rho^4), rho = 0.05 0.10 0.15 0.20 0.25 0.30 um: 1.0000 1.0000 1.0000 1.0000 1.0000 1.0001
+identity c^T (Sum W M) c / Sum W Q for true_spl: max |ratio - 1| = 1.15e-12
