@@ -1,0 +1,11 @@
+matched seed 101: 200000 photons, 138 s
+matched seed 101: 400000 photons, 300 s
+matched seed 101: 600000 photons, 584 s
+matched seed 101: 800000 photons, 876 s
+matched seed 101: 1000000 photons, 1175 s
+matched seed 101: 1200000 photons, 1472 s
+matched seed 101: 1400000 photons, 1773 s
+matched seed 101: 1600000 photons, 2069 s
+matched seed 101: 1800000 photons, 2367 s
+matched seed 101: 2000000 photons, 2662 s
+saved results_cte/mc/slab_matched_s101.npz

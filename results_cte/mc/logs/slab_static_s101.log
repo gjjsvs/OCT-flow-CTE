@@ -1,0 +1,11 @@
+static seed 101: 200000 photons, 184 s
+static seed 101: 400000 photons, 499 s
+static seed 101: 600000 photons, 892 s
+static seed 101: 800000 photons, 1293 s
+static seed 101: 1000000 photons, 1708 s
+static seed 101: 1200000 photons, 2104 s
+static seed 101: 1400000 photons, 2508 s
+static seed 101: 1600000 photons, 2848 s
+static seed 101: 1800000 photons, 3154 s
+static seed 101: 2000000 photons, 3457 s
+saved results_cte/mc/slab_static_s101.npz

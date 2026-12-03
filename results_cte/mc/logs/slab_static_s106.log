@@ -1,0 +1,11 @@
+static seed 106: 200000 photons, 187 s
+static seed 106: 400000 photons, 510 s
+static seed 106: 600000 photons, 905 s
+static seed 106: 800000 photons, 1308 s
+static seed 106: 1000000 photons, 1716 s
+static seed 106: 1200000 photons, 2115 s
+static seed 106: 1400000 photons, 2522 s
+static seed 106: 1600000 photons, 2856 s
+static seed 106: 1800000 photons, 3164 s
+static seed 106: 2000000 photons, 3467 s
+saved results_cte/mc/slab_static_s106.npz
