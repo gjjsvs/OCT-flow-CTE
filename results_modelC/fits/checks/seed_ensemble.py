@@ -65,7 +65,7 @@ for (title, base), a in zip(SETS.items(), ax):
     a.axhline(0, color='#666666', lw=0.8); a.set_title(title, loc='left', fontsize=10)
     a.set_xlabel('depth z (mm)'); a.grid(color='#e6e6e6', lw=0.6); a.spines[['top', 'right']].set_visible(False)
 ax[0].set_ylabel('v_est - v_true (% of v_max)'); ax[0].legend(fontsize=8, frameon=False, ncol=2)
-ax[0].set_ylim(-30, 30)
+ax[0].set_ylim(-55, 55)
 fig.suptitle('Model C, smoothed fits (gates to 3 mm): spread over independent chain seeds', fontsize=11, x=0.01, ha='left')
 fig.tight_layout(); fig.savefig(f'{F}/seed_ensemble.png', dpi=125)
 open(f'{F}/seed_ensemble.md', 'w').write('\n'.join(L) + '\n')
