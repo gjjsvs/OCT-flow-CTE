@@ -23,6 +23,8 @@ kappa and exact-model data smoothed over gates as the fits (w1 = 200 um from 1 m
                         outside the family (kernel_closure.xprofile): skewexp (strongly skewed, steep near-wall
                         gradient), blunt3 (1 - |u|^3), tube18 (Poiseuille in a 1.8 mm channel)
          mc_true / mc_skew : the gated MC data (results_mcG12 Poiseuille / results_mcG12_cases skew 0.8)
+         mc_skewexp / mc_blunt3 : the gated MC runs of the out-of-family profiles (run_mc_xprof.bat; matched bottom,
+                        or with --case static the static one); Delta and the start as for the Poiseuille data
 --kappa  own : kappa(Z_g) from the moments of the profile that made the data (a converged outer iteration, if the
                estimate were right)
          ref : from another profile, as a first pass would: the Poiseuille for the skew 0.8 data, the estimate of the
@@ -34,7 +36,10 @@ kappa and exact-model data smoothed over gates as the fits (w1 = 200 um from 1 m
            3 mm, K = 1..4, MC data noise, kernel model -> results_kernel/param/fisher_param.md
 Fits run K = 1..4 in turn, each started from the previous solution (K = 1 from the EHF fit of the Poiseuille MC data,
 or the skewed one for the skew data, projected over 0-1 mm).
--> results_kernel/param/fitp_<data>_<kappa>[_noisy]_z<zfit>[_d<dfit>][_o<outer>]_K<K>.npz
+--case static: the MC data with blood at rest below the channel (results_mcG12_cases, Poiseuille), kernel from the
+           static model-C library (medium to 3 mm, kernel_closure.py --case static --moments), Delta and the reference
+           kappa from the model-C fit of those data, n = 1 by the EHF in the 3 mm medium (3 Dec 2026, asked by Gijs)
+-> results_kernel/param/fitp_[<case>_]<data>_<kappa>[_noisy]_z<zfit>[_d<dfit>][_o<outer>]_K<K>.npz
 Usage: python kernel_param.py --data ex_true --kappa ref [--zfit 3000] [--noisy] [--dfit 1800] [--outer 3] [--threads 4] | --fisher
 """
 import os, sys, math, time, argparse
@@ -53,6 +58,9 @@ SKEWDATA = 'results_mcG12_cases/mcC_GX_blood_skew0.8_zg6000_cap15.npz'
 SKEWFIT = 'results_modelC/fits/invc_blood_skew0.8_zg6000_cap15_C_th20_z3000_n26.npz'
 SKEWSTART = 'results_modelC/fits/invc_blood_skew0.8_zg6000_cap15_ehf_z2000.npz'
 PROFILES = ('true', 'skew') + KC.XPROF
+CASE = ''                                                         # backdrop (--case): '' matched, 'static'
+XDATA = {'': {k: f'results_mcG12_cases/mcC_GX_blood_{k}_zg6000_cap15.npz' for k in ('skewexp', 'blunt3')},
+         'static': {k: f'results_mcG12_cases/mcC_GX_blood_static_{k}_zg6000_cap15.npz' for k in ('skewexp', 'blunt3')}}
 ZZ = np.linspace(0.0, D, 4001)
 WZ = np.full(len(ZZ), ZZ[1] - ZZ[0]); WZ[[0, -1]] *= 0.5; WZ /= D        # trapezoid weights of (1 / D) int_0^D dz
 ZS = [250, 500, 750, 1000, 1250, 1500, 1750, 1900]
@@ -151,6 +159,11 @@ def build(data, kappa_from, noisy=False):
     if prof == 'skew':
         Zs, taus_s, gdm, sig, meta = load_data(SKEWDATA, 3000, 50.0)
         assert np.allclose(Zs, Zp) and np.allclose(taus_s, taus) and abs(meta['skew'] - 0.8) < 1e-9
+    elif data.startswith('mc') and prof != 'true':          # MC runs of the out-of-family profiles (run_mc_xprof.bat)
+        fn = XDATA[CASE][prof]
+        Zs, taus_s, gdm, sig, meta = load_data(fn, 3000, 50.0)
+        assert np.allclose(Zs, Zp) and np.allclose(taus_s, taus) and str(np.load(fn)['profile']) == prof
+        assert meta['bottom'] == ('static' if CASE == 'static' else 'matched')
     if data.startswith('ex'):
         H = smooth_wide(KA.exact_H(prof, bins), sm); W0 = H[:, 0]
     else:
@@ -224,7 +237,7 @@ def fit(a):
     E = np.load(SKEWSTART if B['prof'] == 'skew' else KA.START, allow_pickle=True)
     m = (E['zc'] > 0) & (E['zc'] <= 1000.0)
     aprev = np.linalg.lstsq(phi(E['zc'][m], 1), E['v_est'][m], rcond=None)[0]
-    tag = f'{a.data}_{a.kappa}' + ('_noisy' if a.noisy else '') + f'_z{int(a.zfit)}' \
+    tag = (f'{a.case}_' if a.case else '') + f'{a.data}_{a.kappa}' + ('_noisy' if a.noisy else '') + f'_z{int(a.zfit)}' \
         + (f'_d{int(DFIT)}' if DFIT != D else '') + (f'_o{a.outer}' if a.outer else '')
     dvt = derived_true(B['vfun'], B['s_true'])
     n = gd[sel, 1:].size
@@ -266,7 +279,8 @@ def fit(a):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('--data', default='', choices=('', 'mc_true', 'mc_skew') + tuple(f'ex_{k}' for k in PROFILES))
+    p.add_argument('--data', default='', choices=('', 'mc_true', 'mc_skew', 'mc_skewexp', 'mc_blunt3')
+                   + tuple(f'ex_{k}' for k in PROFILES))
     p.add_argument('--kappa', default='ref', choices=('own', 'ref'))
     p.add_argument('--zfit', type=float, default=3000.0)
     p.add_argument('--dfit', type=float, default=D, help='assumed far-wall depth of the family (um)')
@@ -274,7 +288,13 @@ if __name__ == '__main__':
     p.add_argument('--noisy', action='store_true')
     p.add_argument('--fisher', action='store_true')
     p.add_argument('--threads', type=int, default=4)
+    p.add_argument('--case', default='', choices=('', 'static'),
+                   help='other backdrop (kernel_closure.CASES): static = blood at rest below the channel, its MC data, '
+                        'library, model-C fit and EHF start; mc_true only (-> fitp_static_mc_true_...)')
     a = p.parse_args()
+    if a.case:
+        assert a.data in ('mc_true', 'mc_skewexp', 'mc_blunt3') and a.dfit == D, '--case: MC data, walls at 0 and 2 mm'
+        KC.use_case(a.case); KA.use_case(a.case); CASE = a.case
     DFIT = a.dfit
     from concurrent.futures import ThreadPoolExecutor
     IMC.POOL = ThreadPoolExecutor(a.threads)

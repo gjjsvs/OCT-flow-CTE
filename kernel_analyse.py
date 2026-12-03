@@ -43,7 +43,19 @@ DATA = 'results_mcG12/mcC_GX_blood_zg6000_cap15.npz'
 MCFIT = 'results_modelC/fits/invc_blood_zg6000_cap15_C_th20_z3000_n26w200.npz'
 CTRUE = 'results_modelC/deep_blood/modelC_blood_th20_n26.npz'
 START = 'results_modelC/fits/invc_blood_zg6000_cap15_ehf_z2000.npz'
+ZMOD = 2000.0                                       # medium depth of the n = 1 EHF term (the library's zmed)
 PROFS = ('true', 'skew', 'tube1', 'mcfit', 'synfit')
+CASES = {'static': dict(OUT='results_kernel/kc_n26_static', DATA='results_mcG12_cases/mcC_GX_blood_static_zg6000_cap15.npz',
+                        MCFIT='results_modelC/fits/invc_blood_static_zg6000_cap15_C_th20_z3000_n26.npz',
+                        CTRUE='results_modelC/case_static/modelC_blood_th20_n26.npz',
+                        START='results_modelC/fits/invc_blood_static_zg6000_cap15_ehf_z3000.npz', ZMOD=3000.0)}
+
+
+def use_case(name):
+    """Other backdrop (kernel_closure.CASES; static bottom, asked by Gijs 3 Dec 2026): moments, data, the model-C fit
+    giving Delta and the reference kappa, the 2^26-chain run giving W0, the EHF start, and the medium depth of n = 1."""
+    global OUT, DATA, MCFIT, CTRUE, START, ZMOD
+    c = CASES[name]; OUT, DATA, MCFIT, CTRUE, START, ZMOD = (c[k] for k in ('OUT', 'DATA', 'MCFIT', 'CTRUE', 'START', 'ZMOD'))
 BANDS = [(500, 1000), (1000, 1500), (1500, 2000), (2000, 2500), (2500, 3000)]
 ZS = [500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000]
 
@@ -200,7 +212,7 @@ class KernelModel:
         from run_model_c import _medium
         from model_b import kernel_cut
         from ehf_fast import EHFfast
-        self.pdf, self.med = _medium('blood', 0.49, 2000.0); med = self.med
+        self.pdf, self.med = _medium('blood', 0.49, ZMOD); med = self.med
         self.Zp, self.taus, self.D, self.model = Zp, taus, 2000.0, 'C'
         self.js = np.round(Zp / med.dz).astype(int) - 1; self.inmed = self.js < med.nz; self.zl = med.zc
         self.E1 = EHFfast(med.mus, med.g, med.dz, med.nz, kernel=kernel_cut(self.pdf, 20.0))

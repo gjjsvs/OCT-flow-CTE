@@ -48,6 +48,20 @@ D = 2000.0; ZMOD = 2000.0; THC = 20.0; NKNOTS = 10; GK_ALPHA = 0.49
 ZCLS = np.arange(0.0, 2000.1, 250.0)               # classes of the deepest vertex (um)
 XPROF = ('skewexp', 'blunt3', 'tube18')
 NAMES = ('true', 'skew', 'tube1', 'mcfit', 'synfit') + XPROF + ('true_spl',)
+# Other backdrops (--case; asked by Gijs, 3 Dec 2026). static: blood below the 2 mm channel at rest, medium to 3 mm, the
+# library of the static model-C runs (results_modelC/case_static); 'mcfit' is then the model-C fit of the static MC data
+# (EHF start, unsmoothed), the profile a first pass takes kappa from. Spline basis and test profiles as above (v = 0
+# below 2 mm).
+CASES = {'static': dict(LIB='results_modelC/case_static/paths/paths_blood_th20_n26.npz', ZMOD=3000.0,
+                        DATA='results_mcG12_cases/mcC_GX_blood_static_zg6000_cap15.npz', OUT='results_kernel/kc_n26_static',
+                        FITS={'mcfit': 'results_modelC/fits/invc_blood_static_zg6000_cap15_C_th20_z3000_n26.npz'})}
+
+
+def use_case(name):
+    """Switch library, medium depth, data and reference fit to another backdrop; returns its output prefix."""
+    global LIB, ZMOD, DATA, FITS
+    c = CASES[name]; LIB, ZMOD, DATA, FITS = c['LIB'], c['ZMOD'], c['DATA'], c['FITS']
+    return c['OUT']
 
 
 def xprofile(name, vmax=5000.0):
@@ -376,7 +390,10 @@ if __name__ == '__main__':
     p.add_argument('--half', type=int, default=-1, choices=(-1, 0, 1), help='only chains with gid %% 2 == half (-> <out>_h<half>)')
     p.add_argument('--check-scalar', action='store_true', help='scalar_moments for the true profile against the saved moments')
     p.add_argument('--basis-dfit', type=float, default=0.0, help='kernel in the family basis of kernel_param.py with the far wall at this depth (um) -> <out>_fam_d<D>_moments.npz')
+    p.add_argument('--case', default='', choices=('',) + tuple(CASES), help='other backdrop: library, medium depth and output prefix of CASES')
     a = p.parse_args()
+    if a.case:
+        a.out = use_case(a.case); a.lib = LIB
     if a.half >= 0:
         a.out = f'{a.out}_h{a.half}'
     os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)

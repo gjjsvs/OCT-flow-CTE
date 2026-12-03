@@ -219,6 +219,9 @@ rms 46.8 -> 16.0 %), but the dip at 1.1-1.4 mm deepens.
    smoothed, every seed-2 run decorrelates 4-6 % more slowly than the seed-3 truth (rate ratio 0.951 / 0.961 / 0.942;
    `rate_seeds.log`). The data resolve that gate, so the fit adjusts the profile at 0.75-1 mm, and the weakly constrained
    far half follows the B-splines.
+   Correction (3 Dec, seed ensemble below): this explanation was wrong. Fits with independent chains (seeds 4-7, whose
+   rates at 800 um are within 0.3-2.2 % of the seed-3 truth) show the same dip. The dip belongs to what all fits share,
+   the synthetic data set, not to the seed-2 chains.
 
 6. MC data (`logs/chi2_true_L24.log`, second fit): with the fit's own model the true profile scores 4.01 against 1.63
    at the estimate (separate run 3.52). At the true profile the rate of the MC data differs from model C's by
@@ -311,6 +314,67 @@ dropped by Gijs on 2 Dec.
 3. MC data, gates to 6 mm, smoothed model (`invc_blood_zg6000_cap15_C_th20_z6000_n26w200`), to compare with the
    unsmoothed fit `_n26` (run_deep6_invert.bat).
 
+## Seed ensemble (run_seed_ensemble.bat, finished 3 Dec 2026)
+
+Five fits per data set, each with its own chains: seed 2 (the 2^22 fits above) and seeds 4-7 (each its own 2^26-chain
+forward run at the true profile, 2^22-chain library and 2^25-chain control-variate runs). Data, start and settings as
+the seed-2 smoothed fits (gates to 3 mm, w1 = 200 um from 1 mm, 3 outer iterations). `checks/seed_ensemble.py` ->
+`seed_ensemble.md`, `seed_ensemble.png`. Errors: median (rms) of v_est - v_true, % of v_max.
+
+| fit | seed | chi2/n | true profile chi2/n | 0-0.5 mm | 0.5-1 mm | 1-1.5 mm | 1.5-2 mm |
+|---|---|---|---|---|---|---|---|
+| exact-model test | 2 | 1.03 | 0.98 | -0.0 (0.1) | +0.5 (10.0) | -24.7 (30.1) | +1.2 (4.8) |
+| | 4 | 0.92 | 0.89 | +0.0 (0.2) | +0.3 (6.2) | -28.1 (28.0) | +19.1 (19.0) |
+| | 5 | 1.34 | 1.14 | -0.0 (0.1) | +0.2 (7.9) | -32.5 (31.5) | +27.2 (33.9) |
+| | 6 | 0.88 | 0.99 | +0.0 (0.1) | +0.1 (12.3) | -23.5 (31.0) | -6.0 (5.8) |
+| | 7 | 1.01 | 0.99 | -0.1 (0.4) | -0.5 (5.0) | +0.6 (20.8) | +38.5 (38.0) |
+| | mean (sd) of the band medians | | | -0.0 (0.0) | +0.1 (0.4) | -21.6 (12.9) | +16.0 (18.3) |
+| MC data | 2 | 1.54 | 3.52 | +0.3 (0.6) | +1.8 (2.9) | -13.6 (13.8) | +28.9 (49.0) |
+| | 4 | 1.96 | 3.97 | +0.2 (0.4) | +0.7 (3.9) | +2.4 (8.9) | +57.3 (61.6) |
+| | 5 | 2.17 | 4.68 | +0.2 (0.4) | +0.7 (1.5) | +3.2 (10.2) | +53.1 (53.5) |
+| | 6 | 1.36 | 3.85 | +0.3 (0.5) | +1.2 (1.7) | -10.0 (9.7) | +46.0 (49.7) |
+| | 7 | 1.43 | 4.14 | +0.2 (0.7) | +0.9 (2.2) | +2.2 (7.3) | +27.7 (36.2) |
+| | mean (sd) of the band medians | | | +0.2 (0.1) | +1.1 (0.4) | -3.2 (8.0) | +42.6 (13.7) |
+
+The ensemble-mean profile scores -0.0 (0.1), +0.3 (8.1), -20.0 (25.8), +14.6 (15.3) on the exact-model test and +0.3
+(0.5), +1.3 (1.9), -4.2 (5.6), +42.3 (48.9) on the MC data.
+
+The band medians hide the depth of the exact-model dip. v_est - v_true at single depths (% of v_max; `checks/dip_depths.py`,
+`checks/dip_depths.log`):
+
+| fit | 0.9 | 1.0 | 1.1 | 1.2 | 1.3 | 1.4 mm | minimum |
+|---|---|---|---|---|---|---|---|
+| exact-model, seed 2, unsmoothed (`_n26`) | -3.3 | -25.3 | -43.3 | -38.9 | -25.2 | -15.3 | -44.2 at 1.13 mm |
+| exact-model, seed 2, 2^24 library (`L24`) | -3.1 | -19.5 | -34.6 | -36.9 | -30.7 | -21.9 | -37.4 at 1.17 mm |
+| exact-model, seed 2 | -8.9 | -33.1 | -48.1 | -35.3 | -16.0 | -6.4 | -48.1 at 1.10 mm |
+| exact-model, seed 4 | -4.3 | -22.0 | -37.9 | -38.1 | -24.9 | -4.5 | -40.0 at 1.15 mm |
+| exact-model, seed 5 | -5.9 | -27.6 | -40.1 | -26.6 | -19.7 | -33.6 | -40.2 at 1.09 mm |
+| exact-model, seed 6 | -14.0 | -37.5 | -50.0 | -34.9 | -14.3 | -5.6 | -50.1 at 1.09 mm |
+| exact-model, seed 7 | +1.1 | -20.0 | -32.9 | -13.0 | +10.2 | +16.9 | -33.2 at 1.09 mm |
+| MC data, seeds 2 / 4 / 5 / 6 / 7 at 1.1 mm | | | -17.8 / +2.2 / -1.9 / -8.1 / -13.0 | | | | |
+
+Findings:
+
+1. Exact-model test: every seed dips by 33-50 % at 1.09-1.15 mm, with a seed-to-seed spread of about 7 % there. The
+   dip is therefore not the chain noise of the fit's library or control-variate runs: it averages to -42 % at 1.1 mm
+   over five independent sets of chains. It comes from what all fits share, the synthetic data set (one draw of the data
+   noise and the seed-3 chain noise of the truth), or from the method. The seed-2 explanation of item 5 above is
+   withdrawn. Pointer to the data set: at 1.2-1.4 mm the seed 4-7 runs decorrelate 1-2.6 % faster than the seed-3
+   truth (`checks/rate_seeds_ens.log`; mean about +1.4 %), which is the size of the rate change a 30 % dip there
+   causes (item 4). Seed 2 does not show that offset at 1.2-1.4 mm (0.986-1.004), but its 800 um offset (above) can
+   act the same way. A second synthetic data set from another seed would settle it (one forward run and one fit, about
+   3 h of GPU); not queued.
+2. Seed 7 scores +0.6 % median at 1-1.5 mm only because its dip is narrower; at 1.1 mm it is -33 %.
+3. MC data: all five seeds overshoot the far band (+28 to +57 %, mean +42.6, sd 13.7). Chain noise sets the spread,
+   not the sign: the overshoot is model C's physics error against the MC (item 6 above). The 1-1.5 mm band scatters
+   about zero (mean -3.2, sd 8.0), so on MC data the dip of the seed-2 fit (-13.6 %) was mostly that seed's chain noise.
+4. The seed-to-seed sd is the frozen chain-noise error of one model-C fit with free B-splines (2^22 library, 2^25
+   control-variate chains per outer iteration): 0.1-0.4 % to 1 mm, 8-13 % at 1-1.5 mm, 14-18 % at 1.5-2 mm.
+
+Conclusion for the model-C line: with free B-spline profiles the far half of the channel is not recovered at
+affordable chain counts, neither in the exact-model test nor on MC data, and more seeds do not fix it. This supports the
+move to the kernel model with parametric profiles (results_kernel/param/SUMMARY_param.md).
+
 ## Reproduce
 
 ```
@@ -326,6 +390,10 @@ python make_synth.py --mc results_mcG12/mcC_GX_blood_zg6000_cap15.npz --model re
 python results_modelC/fits/checks/modulus_bias.py results_modelC/fits/invc_blood_synthC20s3w200_zg6000_cap15_C_th20_z3000_n26w200L24.npz <nf.npz> results_modelC/synth/mcC_GX_blood_synthC20s3w200_zg6000_cap15.npz results_modelC/deep_blood/modelC_blood_th20_n26.npz results_modelC/deep6_blood/modelC_blood_th20_n26.npz results_modelC/deep_blood/modelC_blood_th20_n24L.npz
 python results_modelC/fits/checks/rate_seeds.py <nf.npz>
 python results_modelC/fits/checks/rate_step.py results_modelC/fits/invc_blood_synthC20s3w200_zg6000_cap15_C_th20_z3000_n26w200L24.npz --lib results_modelC/deep_blood/paths/paths_blood_th20_n24L.npz --ctrue results_modelC/deep_blood/modelC_blood_th20_n26.npz --lib-chunk 20000000 --out results_modelC/fits/checks/rate_step_synthL24_lib24.npz
+run_seed_ensemble.bat
+python results_modelC/fits/checks/seed_ensemble.py
+python results_modelC/fits/checks/dip_depths.py
+python results_modelC/fits/checks/rate_seeds.py <nf.npz>   (with seeds 4-7 -> checks/rate_seeds_ens.log)
 ```
 
 ## MC data, gates to 6 mm, unsmoothed (1 Dec 2026; details in SUMMARY_invert_cases.md)

@@ -258,6 +258,41 @@ Caveats: exact-model tests only for the out-of-family profiles (no MC run of the
 top); one realisation of each; the d1800 kernel's projection (family basis) differs from the 2 mm runs' (splines), so the
 chi2 of the two wall assumptions differ also by that (the 2 mm basis is exact for K <= 2, 1.6e-4 and 7.5e-4 for K = 3, 4).
 
+## MC data with a static backdrop (`--case static`, 3 Dec 2026)
+
+Gated MC data of the Poiseuille channel with blood at rest below it (`results_mcG12_cases/mcC_GX_blood_static_zg6000_cap15`).
+Kernel from the static model-C library (`results_modelC/case_static`, 2^22 chains, medium to 3 mm;
+`kernel_closure.py --case static --moments` -> `results_kernel/kc_n26_static_moments.npz`, 73 blocks in 680 s, identity
+check 1.6e-12); Delta, reference kappa and W0 from the static model-C runs; n = 1 EHF in the 3 mm medium. kappa from
+the true profile as reference, then iterated at the estimate (`--kappa ref --outer 3`). Logs
+`logs/fitp_static_mc_true_ref_z{3000,2000}_o3.log`.
+
+| gates to | K | chi2/n (true profile) | 0-0.5 mm | 0.5-1 mm | 1-1.5 mm | 1.5-2 mm | v_max (true 5000 um/s) | s (true 0) |
+|---|---|---|---|---|---|---|---|---|
+| 3 mm | 1 | 3.99 (8.19) | -1.1 | -2.3 | -2.3 | -1.1 | 4875 +- 7 | |
+| | 2 | 3.75 | +0.4 | -1.7 | -4.6 | -3.5 | 4839 +- 7 | +0.064 +- 0.005 |
+| | 3 | 3.82 | +0.2 | -1.8 | -6.3 | -5.9 | 4807 +- 16 | +0.099 +- 0.020 |
+| | 4 | 3.23 | -0.1 | -1.6 | -5.0 | +2.1 | 4784 +- 13 | +0.099 +- 0.022 |
+| 2 mm | 1 | 3.67 (8.56) | -0.5 | -1.1 | -1.1 | -0.5 | 4941 +- 7 | |
+| | 2 | 3.52 | +0.3 | -0.8 | -2.5 | -2.0 | 4913 +- 8 | +0.037 +- 0.005 |
+| | 3 | 3.52 | +0.1 | -0.9 | -5.7 | -6.6 | 4860 +- 16 | +0.105 +- 0.021 |
+| | 4 | 3.39 | -0.0 | -1.1 | -3.3 | +1.3 | 4855 +- 18 | +0.062 +- 0.039 |
+| matched backdrop, 3 mm (above) | 1 / 2 / 3 / 4 | 2.2-2.6 (2.98) | -0.3 / +0.4 / +0.3 / -0.0 | -0.6 / -0.2 / -0.3 / -0.5 | -0.6 / -1.4 / -2.4 / +3.0 | -0.3 / -1.2 / -2.6 / +14.1 | | |
+
+Errors are band medians, % of v_max.
+
+1. Usable: K = 1, 2 stay within 5 % of v_max in every band, K = 3, 4 within 7 %. This compares with -10.1 % at
+   1-1.5 mm and +29 % at 1.9 mm for the best model-C fit with free B-splines of the same data (generic start,
+   `results_modelC/fits/SUMMARY_invert_cases.md`).
+2. But the kernel model describes these data worse than the matched ones: the true profile scores chi2/n 8.2-8.6
+   against 3.2-4.0 at the estimates (matched: 2.98 against 2.2-2.6). The excess is a model error inherited from model C
+   with the static backdrop (its separate run at the true profile scores 7.22; it decorrelates faster than the MC at
+   the gates below the channel, rate data / model 0.85-0.99 at 1.95-2.95 mm).
+3. The sign follows: every K estimates the velocity low (v_max -2.5 % with K = 1, gates to 3 mm), and K = 2 invents
+   a skew of 0.06 for a symmetric profile. Gates to 2 mm halve the K = 1, 2 errors, but the true profile's chi2/n is as
+   high there (8.56), so the model error is not confined to light from below the channel.
+4. As on the other data sets, K = 3, 4 make the 1-2 mm bands worse, and chi2 cannot choose K.
+
 ## Options
 
 - kappa as a function of the parameters: <Q> = a^T K a is quadratic in a, and <R> is a homogeneous quartic in v (C_s
@@ -282,6 +317,8 @@ chi2 of the two wall assumptions differ also by that (the 2 mm basis is exact fo
 ```
 python kernel_param.py --fisher
 python kernel_param.py --data DATA --kappa ref|own [--zfit 2000] [--noisy] [--outer 3] [--dfit 1800] --threads 3
+python kernel_closure.py --case static --moments           (static-backdrop kernel moments)
+python kernel_param.py --case static --data mc_true --kappa ref --outer 3 [--zfit 2000]
        (DATA = ex_true, ex_skew, mc_true, mc_skew, ex_skewexp, ex_blunt3, ex_tube18)
 python kernel_closure.py --exact skewexp|blunt3|tube18 --bfix   (exact-model data of the out-of-family profiles)
 python kernel_closure.py --check-scalar                         (scalar_moments against the saved moments)
