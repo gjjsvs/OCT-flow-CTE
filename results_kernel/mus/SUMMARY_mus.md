@@ -47,14 +47,14 @@ matched libraries the largest single chain carries 3-6.5 % of the band. Without 
 matched ones). This is the frozen chain noise of a single library in its heavy-tailed form: an sd from a few seeds does
 not bound it.
 
-## Geometry: above 2 mm the backdrop does not enter
+## Geometry: at gates shallower than 2 mm the backdrop does not enter
 
 A path that reaches depth z has gate depth Z_g >= z (Z_g = L / (2n), L >= 2 n z). The moments of gates shallower than D
 therefore depend neither on mu_2 nor on the backdrop: W0(mu_2) / W0(35) is exactly 1 there (the deep ratios at 2.9 mm:
 0.864 for mu_2 = 0, 0.924 for 17.5/mm). The same holds for the data: the static and the matched MC data differ at
 Z_g < 2 mm by 0.0-0.2 of the combined noise in chi2/n (evidently the same photon histories until a photon goes below
 2 mm). The n = 1 term and Delta of the two setups are identical there; their W0 (2^26-chain runs) differ by +-3-7 % gate
-to gate (chain noise). So for gates above 2 mm the static library is a sixth realisation of the same moments as the five
+to gate (chain noise). So for gates shallower than 2 mm the static library is a sixth realisation of the same moments as the five
 matched ones, and the static fits with gates to 2 mm (true-profile chi2/n 8.6 against 2.0 for the matched fit on
 practically the same data) differ from the matched fits only on the model side.
 
@@ -62,6 +62,11 @@ Consequence: the bins centred below 1.99 mm can be pooled over all six libraries
 --pool-below 1990`; `kernel_param_mu.py --pool` with mu_1 fixed at mu_ref, per-chain normalised so that W0 smoothed over
 gates does not jump at 2 mm; checked: kernel identical to the pooled kernel of kernel_param to 1e-14, W0 ratio exactly 1
 to 1.85 mm and unchanged deeper). Free mu_1 needs every pooled library with d (only seed 2 has it).
+
+GPU (agreed by Gijs, 3 Dec): five more static libraries with d, seeds 8-12, 2^22 chains each (`run_lib_static_seeds.bat`,
+about 40 min), queued after the MC runs of run_mc_xprof.bat; they replace the legacy model-C runs run_static6,
+run_order_checks and run_static_g24 in that queue (the question of run_static_g24, library or light from below for the
+static fit at shallow gates, is answered by the geometry above as far as the kernel goes).
 
 ## Reproduce
     python validate_kernel_mus.py            # full (about 1 h CPU); --reuse loads the saved moments (a few minutes)

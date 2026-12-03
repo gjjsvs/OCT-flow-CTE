@@ -39,7 +39,13 @@ or the skewed one for the skew data, projected over 0-1 mm).
 --case static: the MC data with blood at rest below the channel (results_mcG12_cases, Poiseuille), kernel from the
            static model-C library (medium to 3 mm, kernel_closure.py --case static --moments), Delta and the reference
            kappa from the model-C fit of those data, n = 1 by the EHF in the 3 mm medium (3 Dec 2026, asked by Gijs)
--> results_kernel/param/fitp_[<case>_]<data>_<kappa>[_noisy]_z<zfit>[_d<dfit>][_o<outer>]_K<K>.npz
+--moments f1,f2,..: kernel from several libraries pooled (sums of the moments of kernel_closure.py --moments, same bins and
+           spline basis; nchain summed), e.g. independent seeds; profiles case-specific in name (mcfit, synfit) are left
+           out, so with --kappa own only, and without --outer (the kappa passes run over one library). --pool-below Z: pool
+           only the gate bins centred below Z (um), deeper bins from f1 alone: for the static backdrop pooled with matched
+           libraries (a path reaching below the channel has Z_g >= 2 mm, so the two backdrops give the same moments above
+           it). --mtag: label added to the output name (3 Dec 2026).
+-> results_kernel/param/fitp_[<case>_]<data>_<kappa>[_noisy]_z<zfit>[_d<dfit>][_o<outer>][_<mtag>]_K<K>.npz
 Usage: python kernel_param.py --data ex_true --kappa ref [--zfit 3000] [--noisy] [--dfit 1800] [--outer 3] [--threads 4] | --fisher
 """
 import os, sys, math, time, argparse
@@ -64,6 +70,41 @@ XDATA = {'': {k: f'results_mcG12_cases/mcC_GX_blood_{k}_zg6000_cap15.npz' for k 
 ZZ = np.linspace(0.0, D, 4001)
 WZ = np.full(len(ZZ), ZZ[1] - ZZ[0]); WZ[[0, -1]] *= 0.5; WZ /= D        # trapezoid weights of (1 / D) int_0^D dz
 ZS = [250, 500, 750, 1000, 1250, 1500, 1750, 1900]
+MOMENTS, POOL_BELOW = [], np.inf                                  # --moments, --pool-below
+CASE_NAMES = ('mcfit', 'synfit')                                  # profiles whose meaning depends on the library's case
+
+
+def pool_dicts(Ms, keys, below=np.inf, per_chain=False):
+    """Arrays `keys` (axis 1: gate bins) summed over the moment dicts Ms in the bins centred below `below`, from Ms[0] alone
+    deeper. per_chain: each bin divided by the number of chains that contributed to it (nchain then 1), so that sums over
+    bins (W0 smoothed over gates) do not jump where the pooling stops."""
+    M = dict(Ms[0]); nb = int(M['nb']); Zc = float(M['edges0']) + float(M['dZ']) * (np.arange(nb) + 0.5); pb = Zc < below
+    for X in Ms[1:]:
+        assert int(X['nb']) == nb and np.isclose(float(X['edges0']), float(M['edges0'])) and np.isclose(float(X['dZ']), float(M['dZ']))
+    n0, nall = int(Ms[0]['nchain']), sum(int(X['nchain']) for X in Ms)
+    for k in keys:
+        A = np.array(Ms[0][k], float); A[:, pb] = sum(np.asarray(X[k], float)[:, pb] for X in Ms)
+        if per_chain:
+            A[:, pb] /= nall; A[:, ~pb] /= n0
+        M[k] = A
+    M['nchain'] = 1 if per_chain else nall
+    return M
+
+
+def pooled_moments(files, below=np.inf, per_chain=False):
+    """Moments of several libraries pooled (see --moments); bins centred at or below `below` from files[0] alone."""
+    Ms = [dict(np.load(f, allow_pickle=True)) for f in files]
+    for X in Ms[1:]:
+        assert all(np.allclose(X[k], Ms[0][k]) for k in ('zcls', 'ct', 'cb', 'db')), 'moments not compatible'
+    names = [k for k in Ms[0]['names'] if k not in CASE_NAMES and all(k in X['names'] for X in Ms)]
+    keys = ['S0', 'SM'] + [f'{p}_{k}' for k in names for p in ('SQ', 'SQ2', 'SR')]
+    M = pool_dicts(Ms, keys, below, per_chain)
+    for k in [k for k in M if k.startswith(('SQ_', 'SQ2_', 'SR_')) and k not in keys]:
+        del M[k]
+    M['names'] = np.array(names); M['lib'] = ' + '.join(str(X['lib']) for X in Ms)
+    print(f'kernel from {len(Ms)} libraries pooled ({sum(int(X["nchain"]) for X in Ms)} chains) in the gate bins below '
+          f'{below:g} um: ' + ', '.join(files), flush=True)
+    return M
 
 
 def phi(z, K=KMAX):
@@ -146,6 +187,8 @@ def kappa_of(vfun, bins, sm):
 
 def build(data, kappa_from, noisy=False):
     M, Zp, taus, gdm, sig, bins = KA.load_all()
+    if MOMENTS:
+        M = pooled_moments(MOMENTS, POOL_BELOW)
     sm = smooth_matrix(Zp, 1000.0, 200.0)
     prof = data.split('_', 1)[1]; vfun, s_true = truth(prof)
     if kappa_from == 'own' and prof not in ('true', 'skew'):
@@ -238,7 +281,7 @@ def fit(a):
     m = (E['zc'] > 0) & (E['zc'] <= 1000.0)
     aprev = np.linalg.lstsq(phi(E['zc'][m], 1), E['v_est'][m], rcond=None)[0]
     tag = (f'{a.case}_' if a.case else '') + f'{a.data}_{a.kappa}' + ('_noisy' if a.noisy else '') + f'_z{int(a.zfit)}' \
-        + (f'_d{int(DFIT)}' if DFIT != D else '') + (f'_o{a.outer}' if a.outer else '')
+        + (f'_d{int(DFIT)}' if DFIT != D else '') + (f'_o{a.outer}' if a.outer else '') + (f'_{a.mtag}' if a.mtag else '')
     dvt = derived_true(B['vfun'], B['s_true'])
     n = gd[sel, 1:].size
     for K in range(1, KMAX + 1):
@@ -291,7 +334,13 @@ if __name__ == '__main__':
     p.add_argument('--case', default='', choices=('', 'static'),
                    help='other backdrop (kernel_closure.CASES): static = blood at rest below the channel, its MC data, '
                         'library, model-C fit and EHF start; mc_true only (-> fitp_static_mc_true_...)')
+    p.add_argument('--moments', default='', help='comma-separated moments files to pool (kernel_closure.py --moments)')
+    p.add_argument('--pool-below', type=float, default=np.inf, help='pool only the gate bins centred below this depth (um)')
+    p.add_argument('--mtag', default='', help='label added to the output name')
     a = p.parse_args()
+    if a.moments:
+        MOMENTS = a.moments.split(','); POOL_BELOW = a.pool_below
+        assert a.kappa == 'own' and a.outer == 0 and a.dfit == D and not a.fisher, '--moments: --kappa own, no --outer / --dfit'
     if a.case:
         assert a.data in ('mc_true', 'mc_skewexp', 'mc_blunt3') and a.dfit == D, '--case: MC data, walls at 0 and 2 mm'
         KC.use_case(a.case); KA.use_case(a.case); CASE = a.case
