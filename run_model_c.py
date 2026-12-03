@@ -157,7 +157,8 @@ def stage_wide(a, name, thc):
     t0 = time.time()
     pdf, med = _medium(name, a.gk_alpha, a.zmax)
     taus = np.load(os.path.join(a.ref, f'mcC_GX_{name}{a.suffix}.npz'))['taus']
-    C = WidePaths(med.mus, pdf, vtrue, thc_deg=thc, zmed=a.zmax, leg_diff=a.leg_diff, nsub=a.nsub,
+    mus_w = getattr(a, "mus", None) or med.mus                     # --mus: other mu_s (wide stage only)
+    C = WidePaths(mus_w, pdf, vtrue, thc_deg=thc, zmed=a.zmax, leg_diff=a.leg_diff, nsub=a.nsub,
                   end_delay=a.end_delay)
     tag = _tag(name, thc, a.label)
     print(f'{tag}: mu_w {C.muw * 1e3:.4f}/mm, wide fraction {C.wide_frac:.5f} (1 - b_f(0) = {1 - C.bf0:.5f}); '
@@ -185,7 +186,8 @@ def stage_wide(a, name, thc):
                  z=Pp['z'], ell=Pp['ell'], sxo=Pp['sxo'], W=Pp['W'].astype(np.float32), Zg=Pp['Zg'],
                  nchain=Pp['nchain'], edges0=r['edges0'], dZ=r['dZ'], nb=r['nb'], thc=thc, frac=a.frac,
                  leg_diff=a.leg_diff, nsub=a.nsub, end_delay=a.end_delay,
-                 mus=med.mus, seed=a.seed, taus=taus, zmed=a.zmax, zgate=_zgate(a), Lmax=Lmax)
+                 mus=mus_w, seed=a.seed, taus=taus, zmed=a.zmax, zgate=_zgate(a), Lmax=Lmax,
+                 **({'d': Pp['d']} if 'd' in Pp else {}))    # lateral distance per vertex (for mu_s reweighting)
         print(f'{tag}: library {len(P["z"])} -> {len(Pp["z"])} vertices; max |eval - run| / max: unpruned '
               f'{extra["lib_err_unpruned"]:.1e}, pruned {extra["lib_err_pruned"]:.1e}', flush=True)
     np.savez(os.path.join(a.out, f'wide_{tag}.npz'), Zc=r['Zc'], H=r['H'], se=se, taus=taus, thc=thc,
@@ -236,6 +238,7 @@ if __name__ == '__main__':
                    '(0: eval_paths at once; needed for libraries much larger than 2^22 chains)')
     p.add_argument('--seed', type=int, default=1)
     p.add_argument('--gk-alpha', type=float, default=0.49)
+    p.add_argument('--mus', type=float, default=None, help='scattering coefficient (1/mm) of the wide stage (--stage wide only; default that of the medium)')
     p.add_argument('--jobs', type=int, default=12, help='parallel n1 processes')
     p.add_argument('--dzl', type=float, default=50.0, help='plane spacing of the lobe factor (n1lobe)')
     p.add_argument('--lobe', action='store_true', help='combine: use the lobe-corrected n = 1 term (n1lobe files)')

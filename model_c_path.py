@@ -49,6 +49,7 @@ except Exception:                                     # pragma: no cover
     cp = None; HAVE_CUPY = False
 
 PATH_KEYS = ('gid', 'n', 'z', 'ell', 'sxo', 'W', 'Zg')
+EXTRA_KEYS = ('d',)   # lateral distance of the vertex from the chain's first vertex (X(z1, zn, d) of the score; 3 Dec 2026)
 
 
 class WidePaths:
@@ -221,7 +222,7 @@ class WidePaths:
             Hbat = xp.zeros((nclass, nb))
             if store:
                 rec.append([self._host(a) for a in (idx + ib * batch, xp.ones(n, xp.int32), z1, xp.zeros(n), s[:, 0],
-                                                     xp.zeros(n), xp.zeros(n))])
+                                                     xp.zeros(n), xp.zeros(n), xp.zeros(n))])
             for order in range(2, nmax + 1):
                 ell = -xp.log1p(-rng.random(len(idx))) / lam
                 se, xn, yn, zn, inside = self._leg(s, x, y, z, ell, rng)       # se: direction at the leg's end
@@ -262,7 +263,7 @@ class WidePaths:
                 sn = self._sample_dir(se, rng)
                 if store:
                     rec.append([self._host(a) for a in (idx + ib * batch, xp.full(len(idx), order, xp.int32), z, ell,
-                                                         sn[:, 0], Wall, Zrec)])
+                                                         sn[:, 0], Wall, Zrec, xp.sqrt(x ** 2 + y ** 2))])
                 P = P + (sn[:, 0] - s[:, 0]) * self._v(z)
                 s = sn
             Hb[ib] = self._host(Hbat) / (batch * dZ)
@@ -273,10 +274,10 @@ class WidePaths:
         out = dict(Zc=Zc, H=self._host(H) / (nbat * batch * dZ), Hb=Hb, taus=taus,
                    mean_order=ord_w / max(w_sum, 1e-300), wide_frac=self.wide_frac, dZ=dZ, edges0=edges0, nb=nb)
         if nsb:
-            cols = [np.concatenate([r[i] for r in rec]) for i in range(7)]
+            cols = [np.concatenate([r[i] for r in rec]) for i in range(8)]
             o = np.lexsort((cols[1], cols[0]))
-            dt = (np.int64, np.int32, np.float32, np.float32, np.float32, np.float64, np.float32)
-            out['paths'] = {kk: cols[i][o].astype(dt[i]) for i, kk in enumerate(PATH_KEYS)}
+            dt = (np.int64, np.int32, np.float32, np.float32, np.float32, np.float64, np.float32, np.float32)
+            out['paths'] = {kk: cols[i][o].astype(dt[i]) for i, kk in enumerate(PATH_KEYS + EXTRA_KEYS)}
             out['paths']['nchain'] = nsb * batch
             out['Hs'] = self._host(Hs) / (nsb * batch * dZ)
         if cps:
@@ -306,7 +307,7 @@ class WidePaths:
         last = np.zeros(ch[-1] + 1, np.int64)
         np.maximum.at(last, ch[keep], paths['n'][keep])
         ret = paths['n'] <= last[ch]
-        out = {kk: paths[kk][ret] for kk in PATH_KEYS}
+        out = {kk: paths[kk][ret] for kk in PATH_KEYS + tuple(k for k in EXTRA_KEYS if k in paths)}
         out['W'] = Wn[ret]; out['nchain'] = paths['nchain']
         return out
 

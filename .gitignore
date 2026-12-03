@@ -4,6 +4,7 @@ results_modelC/paths/
 results_modelC/case_*/paths/
 results_modelC/deep_*/paths/
 results_modelC/deep6_*/paths/
+results_modelC/libd_*/paths/
 
 results_modelC/chain_noise/fresh_stats_*.npz
 results_modelC/forced/forced_s*.npz

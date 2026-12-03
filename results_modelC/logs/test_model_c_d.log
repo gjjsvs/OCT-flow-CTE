@@ -1,0 +1,5 @@
+PASS H and paths bit-identical to the committed code; vertices 22203
+PASS d = 0 at the first vertex, >= 0 elsewhere; max 4191 um, median at scores 737 um
+PASS d <= total leg length of the chain
+PASS W recomputed from z1, zn, d and the last leg over 18974 scores: weighted sum |dW| / sum W 1.7e-06; |ratio - 1| median 3.3e-07, 99th percentile 3.0e-05, max 5.0e-03 (at a score of weight 1.5e-04 x the median: float32 storage of z, ell, d and the far tail of X)
+ALL PASS

@@ -1,0 +1,19 @@
+library 35.0/mm: 346767 vertices -> C:\Users\Gijs\AppData\Local\Temp\claude\a6abb1878a60555d\7ad72a29-8cfe-4b65-b774-a6becddb69a8\scratchpad\kmus_test\lib35.npz
+library 30.0/mm: 301871 vertices -> C:\Users\Gijs\AppData\Local\Temp\claude\a6abb1878a60555d\7ad72a29-8cfe-4b65-b774-a6becddb69a8\scratchpad\kmus_test\lib30.npz
+  block 1/2: 11 s
+moments: 2 blocks in 13 s -> C:\Users\Gijs\AppData\Local\Temp\claude\a6abb1878a60555d\7ad72a29-8cfe-4b65-b774-a6becddb69a8\scratchpad\kmus_test\kc35_moments.npz
+b0 - b(rho) from the table / (c_b rho^2 - d_b rho^4), rho = 0.05 0.10 0.15 0.20 0.25 0.30 um: 1.0000 1.0000 1.0000 1.0000 1.0000 1.0001
+identity c^T (Sum W M) c / Sum W Q for true_spl: max |ratio - 1| = 4.40e-11
+  block 1/2: 63 s
+moments at 2 targets: 2 blocks in 72 s -> C:\Users\Gijs\AppData\Local\Temp\claude\a6abb1878a60555d\7ad72a29-8cfe-4b65-b774-a6becddb69a8\scratchpad\kmus_test\km35_mu*_moments.npz
+PASS identity at (35, 35): S0 max rel. difference 0.0e+00
+PASS identity at (35, 35): SM max rel. difference 2.6e-13
+PASS identity at (35, 35): SQ_true max rel. difference 5.8e-13
+PASS identity at (35, 35): SR_true max rel. difference 6.5e-13
+PASS identity at (35, 35): SQ2_mcfit max rel. difference 3.3e-13
+  block 1/2: 12 s
+moments: 2 blocks in 12 s -> C:\Users\Gijs\AppData\Local\Temp\claude\a6abb1878a60555d\7ad72a29-8cfe-4b65-b774-a6becddb69a8\scratchpad\kmus_test\kc30_moments.npz
+b0 - b(rho) from the table / (c_b rho^2 - d_b rho^4), rho = 0.05 0.10 0.15 0.20 0.25 0.30 um: 1.0000 1.0000 1.0000 1.0000 1.0000 1.0001
+identity c^T (Sum W M) c / Sum W Q for true_spl: max |ratio - 1| = 3.03e-10
+W0 = Sum W, reweighted 35 -> 30 / sampled at 30, per band 0-0.5 ... 2.5-3 mm: 0.726 0.993 0.698 1.329 0.474 1.302  (deviation / sigma: -2.3 -0.0 -1.2 +1.1 -1.4 +0.9)
+trace of Sum W M, reweighted 35 -> 30 / sampled at 30, per band 0-0.5 ... 2.5-3 mm: 0.791 0.927 0.643 1.284 0.579 1.717  (deviation / sigma: -1.7 -0.3 -1.4 +1.0 -1.1 +2.1)
