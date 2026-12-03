@@ -1,0 +1,9 @@
+  block 1/73: 14 s
+  block 11/73: 200 s
+  block 21/73: 406 s
+  block 31/73: 581 s
+  block 41/73: 819 s
+  block 51/73: 991 s
+  block 61/73: 1184 s
+  block 71/73: 1375 s
+moments at 5 targets: 73 blocks in 1404 s -> results_kernel/kc_n26_static_mu*_moments.npz

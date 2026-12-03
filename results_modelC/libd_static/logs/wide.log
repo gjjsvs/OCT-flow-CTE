@@ -1,0 +1,8 @@
+blood_th20_n26: mu_w 3.4223/mm, wide fraction 0.09776 (1 - b_f(0) = 0.09778); leg_diff False (nsub 8, D_th 0.3895 rad^2/mm), end_delay False
+blood_th20_n26: batch 1/64, 37 s
+blood_th20_n26: batch 17/64, 54 s
+blood_th20_n26: batch 33/64, 73 s
+blood_th20_n26: batch 49/64, 90 s
+blood_th20_n26: batch 64/64, 107 s
+blood_th20_n26: library 44370383 -> 21784721 vertices; max |eval - run| / max: unpruned 5.8e-06, pruned 4.9e-04
+blood_th20_n26: wide done in 454 s, mean wide order (n >= 2) 2.73

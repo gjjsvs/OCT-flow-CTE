@@ -1,0 +1,48 @@
+(1) static library with d against the one used so far: identical (21784721 vertices; d stored: True)
+    matched library with d against the one used so far: identical
+  block 1/73: 56 s
+  block 11/73: 572 s
+  block 21/73: 976 s
+  block 31/73: 1396 s
+  block 41/73: 1813 s
+  block 51/73: 2217 s
+  block 61/73: 2638 s
+  block 71/73: 3058 s
+moments at 3 targets: 73 blocks in 3125 s -> results_kernel/mus/kc_n26_static_mu*_moments.npz
+(2) reweighted at (35, 35) against the static moments: S0 max rel. difference 0.0e+00
+(2) reweighted at (35, 35) against the static moments: SM max rel. difference 3.2e-14
+(2) reweighted at (35, 35) against the static moments: SQ_true max rel. difference 1.7e-13
+(2) reweighted at (35, 35) against the static moments: SR_true max rel. difference 5.8e-14
+    passes: 5577 s
+
+(3) static library reweighted to mu_2 = 0 against the matched library (bands 0-0.5 ... 2.5-3 mm; ratio, then (difference) / sigma from the library halves)
+    W0 = Sum W per chain:   1.016 1.013 0.978 1.079 0.987 1.009  | +6.2 +0.5 -1.7 +1.3 -0.1 +0.1
+    <Q> at the true profile: 0.995 1.021 1.000 1.304 0.923 0.999  | -0.3 +0.5 +0.0 +1.1 -0.9 -0.0
+  block 1/68: 7 s
+  block 11/68: 76 s
+  block 21/68: 144 s
+  block 31/68: 213 s
+  block 41/68: 284 s
+  block 51/68: 362 s
+  block 61/68: 436 s
+moments: 68 blocks in 484 s -> results_kernel/mus/kc_n22_static30_moments.npz
+b0 - b(rho) from the table / (c_b rho^2 - d_b rho^4), rho = 0.05 0.10 0.15 0.20 0.25 0.30 um: 1.0000 1.0000 1.0000 1.0000 1.0000 1.0001
+identity c^T (Sum W M) c / Sum W Q for true_spl: max |ratio - 1| = 1.02e-11
+  block 1/34: 8 s
+  block 11/34: 77 s
+  block 21/34: 148 s
+  block 31/34: 218 s
+moments: 34 blocks in 241 s -> results_kernel/mus/kc_n22_static30_h0_moments.npz
+b0 - b(rho) from the table / (c_b rho^2 - d_b rho^4), rho = 0.05 0.10 0.15 0.20 0.25 0.30 um: 1.0000 1.0000 1.0000 1.0000 1.0000 1.0001
+identity c^T (Sum W M) c / Sum W Q for true_spl: max |ratio - 1| = 2.02e-11
+  block 1/34: 9 s
+  block 11/34: 104 s
+  block 21/34: 202 s
+  block 31/34: 305 s
+moments: 34 blocks in 334 s -> results_kernel/mus/kc_n22_static30_h1_moments.npz
+b0 - b(rho) from the table / (c_b rho^2 - d_b rho^4), rho = 0.05 0.10 0.15 0.20 0.25 0.30 um: 1.0000 1.0000 1.0000 1.0000 1.0000 1.0001
+identity c^T (Sum W M) c / Sum W Q for true_spl: max |ratio - 1| = 8.05e-12
+
+(4) static library reweighted 35 -> 30/mm against the library sampled at 30/mm (bands 0-0.5 ... 2.5-3 mm; ratio, then (difference) / sigma from the library halves)
+    W0 = Sum W per chain:   0.857 0.872 0.845 0.910 0.811 0.816  | -2.8 -7.5 -4.9 -1.3 -1.6 -2.1
+    <Q> at the true profile: 1.022 1.004 1.054 1.047 0.950 1.021  | +0.4 +0.1 +0.3 +0.2 -0.4 +0.2

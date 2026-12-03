@@ -1,0 +1,12 @@
+c_b = 0.11118 /um^2, d_b = 0.013324 /um^4, mus = 0.035 /um, nleg = 8
+  block 1/77: 11 s
+  block 11/77: 110 s
+  block 21/77: 216 s
+  block 31/77: 317 s
+  block 41/77: 390 s
+  block 51/77: 479 s
+  block 61/77: 585 s
+  block 71/77: 692 s
+moments: 77 blocks in 752 s -> results_kernel/kc_n26s4_moments.npz
+b0 - b(rho) from the table / (c_b rho^2 - d_b rho^4), rho = 0.05 0.10 0.15 0.20 0.25 0.30 um: 1.0000 1.0000 1.0000 1.0000 1.0000 1.0001
+identity c^T (Sum W M) c / Sum W Q for true_spl: max |ratio - 1| = 4.30e-12
