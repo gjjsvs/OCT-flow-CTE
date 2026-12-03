@@ -44,3 +44,52 @@ Figure `mc_cases.png`, table `mc_cases.md` (`plot_mc_cases.py`): velocity, 1/e r
 
 - Same estimator, cap and run length as the baseline; the cap (15 deg) and backdrop choices of the baseline apply.
 - One realisation per case; the noise figures above are batch estimates.
+
+# Five more cases: out-of-family profiles and a static backdrop of half mu_s (Claude, 3 Dec 2026)
+
+Requested by Gijs (3 Dec 2026), `run_mc_xprof.bat`, for the kernel-model tests (results_kernel/param, results_kernel/mus).
+Settings as above (GK alpha 0.49, mu_s 35/mm in the channel, gates to 6 mm, 15 deg cap, 10^7 walk pairs), but
+`--seed 2`, so the walks are independent of the seed-1 runs above (baseline, skew, D1000, static).
+- **skewexp**, **blunt3**: profiles outside the kernel model's parametric family (`kernel_closure.xprofile`; skewexp
+  strongly skewed with a steep gradient at the probe-side wall, blunt3 = v_max (1 - |u|^3)), each with the matched and
+  the static backdrop (`--profile`).
+- **musb17.5**: Poiseuille, static backdrop with half the channel's mu_s, 17.5/mm, same phase function and refractive
+  index (`--mus-bottom 17.5`, two-layer free paths, checked in `test_mc_gated_layers.py`).
+
+| case | file | run time | rel. error of G(Z,0) at 0.5 / 1 / 1.5 / 2 / 3 / 4 / 6 mm |
+|---|---|---|---|
+| skewexp matched | `mcC_GX_blood_skewexp_zg6000_cap15.npz` | 5559 s | 0.001 / 0.005 / 0.008 / 0.010 / 0.019 / 0.009 / 0.021 |
+| skewexp static | `mcC_GX_blood_static_skewexp_zg6000_cap15.npz` | 6149 s | 0.000 / 0.003 / 0.004 / 0.007 / 0.014 / 0.022 / 0.014 |
+| blunt3 matched | `mcC_GX_blood_blunt3_zg6000_cap15.npz` | 7787 s | 0.001 / 0.005 / 0.006 / 0.006 / 0.011 / 0.013 / 0.019 |
+| blunt3 static | `mcC_GX_blood_static_blunt3_zg6000_cap15.npz` | 5038 s | 0.001 / 0.003 / 0.005 / 0.006 / 0.006 / 0.006 / 0.023 |
+| musb17.5 | `mcC_GX_blood_static_musb17.5_zg6000_cap15.npz` | 8838 s | 0.001 / 0.004 / 0.008 / 0.004 / 0.008 / 0.006 / 0.024 |
+
+The musb17.5 run time includes about an hour of slow-down: from 22:07 to 23:00, 24 CPU jobs of another session ran
+on the same machine and starved the GPU job's host thread (the last million walk pairs took 59 min instead of about 10).
+The data are not affected.
+
+## Checks (scratch comparison of 1/e rates and G(Z_g, 0), pairs at the same gates)
+
+- The static and matched runs of one profile have the same seed, so they share every walk until it goes below 2 mm.
+  Rate ratio static / matched at Z_g <= 1.9 mm: 0.992-1.002 (skewexp), 0.999-1.008 (blunt3); power 0.98-1.00.
+- musb17.5 against the seed-1 static run (independent walks): rate 0.999-1.004 and power 0.997-1.009 at Z_g <= 1.9 mm.
+
+## Observations: what the backdrop's mu_s does to the data
+
+Rate ratio (band mean over gates) and power ratio G(Z_g, 0) at single gates:
+
+| pair | rate 2-3 mm | rate 3-4 mm | rate 4-6 mm | power 2.9 / 4 / 5 / 5.9 mm |
+|---|---|---|---|---|
+| Poiseuille static / matched (seed 1) | 1.011 | 1.061 | 1.116 | 1.10 / 1.41 / 1.93 / 2.59 |
+| musb17.5 / matched (seeds 2 / 1) | 1.005 | 1.035 | 1.079 | 1.04 / 1.16 / 1.57 / 1.95 |
+| musb17.5 / static (seeds 2 / 1) | 0.995 | 0.975 | 0.967 | 0.94 / 0.83 / 0.82 / 0.76 |
+| skewexp static / matched | 1.003 | 1.029 | 1.030 | 1.12 / 1.53 / 1.98 / 2.69 |
+| blunt3 static / matched | 1.017 | 1.098 | 1.194 | 1.11 / 1.46 / 1.94 / 2.37 |
+
+(sd of the rate ratio over gates within a band 0.011-0.045.)
+- To 3 mm the backdrop changes the rate by at most 1-2 %; the mu_2 information in the decorrelation lies below 3 mm,
+  where half mu_s gives about half the static backdrop's rate excess (3.5 against 6 % at 3-4 mm, 8 against 12 % at 4-6 mm).
+- The power is far more sensitive to the backdrop than the rate: G(Z_g, 0) static / matched is 1.10 at 2.9 mm and
+  1.4-2.6 at 4-6 mm, and half mu_s lies in between. The kernel fits so far use g = G / G(0) only.
+- The rate excess of the static backdrop depends on the profile (skewexp 3 %, Poiseuille 6-12 %, blunt3 10-19 % at
+  3-6 mm), the power excess hardly.
