@@ -293,6 +293,55 @@ Errors are band medians, % of v_max.
    high there (8.56), so the model error is not confined to light from below the channel.
 4. As on the other data sets, K = 3, 4 make the 1-2 mm bands worse, and chi2 cannot choose K.
 
+Findings 2 and 3 are superseded for the gates to 2 mm by the next section: there the excess was the static library's
+chain noise, not physics.
+
+## Pooled kernels: the static fit's error at gates to 2 mm is chain noise of one library (3 Dec 2026, evening)
+
+The static library is 31 % high in <Q> at 1.5-2 mm because of a single chain (`results_kernel/mus/SUMMARY_mus.md`). At
+gates shallower than 2 mm the backdrop does not enter the model (a path reaching depth z has Z_g >= z), and the static
+and matched MC data are practically the same photons there (difference 0.0-0.2 of the combined noise in chi2/n); Delta
+and n = 1 are identical in the two setups, W0 differs by +-3-7 % chain noise. So those gate bins can be pooled over the
+static library and the five matched ones (seeds 2, 4-7; 6 x 2^22 chains): `--moments ... --pool-below 1990`. kappa from
+the true profile (`--kappa own`, no outer iteration: the kappa passes over pooled libraries are not implemented), so the
+kernel is the only difference between the runs of a pair. Logs `logs/fitp_*_own_z*[_pool6|_pool5].log`.
+
+| data, gates to | kernel | K | chi2/n (true profile) | 0-0.5 | 0.5-1 | 1-1.5 | 1.5-2 mm | v_max |
+|---|---|---|---|---|---|---|---|---|
+| static, 2 mm | static library | 1 | 3.66 (3.89) | -0.5 | -1.1 | -1.1 | -0.5 | 4941 |
+| | | 2 | 3.45 | +0.3 | -0.9 | -2.7 | -2.1 | 4907 |
+| | | 3 / 4 | 3.38 / 3.29 | +0.1 / 0.0 | -0.9 / -1.2 | -5.8 / -3.3 | -6.7 / +1.7 | 4857 / 4847 |
+| static, 2 mm | six pooled | 1 | 1.43 (1.49) | +0.3 | +0.6 | +0.6 | +0.3 | 5031 |
+| | | 2 | 1.43 | +0.4 | +0.6 | +0.4 | +0.0 | 5026 |
+| | | 3 / 4 | 1.39 / 1.39 | +0.2 / +0.2 | +0.6 / +0.6 | -2.3 / -2.9 | -3.8 / -5.4 | 4980 / 4978 |
+| static, 3 mm | static library | 1 | 3.98 (4.90) | -1.1 | -2.3 | -2.3 | -1.1 | 4875 |
+| | | 2 | 3.56 | +0.4 | -1.8 | -4.6 | -3.5 | 4835 |
+| | | 3 / 4 | 3.53 / 3.11 | +0.2 / 0.0 | -1.8 / -1.7 | -6.4 / -5.2 | -6.1 / +2.0 | 4806 / 4775 |
+| static, 3 mm | six pooled below 2 mm | 1 | 3.10 (3.31) | -0.5 | -1.1 | -1.1 | -0.5 | 4940 |
+| | | 2 | 2.90 | +0.5 | -0.7 | -2.7 | -2.2 | 4912 |
+| | | 3 / 4 | 2.89 / 2.38 | +0.4 / +0.1 | -0.8 / -0.7 | -4.0 / -2.8 | -4.0 / +5.0 | 4890 / 4856 |
+| matched, 3 mm | seed 2 | 1 | 2.62 (2.68) | -0.3 | -0.6 | -0.6 | -0.3 | 4968 |
+| | | 2 | 2.54 | +0.4 | -0.3 | -1.6 | -1.3 | 4950 |
+| | | 3 / 4 | 2.53 / 2.06 | +0.3 / 0.0 | -0.3 / -0.6 | -2.6 / +3.0 | -2.8 / +14.4 | 4933 / 4958 |
+| matched, 3 mm | five pooled | 1 | 2.39 (2.45) | -0.3 | -0.6 | -0.6 | -0.3 | 4967 |
+| | | 2 | 2.29 | +0.4 | -0.3 | -1.7 | -1.5 | 4945 |
+| | | 3 / 4 | 2.29 / 1.77 | +0.5 / +0.2 | -0.3 / -0.5 | -1.2 / +2.0 | -0.7 / +12.7 | 4955 / 4942 |
+
+1. Gates to 2 mm: the static fit's deficit was the static library's chain noise. Pooled, the true profile's chi2/n drops
+   from 3.89 to 1.49 and the K = 1, 2 errors stay within +0.6 % of v_max (v_max 5026-5031 um/s), as good as the matched
+   data with gates to 2 mm (+0.2 / +0.6 / +0.9 / +0.5, K = 2). Light from below the channel cannot reach these gates.
+2. Gates to 3 mm: pooling the shallow bins removes about half the static error (K = 2: -4.6 / -3.5 -> -2.7 / -2.2 % at
+   1-1.5 / 1.5-2 mm; true chi2/n 4.90 -> 3.31). The rest comes with the 2-3 mm gates, which only the single static
+   library describes. Whether it is chain noise there too, or model C's physics with the static backdrop (finding 2 of
+   the previous section), the five static libraries of seeds 8-12 (queued, `run_lib_static_seeds.bat`) will show.
+3. Matched data: the seed-2 library was not an unlucky one. Pooling five lowers the true chi2/n from 2.68 to 2.45 and
+   moves K = 1, 2 by 0.2 % at most; K = 3 improves (-2.6 / -2.8 -> -1.2 / -0.7). K = 4 with gates to 3 mm overshoots at
+   1.5-2 mm in both (+14.4, +12.7), so that is not chain noise.
+4. Even pooled, the true profile scores chi2/n 1.5 (static data, gates to 2 mm) and 2.5 (matched, 3 mm), not 1: model
+   error remains (closure, W0's chain noise, model C's physics) and grows with the deeper gates.
+5. Single-library kernels should not carry conclusions at 1-2 mm. The mu_s fits (`kernel_param_mu.py --pool`) pool by
+   default from now on.
+
 ## Options
 
 - kappa as a function of the parameters: <Q> = a^T K a is quadratic in a, and <R> is a homogeneous quartic in v (C_s
@@ -319,6 +368,9 @@ python kernel_param.py --fisher
 python kernel_param.py --data DATA --kappa ref|own [--zfit 2000] [--noisy] [--outer 3] [--dfit 1800] --threads 3
 python kernel_closure.py --case static --moments           (static-backdrop kernel moments)
 python kernel_param.py --case static --data mc_true --kappa ref --outer 3 [--zfit 2000]
+python kernel_param.py --case static --data mc_true --kappa own [--zfit 2000] [--moments results_kernel/kc_n26_static_moments.npz,
+       results_kernel/kc_n26_moments.npz,results_kernel/kc_n26s{4,5,6,7}_moments.npz --pool-below 1990 --mtag pool6]
+python kernel_param.py --data mc_true --kappa own --moments results_kernel/kc_n26_moments.npz,results_kernel/kc_n26s{4,5,6,7}_moments.npz --mtag pool5
        (DATA = ex_true, ex_skew, mc_true, mc_skew, ex_skewexp, ex_blunt3, ex_tube18)
 python kernel_closure.py --exact skewexp|blunt3|tube18 --bfix   (exact-model data of the out-of-family profiles)
 python kernel_closure.py --check-scalar                         (scalar_moments against the saved moments)
