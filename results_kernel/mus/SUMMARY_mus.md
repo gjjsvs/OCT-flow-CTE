@@ -111,3 +111,55 @@ go to 6 mm); that needs static libraries with the medium to 6 mm.
 
 Reproduce:
     python kernel_param_mu.py --data static|matched --K 2 --fix-mu1 --pool --tag pool6 --scan-mu2 0,8.75,17.5,26.25,35
+
+## mu_2 scans with eleven pooled libraries (4 Dec 2026, night)
+
+The five static libraries of seeds 8-12 (2^22 chains each, with d; `run_lib_static_seeds.bat`) and their mu_2 grid
+moments (`kernel_mus.py --moments`, results_kernel/mus/kc_n22s<s>_static_mu*) are pooled with the seed-2 static library at
+every gate and, at gates shallower than 2 mm, with the five matched libraries (`kernel_param_mu.py --pool --pool-static`;
+pooling checked in `check_spool.py`). Scans as before (gates to 3 mm, N_a = 2, mu_1 = 35/mm, kappa at the estimate),
+now also on the MC data with a static backdrop of half mu_s (true mu_2 = 17.5/mm):
+
+| mu_2 (1/mm) | 0 | 8.75 | 17.5 | 26.25 | 35 | minimum (parabola through 0, 8.75, 17.5) |
+|---|---|---|---|---|---|---|
+| matched data (true 0): chi2/n | 1.800 | 1.867 | 1.983 | 2.136 | 2.353 | -8.0/mm |
+| musb17.5 data (true 17.5): chi2/n | 1.850 | 1.906 | 2.009 | 2.158 | 2.380 | -5.9/mm |
+| static data (true 35): chi2/n | 1.962 | 1.963 | 2.017 | 2.123 | 2.299 | +4.1/mm |
+
+Delta chi2 at 35/mm against 0: matched 862, musb17.5 826, static 527 (with the single static library: matched 1569, static
+1653, the wrong order). Fisher sigma of mu_2 1.2-1.7/mm (2.0-2.4 scaled by sqrt(chi2/n)). Profile errors at the scans'
+best values as before (K = 2: about -1.5 / -1.3 % at 1-1.5 / 1.5-2 mm, static data).
+
+So pooling puts the three data sets in the right order, but every estimate is 8-31/mm too low, far beyond the
+statistical error, and the spread of the estimates (12/mm) is a third of the true spread (35/mm). Per gate band
+(`diag_scan_pool11.py` -> diag_scan_pool11.md; 1/e rates):
+
+1. Data: the backdrop changes the rate little at these gates: static / matched 1.000 / 1.006 / 1.013 / 1.027 at
+   2.0-2.25 / 2.25-2.5 / 2.5-2.75 / 2.75-3.0 mm; musb17.5 / matched 1.003-1.006 (the MC noise level).
+2. Model response to mu_2 (0 -> 35/mm, fits to the static data): 0.994 / 1.007 / 1.032 / 1.047 in the same bands, about
+   twice the data's at 2.5-3 mm; for 17.5/mm 1.013 / 1.025 at 2.5-3 mm against the data's 1.005 / 1.006.
+3. Model against its own data at mu_2 = 0: +3.5 to +4.0 % at 2.0-2.25 mm for all three data sets (this band hardly
+   depends on mu_2), +1.4 to +2.0 % at 2.25-2.75 mm; at the true mu_2 the static and musb17.5 models are 3-4 % too fast at
+   2.5-3 mm. At 1-1.5 mm the model is 1.6-1.7 % too slow, absorbed by the profile.
+4. The chi2 penalty for the true mu_2 comes from 2.5-3 mm (static data: 298 of 527) and from gates shallower than
+   1 mm (155, the profile shifts to absorb the deep misfit).
+
+Chain noise of the pooled model (`seed_rate_spread.py` -> seed_rate_spread.md: the model at the same parameters with
+each static library alone): sd of one library's rate 3.1-3.6 % per band at 2-3 mm, so 1.3-1.5 % for the pooled six. The
+excess at 2.0-2.25 mm is about 3 of those sigma. Single libraries mostly give a slower rate than the pool (five of six at
+2.0-2.25 mm), as expected for heavy-tailed chain weights, so more chains would raise the model's rate rather than lower
+it. The smoothing over gates is not the cause either (`smooth_width_test.py` -> smooth_width_test.md): with half the
+window or none the model is 0.7 or 1.8 % faster at 2.0-2.25 mm, not slower. The seed spread of the moments themselves
+(`static_seed_moments.py` -> static_seed_moments.md): one static library's <Q> varies by 16-17 % at 2-2.5 mm and its W0
+by 12-13 % at 2.5-3 mm; the seed-2 library is not an outlier there (within 1.2 sd), only at 1.5-2 mm (<Q> +24 %, 2.3 sd,
+the single chain above).
+
+Conclusion: with gates to 3 mm the fit of mu_2 is decided by the kernel model's error at 2-3 mm, which is mostly model
+C's physics (or the kernel closure) for paths that reach the far wall and below, not chain noise: the model is too fast
+by 3.5-4 % just below the far wall whatever mu_2, and its response to mu_2 is about twice the MC's. The data change by
+at most 2.7 % between the backdrops at these gates; the decorrelation rate carries the mu_2 information mainly deeper
+(SUMMARY_mc_cases.md: 3.5-12 % at 3-6 mm), and the power G(Z_g, 0) far more (1.1 at 2.9 mm, 1.4-2.6 at 4-6 mm).
+
+Reproduce:
+    python kernel_param_mu.py --data static|matched|musb17.5 --K 2 --fix-mu1 --pool --pool-static --tag pool11 --scan-mu2 0,8.75,17.5,26.25,35
+    python results_kernel/mus/diag_scan_pool11.py results_kernel/mus/diag_scan_pool11.md     (likewise seed_rate_spread.py, smooth_width_test.py)
