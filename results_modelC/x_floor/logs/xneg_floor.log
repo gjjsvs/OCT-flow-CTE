@@ -1,0 +1,6 @@
+kernel_cut fine: 52 s; max |b1 - b0| on the coarse nodes 1.7e-16
+max |I(rho >= 0.5 mm)| / I(0) and min I(rho >= 0.5 mm) / I(0), real space, kappa grid nk 3600
+production (drho 0.05, dz 5) (3 s) z25: 2e-07/-6e-08  z50: 3e-07/-2e-07  z100: 3e-07/-2e-07  z300: 3e-07/-2e-07  z1000: 1e-01/+2e-07
+drho 0.005, dz 5 (4 s)             z25: 2e-09/-1e-09  z50: 2e-09/-1e-09  z100: 2e-09/-1e-09  z300: 3e-09/-2e-09  z1000: 1e-01/-3e-09
+drho 0.05, dz 1 (72 s)             z25: 7e-08/-6e-09  z50: 7e-08/-6e-09  z100: 5e-08/-3e-09  z300: 2e-08/+9e-09  z1000: 1e-01/+2e-07
+drho 0.005, dz 1 (76 s)            z25: 6e-10/-4e-10  z50: 7e-10/-4e-10  z100: 6e-10/-4e-10  z300: 9e-10/-7e-10  z1000: 1e-01/-7e-11

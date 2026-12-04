@@ -4,7 +4,8 @@
 (3) per score, tag at 1 mm (so that 4096 chains give tagged scores): the run's tag of each score (captured from its
     histogram calls) against the running maximum of the stored vertex depths. Straight legs: equal for every score.
     leg_diff: a vertex-only tag implies the run's tag (legs can also dip below between two vertices above). Score
-    weights are signed (the beam overlap X can be negative), so every W != 0 is a score.
+    weights are signed (X >= 0 exactly, but its numerical evaluation has a sign-indefinite floor where the true overlap
+    is ~0; results_modelC/x_floor/SUMMARY_x_floor.md), so every W != 0 is a score.
 (4) limits: zbelow >= zmed gives Hbelow = 0; zbelow < 0 gives Hbelow = H.
 That H - Hbelow equals the matched-backdrop model is not testable at CPU sizes (2-3 mm bands carry 20-80 % chain
 noise at 2^14 chains); it is checked on the GPU (results_modelC/tag_below: straight legs against the library

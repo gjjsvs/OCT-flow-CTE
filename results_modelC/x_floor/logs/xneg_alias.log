@@ -1,0 +1,16 @@
+table 122 s
+X 554 s
+Z_g >= 1.5 mm: 191089 scores; negative prod 1.66 % -> fine 11.35 %; changed by > 10 %: 23.90 %
+band       sum W fine/prod - 1   W<0 share prod -> fine   variance fine/prod   variance share of changed (prod)
+1.5-2.0 mm   +1.20e-03            1.7e-04 -> 3.0e-07        1.0014               3.6e-08
+2.0-2.5 mm   +1.41e-04            4.7e-04 -> 5.7e-07        1.0021               8.4e-06
+2.5-3.0 mm   -8.63e-04            3.6e-03 -> 4.8e-07        1.0016               3.3e-05
+worst production negatives: X/X0 production -> fine table (nk 7200, b_f 0.005)
+  z1   77 zn  122 d  3934: -7.51e-05 -> +1.65e-10
+  z1  101 zn   39 d  4469: -5.84e-04 -> -5.82e-11
+  z1   74 zn   59 d  3482: -4.49e-05 -> -5.31e-11
+  z1   43 zn   61 d  3528: -1.17e-04 -> -6.44e-11
+  z1  100 zn    2 d  3792: -1.74e-04 -> -1.37e-10
+done 554 s
+
+[exited with code 0]

@@ -1,0 +1,27 @@
+run 32768 chains: 40 s; mu_s 35.0/mm, mu_w 3.42/mm, kappa grid nk 900, kmax 0.400/um
+scores 304417, negative 9996 (3.28 %); sum W<0 / sum W>0 = 1.07e-05
+sign(X recomputed) = sign(W) for 100.000 % of scores
+  Z_g 0.0-0.5 mm:  20877 scores,  8.98 % negative, sum W<0 / sum W = -6.92e-07
+  Z_g 0.5-1.0 mm:  42076 scores,  7.13 % negative, sum W<0 / sum W = -1.25e-05
+  Z_g 1.0-1.5 mm:  50375 scores,  3.89 % negative, sum W<0 / sum W = -2.54e-05
+  Z_g 1.5-2.0 mm:  57008 scores,  2.35 % negative, sum W<0 / sum W = -1.70e-04
+  Z_g 2.0-2.5 mm:  62325 scores,  1.60 % negative, sum W<0 / sum W = -4.66e-04
+  Z_g 2.5-3.0 mm:  68278 scores,  1.15 % negative, sum W<0 / sum W = -3.56e-03
+percentiles 5/50/95 (um):        negative scores        positive scores
+  z1                      9 / 111 / 332          27 / 395 / 2054
+  zn                     23 / 197 / 399        194 / 1053 / 2418
+  d                    260 / 953 / 2630          64 / 722 / 2250
+  min(z1, zn)              6 / 81 / 256          25 / 355 / 1954
+X / X(d = 0): negative scores median -8.5e-08, min -5.8e-04; positive scores median 7.1e-02
+|X| of negatives / median X of positives: median 2.4e-01, max 7.1e+03
+8x points (57 s): of the 9996 negative scores, 92.1 % stay negative; median X_fine / |X_prod| -9.41e-01; positives: max |X_fine / X_prod - 1| = 1.5e+02
+8x points, 2x kmax (126 s): of the 9996 negative scores, 92.1 % stay negative; median X_fine / |X_prod| -9.40e-01; positives: max |X_fine / X_prod - 1| = 1.5e+02
+real-space dressed intensity I(rho, z), fine grid: min / max over rho <= 3 mm
+  z =    0 um: min/max -1.2e-10; I(1 mm)/I(0) -2.8e-12
+  z =   25 um: min/max -3.9e-07; I(1 mm)/I(0) 3.6e-08
+  z =  100 um: min/max -4.3e-07; I(1 mm)/I(0) 2.1e-07
+  z =  300 um: min/max -1.8e-07; I(1 mm)/I(0) 1.7e-07
+  z = 1000 um: min/max +1.5e-07; I(1 mm)/I(0) 9.5e-04
+  z = 2000 um: min/max +3.3e-04; I(1 mm)/I(0) 3.5e-01
+  z = 3000 um: min/max +7.0e-02; I(1 mm)/I(0) 7.3e-01
+done 346 s
