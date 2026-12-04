@@ -1,0 +1,12 @@
+N 32, 218 cells, delta-M fraction 8.02e-02, 29 of 174 points, 21 wavenumbers to 0.0202 /um, orders 4..20
+   3 / 29  279 s
+   6 / 29  554 s
+   9 / 29  824 s
+   12 / 29  1093 s
+   15 / 29  1358 s
+   18 / 29  1625 s
+   21 / 29  1888 s
+   24 / 29  2146 s
+   27 / 29  2402 s
+   29 / 29  2564 s
+saved results_cte/beam/k_N32_dz10_s200_p4of6.npz

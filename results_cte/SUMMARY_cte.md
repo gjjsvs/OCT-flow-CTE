@@ -218,15 +218,124 @@ Caveats of the second step
   above the six of CLAUDE.md; another session's job held the GPU memory then, at 1 % utilisation. All were at Idle
   priority; the later runs were queued at six at most.
 
+## Third step (4 Dec 2026, CPU): the transverse wavenumber, first attempt with a limited range
+
+Files: `cte_beam.py` (class `BeamCTE`, `lateral_weight`), `test_cte_beam.py` -> test_cte_beam.log,
+`compare_cte_beam.py` -> compare_beam.md / .png, results in `results_cte/beam/`.
+
+What it is. The transport equation at a transverse wavenumber k,
+(mu d/dz + c + i k sin(theta) cos(phi')) f = mu_s Int p f' + Q, phi' the azimuth counted from the direction of k.
+The lateral term couples the azimuthal orders m and m +- 1. The orders 0..M (cosine series; sine series 1..M for
+the sector that flow across k needs) are stacked into one discrete-ordinate system of (M + 1) 2N unknowns and
+solved exactly in z by its eigenmodes with the routines of SlabCTE; no discrete azimuths, so no ray effects (the
+failure of the first attempt, models doc section 9). The second moment is the mean over the direction of k of two
+hierarchies: flow along k (even -> even -> even) and flow across k (even -> odd -> even). A lateral weight
+exp(-rho^2 / w^2) on the distance rho between entry and last collision is Int_0^inf exp(-u) Gh(2 sqrt(u) / w) du
+over the solutions Gh(k): wavenumbers up to about 5 / w. Matched backdrop, Poiseuille, second moment only.
+
+Limited range: k = 0 and 2.5e-4 .. 0.0202 /um (k / mu_s to 0.58), which serves w = 960, 480 and 240 um (weight
+left at the last wavenumber 2e-41, 7e-11, 3e-3). Not yet the beam (w = 30 um would need k to about 0.15 /um).
+N = 32 ordinates per hemisphere, grid 10 um, M = 4 + 700 k (6 to 20), 174 points on the Bromwich line (smoothing
+200 um rms in path length), 21 wavenumbers (ratio 1.26) and 20 more between them as a refinement.
+
+Checks (test_cte_beam.log)
+
+| check | result |
+|---|---|
+| 12 k = 0 against SlabCTE: light and second moment, all exit directions and single directions, flow along and across k | within 1.3e-12 |
+| 13 unscattered flights at k > 0 against Bessel functions (source in order 0 or 1, both sectors; J0, -2i J1, J0 - J2, J0 + J2, -i (J1 + J3)) | k D = 0.9, 3: 4e-12 from M = 8; k D = 9: 4e-4 to 4e-3 at M = 4, 1e-7 to 2e-6 at M = 8, 5e-12 at M = 16 |
+| 14 blood slab, azimuthal orders (three Laplace variables; change of the light and of <Omega^2>, exit along z and all directions) | k = 0.0025 /um: 1e-5 from M 4 to 8; k = 0.01: 1.4e-4 (4.5e-4 all directions) from 8 to 12, 1e-7 from 12 to 16; k = 0.02: 7e-5 (1.4e-3) from 12 to 16, 2e-7 (4e-6) from 16 to 24. The orders used (12 at 0.01, 20 at 0.02) are converged to 4e-6 or better |
+| 15 blood slab, ordinates and grid at the orders used (quantities at k relative to k = 0) | grid 10 -> 5 um: 7e-5 or less. N 32 -> 48 -> 64: second moment along z 2e-3, 1e-4 (all directions 1e-2, 3e-3); light along z 4-6 %, 1-2 % (all directions 0.4-2 %, 0.1-0.5 %) |
+
+Against the slab MC with lateral weights (30 million photons, weight at the last collision; compare_beam.md
+section 1). Share of the light inside the weight and <Omega^2> with the weight relative to without, paths within
+200 um of 2 Z_g, for all exit directions and for the cone with direction cosine above 0.9:
+
+| Z_g (um) | share, w = 480 um: CTE | MC as tallied | MC smoothed | <Omega^2> ratio, w = 480 um: CTE | MC as tallied | MC smoothed | <Omega^2> ratio, w = 240 um: CTE | MC as tallied | MC smoothed |
+|---|---|---|---|---|---|---|---|---|---|
+| 500 | 0.4034 | 0.3790 | 0.4021 | 1.111 | 1.209 | 1.112 | 1.168 | 1.365 | 1.170 +- 0.003 |
+| 700 | 0.2416 | 0.2257 | 0.2411 | 1.242 | 1.312 | 1.244 | 1.353 | 1.443 | 1.356 +- 0.005 |
+| 1000 | 0.1348 | 0.1293 | 0.1349 | 1.308 | 1.326 | 1.305 | 1.377 | 1.387 | 1.371 +- 0.006 |
+| 1500 | 0.0777 | 0.0763 | 0.0777 | 1.224 | 1.224 | 1.224 | 1.243 | 1.253 | 1.248 +- 0.008 |
+| 2000 | 0.0568 | 0.0562 | 0.0568 | 1.148 | 1.147 | 1.147 | 1.155 | 1.155 | 1.155 +- 0.011 |
+| 3000 | 0.0367 | 0.0366 | 0.0369 | 1.126 | 1.128 | 1.126 | 1.130 | 1.148 | 1.141 +- 0.017 |
+
+(all exit directions; standard errors of the share 0.0002.) Against the MC as tallied the CTE is off at the
+shallow depths: by 2-18 % in the share and 2-14 % in <Omega^2> at 0.5-1 mm, within the errors from 1.5 mm. That
+is the path-length smoothing of the Laplace inversion, not the transport solution: 200 um rms is too coarse where
+the share falls by a factor 3 over 400 um of path. With the MC's path-length histograms smoothed by the same
+Gaussian, from 0.5 mm: <Omega^2> ratios within 0.3 % (w = 960 and 480 um) and 0.9 % (240 um) for all exit
+directions, all within one standard error; shares within 0.1-0.6 % (all directions; up to 7 standard errors of
+0.02 %) and 0.6-0.9 % (cone 0.9, within the errors; its <Omega^2> ratio within 0.9 %, and 3.2 % at 3 mm where the
+error is 3.6 %). So the wavenumber solution and the weight integral are right, and the shallow gates need a
+smoothing of about 40-50 um (five times the points on the Bromwich line).
+
+Light in and out along z against the coherence-gated MC (30 um beam; compare_beam.md section 2).
+<Omega^2> of the CTE / gated MC, band means (range over the gates of the band); gated MC smoothed over the gates
+as the CTE is, so that the smoothing does not enter:
+
+| Z_g band (mm) | 0.5-1 | 1-2 | 2-4 | 4-6 |
+|---|---|---|---|---|
+| laterally integrated (k = 0) | 0.932 (0.757-1.298) | 0.811 (0.753-0.861) | 0.863 (0.849-0.886) | 0.905 (0.888-0.917) |
+| w = 960 um | 0.977 (0.827-1.317) | 0.909 (0.835-0.957) | 0.968 (0.955-0.983) | 0.990 (0.984-0.999) |
+| w = 480 um | 1.038 (0.916-1.338) | 0.967 (0.926-0.985) | 0.987 (0.982-0.993) | 0.996 (0.992-1.005) |
+| w = 240 um | 1.067 (0.974-1.304) | 0.990 (0.977-0.994) | 0.992 (0.990-0.995) | 0.998 (0.993-1.006) |
+
+Per gate at w = 240 um: 2.88 (300 um), 1.30 (500), 1.00 (700), 0.977 (1000), 0.991 (1300), 0.994 (1600 and 1900),
+0.991 (2500), 0.992 (3000), 0.996 (4000), 1.006 (5000), 0.997 (5900). Against the gated MC as it is (not
+smoothed) the same run gives 0.886, 0.979, 0.988, 0.995 in the four bands at w = 240 um, and 0.765, 0.802, 0.859,
+0.903 at k = 0 (N = 96 with 40 um smoothing gave 0.774, 0.808, 0.862, 0.905).
+
+Reading
+- The lateral weight closes the gap of the second step. The laterally integrated solution along z was 10-25 %
+  below the gated MC from 0.5 mm; with a lateral weight of 240 um it is within 1 % from 1.3 mm to 6 mm and within
+  2.5 % from 0.7 mm, with no free parameter. The approach to the gated MC with falling w is monotonic and has
+  nearly stopped at 240 um below the channel (480 -> 240 um changes 0.5 % at 2-4 mm), as the slab MC's scan said
+  it would.
+- Flow along k and flow across k differ: their ratio at w = 240 um is 0.73-0.78 at 0.5-0.7 mm, 0.91 at 1 mm and
+  1.05-1.07 from 1.6 mm. Both sectors are needed.
+- Below about 0.6 mm the CTE along z stays far above the gated MC (1.3 at 500 um, 2.9 at 300 um against the
+  smoothed MC; 1.31 at 300 um against the MC as it is, 1.57 at k = 0). The lateral weight lowers it there but does
+  not cure it. Those gates are mostly light with fewer than two wide events, and the comparison with a smoothing
+  of 100 um in gate depth is not meaningful at 300 um; open.
+
+Caveats of the third step
+- N = 32 is a first setting. The orders, the grid in z, the wavenumber grid (21 against 41 points: 5e-4 at
+  w = 240 um, 1e-4 at 480) and the range (cut at half: 5.5e-3 at w = 240 um from 0.5 mm, 1.2e-3 from 1 mm) are
+  converged; the number of ordinates is not shown to be for the exit along z. In the Laplace domain the light
+  along z at k > 0 relative to k = 0 changes by 4-6 % from N = 32 to 48 and 1-2 % from 48 to 64 (complex values;
+  the moduli by up to 5 %, the largest at k = 0.02 /um and at the Laplace frequencies that the 200 um smoothing
+  suppresses), the second moment by 2e-3 or less. The slab MC checks at N = 32 (all directions
+  and the cone 0.9) pass at the 0.3-0.9 % level, but there is no MC along z with lateral weights. At k = 0 the
+  N = 32 run is 0.2-1.6 % below the N = 96 run of the second step (ordinates and smoothing together). The 1 % agreement with the gated MC therefore
+  carries an uncertainty of up to a few per cent until N = 48 or 64 is run.
+- w = 240 um is not the beam. In the slab MC <Omega^2> still rose by 1-3 % from w = 240 to 120 um at 0.5-1.5 mm
+  (all directions), so the agreement within 1 % at 1-1.5 mm may partly be a cancellation with the N error.
+- The smoothing of 200 um rms in path length biases the shallow gates (shown above); the comparison with the
+  gated MC was made with the MC smoothed alike, which tests the model but does not give the model's unsmoothed
+  values at 0.5-1 mm.
+- The weight is on the position of the last collision with the exit along z; the gated MC detects into the
+  Gaussian mode (direction spread 5 mrad, beam radius 30-32 um in the channel). Same remark as in the second step.
+- One profile (Poiseuille), matched backdrop, second moment only. The profile dependence of the beam factor F in
+  the channel (0.60 for skewexp at 0.5-1 mm) is the decisive test and has not been run.
+- The MC standard errors in the smoothed comparison are those of the unsmoothed tallies (too large), so chi2 per
+  depth of 0.1-0.6 there is not a measure of fit.
+
+Cost. 4.2 s of one core per (p, k) on average at N = 32 (two eigen-decompositions of up to 1344 x 1344 complex,
+five solves): 43 minutes with six processes for 174 x 21 points. The eigen-decomposition scales as (N (M + 1))^3:
+N = 64 costs 8 times more; a smoothing of 40 um 5 times more; w = 120 um needs k to 0.04 /um and M to 32 (about
+twice the run), w = 60 um k to 0.08 and M to 60 (matrix 3900 at N = 32, about 25 times the cost per point of
+k = 0.02), w = 30 um is out of reach this way. Not yet used: the reduction of the eigenproblem to half size (the
+system has the mu -> -mu structure of the plane problem; a factor of about 4-8).
+
 ## Next
 
-1. The lateral selection has to be in the transport solution: the full problem in the transverse wavenumber with
-   coupled azimuthal orders (route 3 of the models doc). The scan above relaxes it: the result does not depend on
-   w below about 120 um from 0.5 mm, so the beam can be replaced by a lateral weight of 100-120 um. By my estimate
-   (wavenumbers up to about 3 / w) that needs k below about 0.03 /um (k / mu_s below 1) instead of 0.1 /um for the
-   30 um beam; not tested.
-2. Lateral moments (route 2) are not enough: the dependence on w is far from its first term at every w that
-   matters.
-3. Cheaper diagnostics before that: the depth density of <Omega^2> for exit along the normal (adjoint with the
-   direction-resolved detector) against model C's kernel, to see where the beam moves the weight; the kernel K(l)
-   in the parametric basis for gates below the channel, where F is the same for all profiles tested.
+1. Decisive test of the wavenumber solution: the other profiles (skewexp, blunt3, skew0.8, the 1 mm channel) at
+   w = 240 um against their gated MC runs, since the beam factor F of the second step depends on the profile in
+   the channel. Same cost per profile as the run above (43 minutes at N = 32).
+2. Convergence of the present result: N = 48 or 64 for the exit along z, smoothing 40-50 um for the gates at
+   0.5-1 mm, k to 0.04 /um for w = 120 um. Affordable after the half-size reduction of the eigenproblem.
+3. Static backdrop; the fourth moment (three directions of k: along, across and at 45 degrees).
+4. Then the kernel of <Omega^2> per gate in the profile basis (kernel_basis with the lateral weight) for the
+   inversion, to replace model C's chain-noise-limited kernel.
+5. The gates above 0.6 mm are reached; those below are not explained by the lateral selection (open).
