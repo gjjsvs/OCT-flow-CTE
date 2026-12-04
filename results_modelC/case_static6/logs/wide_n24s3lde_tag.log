@@ -1,0 +1,19 @@
+blood_th20_n24s3lde_tag: mu_w 3.4223/mm, wide fraction 0.09776 (1 - b_f(0) = 0.09778); leg_diff True (nsub 8, D_th 0.3895 rad^2/mm), end_delay True
+blood_th20_n24s3lde_tag: batch 1/256, 50 s
+blood_th20_n24s3lde_tag: batch 17/256, 103 s
+blood_th20_n24s3lde_tag: batch 33/256, 156 s
+blood_th20_n24s3lde_tag: batch 49/256, 206 s
+blood_th20_n24s3lde_tag: batch 65/256, 258 s
+blood_th20_n24s3lde_tag: batch 81/256, 309 s
+blood_th20_n24s3lde_tag: batch 97/256, 359 s
+blood_th20_n24s3lde_tag: batch 113/256, 420 s
+blood_th20_n24s3lde_tag: batch 129/256, 504 s
+blood_th20_n24s3lde_tag: batch 145/256, 590 s
+blood_th20_n24s3lde_tag: batch 161/256, 679 s
+blood_th20_n24s3lde_tag: batch 177/256, 765 s
+blood_th20_n24s3lde_tag: batch 193/256, 849 s
+blood_th20_n24s3lde_tag: batch 209/256, 932 s
+blood_th20_n24s3lde_tag: batch 225/256, 1019 s
+blood_th20_n24s3lde_tag: batch 241/256, 1103 s
+blood_th20_n24s3lde_tag: batch 256/256, 1184 s
+blood_th20_n24s3lde_tag: wide done in 1184 s, mean wide order (n >= 2) 2.88

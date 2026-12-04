@@ -165,9 +165,12 @@ def stage_wide(a, name, thc):
           f'leg_diff {C.leg_diff} (nsub {C.nsub}, D_th {C.Dth * 1e3:.4f} rad^2/mm), end_delay {C.end_delay}', flush=True)
     Lmax = 2 * _zgate(a) + 100.0                                 # path length cap from the deepest gate
     r = C.run(taus, nchain=a.nchain, batch=a.batch, Lmax=Lmax, dZ=a.dZ, seed=a.seed, nstore=a.nstore,
-              log=lambda s: print(f'{tag}: {s}, {time.time() - t0:.0f} s', flush=True), checkpoints=a.checkpoints)
+              log=lambda s: print(f'{tag}: {s}, {time.time() - t0:.0f} s', flush=True), checkpoints=a.checkpoints,
+              zbelow=getattr(a, "tag_below", None))
     se = r['Hb'].std(axis=0) / np.sqrt(r['Hb'].shape[0])
     extra = dict(H_cp=r['H_cp'], n_cp=r['n_cp']) if 'H_cp' in r else {}
+    if 'Hbelow' in r:                            # --tag-below: part of H from paths deeper than zbelow, groups of batches
+        extra.update(Hbelow=r['Hbelow'], zbelow=r['zbelow'], Hg=r['Hg'], Hgb=r['Hgb'], ngc=r['ngc'])
     if 'paths' in r:
         args = (r['edges0'], r['dZ'], r['nb'])
         P = r['paths']; Hs = r['Hs'].sum(axis=0)
@@ -210,9 +213,10 @@ def stage_combine(a, name, thc):
     assert np.allclose(W['Zc'][ix], Zg)
     H = W['H'][:, :, ix]
     G2, G3, G4p = (H[c].T for c in range(3))
+    tagged = dict(Gbelow=W['Hbelow'][:, :, ix].sum(axis=0).T, zbelow=W['zbelow']) if 'Hbelow' in W.files else {}
     np.savez(os.path.join(a.out, out), Zg=Zg, taus=N['taus'], G=G1 + G2 + G3 + G4p,
              G1=G1, G2=G2, G3=G3, G4p=G4p, se=W['se'][:, ix], Gehf=N['Gehf'], thc=thc,
-             mean_order=W['mean_order'], wide_frac=W['wide_frac'], nchain=W['nchain'], lobe=a.lobe)
+             mean_order=W['mean_order'], wide_frac=W['wide_frac'], nchain=W['nchain'], lobe=a.lobe, **tagged)
     print(f'{tag}: combined -> {out}', flush=True)
 
 
@@ -253,6 +257,9 @@ if __name__ == '__main__':
     p.add_argument('--end-delay', action='store_true', help='path delay of the dressed in/out legs (n >= 2)')
     p.add_argument('--checkpoints', nargs='*', type=int, default=[], help='chain counts (multiples of --batch) at which '
                    'the running wide histogram is saved too (H_cp, n_cp in the wide file): convergence in the chain number')
+    p.add_argument('--tag-below', type=float, default=None, help='depth (um): also save the part of the wide histogram '
+                   'from paths that have been deeper (Hbelow, and H / Hbelow in 8 groups of batches, Hg / Hgb, in the wide '
+                   'file); H - Hbelow is the same chains\' estimate with the medium cut there (matched backdrop). Off by default')
     a = p.parse_args()
     os.makedirs(os.path.join(a.out, 'logs'), exist_ok=True)
     pairs = [(m, t) for t in a.thc for m in a.media]
@@ -269,7 +276,8 @@ if __name__ == '__main__':
               '--gk-alpha', str(a.gk_alpha),
               '--label', a.label, '--dch', str(a.dch), '--vmax', str(a.vmax), '--skew', str(a.skew),
               '--nsub', str(a.nsub), *(['--leg-diff'] if a.leg_diff else []), *(['--end-delay'] if a.end_delay else []),
-              *(['--checkpoints', *map(str, a.checkpoints)] if a.checkpoints else [])]
+              *(['--checkpoints', *map(str, a.checkpoints)] if a.checkpoints else []),
+              *(['--tag-below', str(a.tag_below)] if a.tag_below is not None else [])]
     env1 = dict(os.environ, OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='1')
     logs = os.path.join(a.out, 'logs')
     thc_args = [f'{t:g}' for t in a.thc]

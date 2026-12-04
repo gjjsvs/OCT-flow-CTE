@@ -103,3 +103,14 @@ The alternative is a second seed of both leg-diffusion runs (about 1 h GPU with 
 narrows the error of the 2-3 mm band to about 0.02, which is probably still not decisive. Whether to adopt
 `leg_diff` / `end_delay` in the kernel libraries is Gijs's decision. It would also need kernel_mus reweighting along
 the curved legs, since the libraries store vertices, not sub-steps.
+
+## Follow-up (4 Dec 2026, afternoon): the same-chain test
+
+`run_tag_below.bat`, results_modelC/tag_below/SUMMARY_tag_below.md. One static leg-diffusion run (seed 3, 2^24 chains)
+tagged the scores of paths below 2 mm, so the matched backdrop comes from the same chains.
+- At 2-3 mm, leg diffusion with end delay removes about half of the excess share of the power from below the wall.
+  The share is 1.42 times the MC's against 1.77 with straight legs (2.25-2.75 mm: 2.4 / 7.0 % against 3.9 / 9.3 % and
+  MC 1.5 / 4.6 %).
+- It brings the rate response at 2-3 mm to the MC's: 1.011 against 1.011, and 1.022 with straight legs.
+- From 3 to 6 mm the share is 5-14 % above the MC's, and the rate response's excess 1.2-1.35 times the MC's. Finding 1
+  above (agreement within the rough error) is consistent with this; the same-chain numbers are the more precise ones.

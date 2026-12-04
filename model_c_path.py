@@ -143,24 +143,32 @@ class WidePaths:
         th = self.inv_th[idx]; ph = 2 * math.pi * rng.random(n)
         return self._rotate(s, th, ph)
 
-    def _leg(self, s, x, y, z, ell, rng):
+    def _leg(self, s, x, y, z, ell, rng, track=False):
         """Flight of arc length ell from (x, y, z) in direction s. Returns end direction, end position and whether the
         flight stayed in 0 <= z <= zmed. Straight without leg_diff; with it, nsub sub-steps with narrow-angle kicks
-        (|dtheta|^2 ~ Exp(mean Dth ell / nsub), azimuth uniform) between them and half steps at both ends."""
+        (|dtheta|^2 ~ Exp(mean Dth ell / nsub), azimuth uniform) between them and half steps at both ends.
+        track=True also returns the largest depth along the flight (the polyline's corners and ends; no extra random
+        numbers, so the flight itself is unchanged)."""
         xp = self.xp; zs = self.zmed
         if not self.leg_diff:
             zn = z + ell * s[:, 2]
-            return s, x + ell * s[:, 0], y + ell * s[:, 1], zn, (zn >= 0) & (zn <= zs)
+            out = (s, x + ell * s[:, 0], y + ell * s[:, 1], zn, (zn >= 0) & (zn <= zs))
+            return out + (xp.maximum(z, zn),) if track else out
         m = self.nsub; h = ell / m; n = len(z)
+        zm = z
         x = x + 0.5 * h * s[:, 0]; y = y + 0.5 * h * s[:, 1]; z = z + 0.5 * h * s[:, 2]
         ok = (z >= 0) & (z <= zs)
+        if track:
+            zm = xp.maximum(zm, z)
         for i in range(m):
             th = xp.sqrt(-self.Dth * h * xp.log1p(-rng.random(n)))
             s = self._rotate(s, th, 2 * math.pi * rng.random(n))
             st = h if i < m - 1 else 0.5 * h
             x = x + st * s[:, 0]; y = y + st * s[:, 1]; z = z + st * s[:, 2]
             ok &= (z >= 0) & (z <= zs)
-        return s, x, y, z, ok
+            if track:
+                zm = xp.maximum(zm, z)
+        return (s, x, y, z, ok, zm) if track else (s, x, y, z, ok)
 
     def _delay(self, z, rng):
         """Delay of a dressed in/out leg to depth z: gamma(3/2) with mean Dth z^2 / 4 (Exp(1) + N(0,1)^2 / 2)."""
@@ -188,12 +196,17 @@ class WidePaths:
 
     # ------------------------------------------------------------------ run
     def run(self, taus, nchain=2 ** 24, batch=2 ** 16, Lmax=4100.0, dZ=10.0, nclass=3, nmax=400, seed=1,
-            mix=0.5, nstore=0, log=None, checkpoints=()):
+            mix=0.5, nstore=0, log=None, checkpoints=(), zbelow=None, ngrp=8):
         """Returns dict: Zc (bin centres), H (nclass, ntau, nbin) G per unit Z_g for orders 2, 3, ..., >= nclass+1,
         Hb (nbatch, nclass, nbin) tau = 0 per batch (for errors), mean order; with nstore > 0 also 'paths' (the first
         nstore chains, rounded up to whole batches, sorted by chain and vertex) and Hs (H of those chains only).
         checkpoints: chain counts (multiples of batch) at which the running H is also returned, as H_cp (ncp, nclass,
-        ntau, nbin) with n_cp, for the convergence in the number of chains (1 Dec 2026; no effect on the sampling)."""
+        ntau, nbin) with n_cp, for the convergence in the number of chains (1 Dec 2026; no effect on the sampling).
+        zbelow (um; 4 Dec 2026, default None = off): also return Hbelow, the part of H from scores whose path has been
+        deeper than zbelow (first vertex, any later vertex, or, with leg_diff, any sub-step of a leg), and H and
+        Hbelow per group of batches (Hg, Hgb: (ngrp, nclass, ntau, nbin), contiguous groups, normalised per group).
+        In a medium deeper than zbelow, H - Hbelow is the same chains' estimate of the medium cut at zbelow (matched
+        backdrop), since paths that stay above zbelow carry the same weight in both; no effect on the sampling."""
         xp = self.xp
         taus = np.asarray(taus, float); nt = len(taus)
         tau_d = xp.asarray(taus)
@@ -207,6 +220,11 @@ class WidePaths:
         rng = cp.random.default_rng(seed) if xp is not np else np.random.default_rng(seed)
         lam = self.muw; zs = self.zmed
         ord_w = 0.0; w_sum = 0.0
+        tag = zbelow is not None
+        if tag:
+            ngrp = max(1, min(int(ngrp), nbat))
+            Hbl = xp.zeros((nclass, nt, nb)); Hg = xp.zeros((ngrp, nclass, nt, nb)); Hgb = xp.zeros((ngrp, nclass, nt, nb))
+            ngc = np.zeros(ngrp)
         for ib in range(nbat):
             n = batch; store = ib < nsb
             u = rng.random(n); pick = rng.random(n) < mix
@@ -220,18 +238,25 @@ class WidePaths:
             idx = xp.arange(n)
             w0 = 1.0 / (f * self.ppi)
             Hbat = xp.zeros((nclass, nb))
+            if tag:
+                zm = z1.copy(); gi = ib * ngrp // nbat; ngc[gi] += n      # deepest point so far; batch group
             if store:
                 rec.append([self._host(a) for a in (idx + ib * batch, xp.ones(n, xp.int32), z1, xp.zeros(n), s[:, 0],
                                                      xp.zeros(n), xp.zeros(n), xp.zeros(n))])
             for order in range(2, nmax + 1):
                 ell = -xp.log1p(-rng.random(len(idx))) / lam
-                se, xn, yn, zn, inside = self._leg(s, x, y, z, ell, rng)       # se: direction at the leg's end
+                if tag:
+                    se, xn, yn, zn, inside, zl = self._leg(s, x, y, z, ell, rng, track=True)
+                else:
+                    se, xn, yn, zn, inside = self._leg(s, x, y, z, ell, rng)   # se: direction at the leg's end
                 ok = inside & (Ls + ell + zn + d1 <= Lmax)
                 if not bool(ok.any()):
                     break
                 sel = xp.nonzero(ok)[0]
                 idx, z1, f, w0, s, se, z, zn, xn, yn, Ls, P, lg, ell, d1 = (
                     a[sel] for a in (idx, z1, f, w0, s, se, z, zn, xn, yn, Ls, P, lg, ell, d1))
+                if tag:
+                    zm = xp.maximum(zm[sel], zl[sel])
                 lg += self._lgm(z, zn, ell, s[:, 0], tau_d)                   # leg decorrelation
                 x = xn; y = yn; z = zn; Ls = Ls + ell
                 # score: final wide event into the up direction
@@ -251,11 +276,16 @@ class WidePaths:
                     lgt = lg[k] + self._lin(lge, z1[k], 5.0) + self._lin(lge, z[k], 5.0)
                     Wt = W[:, None] * xp.exp(lgt) * xp.cos(K0 * tau_d[None, :] * ph[:, None])
                     c = min(order, nclass + 1) - 2
+                    if tag:
+                        below = (zm[k] > zbelow).astype(Wt.dtype)
                     for it in range(nt):
                         h = xp.bincount(bi, weights=Wt[:, it], minlength=nb)
                         H[c, it] += h
                         if store:
                             Hs[c, it] += h
+                        if tag:
+                            hb = xp.bincount(bi, weights=Wt[:, it] * below, minlength=nb)
+                            Hbl[c, it] += hb; Hg[gi, c, it] += h; Hgb[gi, c, it] += hb
                     Hbat[c] += xp.bincount(bi, weights=W, minlength=nb)
                     ord_w += float((W * order).sum()); w_sum += float(W.sum())
                 # next wide event (from the leg's end direction; the Doppler update below uses the start direction s,
@@ -282,6 +312,10 @@ class WidePaths:
             out['Hs'] = self._host(Hs) / (nsb * batch * dZ)
         if cps:
             out['H_cp'] = np.array(Hcp); out['n_cp'] = np.array(ncp, np.int64)
+        if tag:
+            out.update(Hbelow=self._host(Hbl) / (nbat * batch * dZ), zbelow=float(zbelow),
+                       Hg=self._host(Hg) / (ngc[:, None, None, None] * dZ), Hgb=self._host(Hgb) / (ngc[:, None, None, None] * dZ),
+                       ngc=ngc)
         return out
 
     # ------------------------------------------------------------------ frozen paths

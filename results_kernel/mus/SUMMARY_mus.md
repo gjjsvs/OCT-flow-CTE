@@ -222,3 +222,13 @@ SUMMARY_static6_legdiff.md.
   diffusion, 1.08-1.10 with straight legs and 1.033 in the MC, with errors of about 0.03.
 - A same-chain test would decide it in about 20 min of GPU: tag the scores of paths that went below 2 mm in one static
   run.
+
+Follow-up (4 Dec 2026, afternoon): the same-chain test, results_modelC/tag_below/SUMMARY_tag_below.md.
+- Tagging the scores of paths below 2 mm in one static run reproduces the library reweighting to mu_2 = 0 on the same
+  chains (seed 8).
+- With straight legs the share of the power from below the wall at 2-3 mm is 1.77 times the MC's, and the rate
+  response's excess 2 times.
+- With leg diffusion and end delay (seed 3, 2^24 chains) the share is 1.42 times the MC's, and the rate response
+  equals the MC's (1.011).
+- Kernel libraries with leg diffusion would therefore remove the rate part of the mu_2 error at 2-3 mm and about half
+  of the power part. They would also need reweighting along the curved legs. That is Gijs's decision.

@@ -1,0 +1,7 @@
+blood_th20_n22s8tag: mu_w 3.4223/mm, wide fraction 0.09776 (1 - b_f(0) = 0.09778); leg_diff False (nsub 8, D_th 0.3895 rad^2/mm), end_delay False
+blood_th20_n22s8tag: batch 1/64, 41 s
+blood_th20_n22s8tag: batch 17/64, 63 s
+blood_th20_n22s8tag: batch 33/64, 86 s
+blood_th20_n22s8tag: batch 49/64, 110 s
+blood_th20_n22s8tag: batch 64/64, 131 s
+blood_th20_n22s8tag: wide done in 131 s, mean wide order (n >= 2) 2.74

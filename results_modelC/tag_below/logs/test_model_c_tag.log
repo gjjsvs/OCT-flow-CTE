@@ -1,0 +1,20 @@
+leg_diff=False, end_delay=False (3 mm medium; tag at 2 mm in (2), at 1 mm in (3))
+  (1) off: identical to HEAD: ok
+  (2) on: H, Hb, Hs, paths unchanged: ok
+  (2) group sums give H: ok
+  (3) every scored weight is in the stored paths (38158 scores, 1176 negative): ok
+  (3) straight: run tag = vertex-only tag for every score (24528 tagged): ok
+      share of H from below 1 mm (tau = 0, all gates): 0.0148
+  (4) zbelow = zmed: Hbelow = 0: ok
+  (4) zbelow < 0: Hbelow = H: ok
+leg_diff=True, end_delay=True (3 mm medium; tag at 2 mm in (2), at 1 mm in (3))
+  (1) off: identical to HEAD: ok
+  (2) on: H, Hb, Hs, paths unchanged: ok
+  (2) group sums give H: ok
+  (3) every scored weight is in the stored paths (34441 scores, 1514 negative): ok
+  (3) leg_diff: vertex-only tag implies run tag for every score (19465 by vertices, 37 more by legs dipping below): ok
+      share of H from below 1 mm (tau = 0, all gates): 0.0063
+  (4) zbelow = zmed: Hbelow = 0: ok
+  (4) zbelow < 0: Hbelow = H: ok
+(1)-(4) 92 s
+all ok (92 s)
