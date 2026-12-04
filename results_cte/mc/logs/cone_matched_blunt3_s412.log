@@ -1,0 +1,11 @@
+matched seed 412: 200000 photons, 60 s
+matched seed 412: 400000 photons, 117 s
+matched seed 412: 600000 photons, 171 s
+matched seed 412: 800000 photons, 225 s
+matched seed 412: 1000000 photons, 280 s
+matched seed 412: 1200000 photons, 335 s
+matched seed 412: 1400000 photons, 389 s
+matched seed 412: 1600000 photons, 444 s
+matched seed 412: 1800000 photons, 500 s
+matched seed 412: 2000000 photons, 545 s
+saved results_cte/mc/cone_matched_blunt3_s412.npz

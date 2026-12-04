@@ -1,0 +1,18 @@
+matched: N 96, 812 cells, delta-M fraction 5.33e-04, 433 of 866 points, 19 exit directions
+   6 / 433  63 s
+   36 / 433  224 s
+   66 / 433  490 s
+   96 / 433  781 s
+   126 / 433  1113 s
+   156 / 433  1437 s
+   186 / 433  1762 s
+   216 / 433  2090 s
+   246 / 433  2417 s
+   276 / 433  2744 s
+   306 / 433  3070 s
+   336 / 433  3398 s
+   366 / 433  3726 s
+   396 / 433  4050 s
+   426 / 433  4378 s
+   433 / 433  4450 s
+saved results_cte/gate/dir_matched_N96_dz2.5_p0of2.npz

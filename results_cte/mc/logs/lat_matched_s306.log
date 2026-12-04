@@ -1,0 +1,26 @@
+matched seed 306: 200000 photons, 113 s
+matched seed 306: 400000 photons, 231 s
+matched seed 306: 600000 photons, 349 s
+matched seed 306: 800000 photons, 467 s
+matched seed 306: 1000000 photons, 587 s
+matched seed 306: 1200000 photons, 703 s
+matched seed 306: 1400000 photons, 804 s
+matched seed 306: 1600000 photons, 860 s
+matched seed 306: 1800000 photons, 921 s
+matched seed 306: 2000000 photons, 1007 s
+matched seed 306: 2200000 photons, 1095 s
+matched seed 306: 2400000 photons, 1203 s
+matched seed 306: 2600000 photons, 1272 s
+matched seed 306: 2800000 photons, 1337 s
+matched seed 306: 3000000 photons, 1404 s
+matched seed 306: 3200000 photons, 1471 s
+matched seed 306: 3400000 photons, 1537 s
+matched seed 306: 3600000 photons, 1603 s
+matched seed 306: 3800000 photons, 1670 s
+matched seed 306: 4000000 photons, 1737 s
+matched seed 306: 4200000 photons, 1803 s
+matched seed 306: 4400000 photons, 1873 s
+matched seed 306: 4600000 photons, 1942 s
+matched seed 306: 4800000 photons, 2011 s
+matched seed 306: 5000000 photons, 2080 s
+saved results_cte/mc/lat_matched_s306.npz

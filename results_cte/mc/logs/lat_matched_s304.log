@@ -1,0 +1,26 @@
+matched seed 304: 200000 photons, 124 s
+matched seed 304: 400000 photons, 247 s
+matched seed 304: 600000 photons, 369 s
+matched seed 304: 800000 photons, 493 s
+matched seed 304: 1000000 photons, 605 s
+matched seed 304: 1200000 photons, 722 s
+matched seed 304: 1400000 photons, 836 s
+matched seed 304: 1600000 photons, 950 s
+matched seed 304: 1800000 photons, 1067 s
+matched seed 304: 2000000 photons, 1184 s
+matched seed 304: 2200000 photons, 1302 s
+matched seed 304: 2400000 photons, 1366 s
+matched seed 304: 2600000 photons, 1416 s
+matched seed 304: 2800000 photons, 1500 s
+matched seed 304: 3000000 photons, 1584 s
+matched seed 304: 3200000 photons, 1687 s
+matched seed 304: 3400000 photons, 1764 s
+matched seed 304: 3600000 photons, 1829 s
+matched seed 304: 3800000 photons, 1894 s
+matched seed 304: 4000000 photons, 1959 s
+matched seed 304: 4200000 photons, 2024 s
+matched seed 304: 4400000 photons, 2089 s
+matched seed 304: 4600000 photons, 2155 s
+matched seed 304: 4800000 photons, 2220 s
+matched seed 304: 5000000 photons, 2284 s
+saved results_cte/mc/lat_matched_s304.npz

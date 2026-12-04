@@ -29,6 +29,9 @@ against the modes. Path length: p = sigma + i omega on the Bromwich line, invert
 (smoothing of G(l) exp(-sigma l) with rms s in l).
 Detection ('x', as the slab MC): the exit leg adds no phase, i.e. the moment is taken at the last collision; ('i') the
 exit leg included: the outgoing flux at z = 0. For OCT's exit along z the two coincide.
+Resolved in the exit direction (moments(muo=..), detect_dir): the same last-collision integral for single direction
+cosines muo with the normal, azimuthal mean, per unit cosine; muo = 1 is exit along z (light in and out along the
+normal, laterally integrated: the transverse wavenumber 0 of the OCT geometry). Checks: test_cte_dir.py.
 Units: um, s; mu_s per um; K0 from model_b. Checks: test_cte_slab.py; comparison with the slab MC: compare_cte_slab.py.
 """
 import math
@@ -46,6 +49,13 @@ def legendre_moments(pdf_theta, lmax):
         p0, p1 = p1, ((2 * l - 1) * mu * p1 - (l - 1) * p0) / l
         g[l] = _trapz(w * p1, _TH) / nrm
     return g
+
+
+def phase_mu(pdf_theta, ct):
+    """Phase function per unit cos(theta) (azimuthally integrated, normalised to 1) at cos(theta) = ct, from the table
+    on phasefn._TH (as legendre_moments)."""
+    nrm = _trapz(pdf_theta * np.sin(_TH), _TH)
+    return np.interp(np.arccos(np.clip(ct, -1.0, 1.0)), _TH, pdf_theta) / nrm
 
 
 def ylm(m, lmax, mu):
@@ -246,13 +256,56 @@ class SlabCTE:
         if self.bottom == 'matched': g = g * (-np.expm1(-(k + c[:, None]) * self.D))
         return self.mus * (g * (self.wp * qb)[None, :]).sum(1)
 
+    def rows_dir(self, muo, pdf=None, nphi=48):
+        """Rows of P_0 W for the emission into the upward directions with cosines muo (J,). pdf (the phase function per
+        steradian on phasefn._TH): for light travelling downwards before the collision, the exact phase function,
+        averaged over the azimuth, in place of the Legendre series. The truncated series rings at single angles (for
+        blood at 180 degrees: 0.81 of the exact value at N = 96), which the forward-peaked light meets when it is
+        scattered back into one direction; at these backward angles the forward peak removed by delta-M has no
+        weight, so the exact function divided by 1 - f is the scaled one. Upward light keeps the series."""
+        PW = ((ylm(0, self.L, -muo) * self.gl) @ ylm(0, self.L, self.mu).T) * self.wt[None, :]
+        if pdf is not None:
+            cph = np.cos(math.pi * (np.arange(nphi) + 0.5) / nphi)
+            ct = (-muo[:, None, None] * self.mup[None, :, None]
+                  + (np.sqrt(1 - muo ** 2)[:, None, None] * np.sqrt(1 - self.mup ** 2)[None, :, None]) * cph[None, None, :])
+            PW[:, :self.N] = phase_mu(pdf, ct).mean(-1) / (1 - self.fdm) * self.wp[None, :]
+        return PW
+
+    def detect_dir(self, sy0, f, ydD, c, muo, pdf=None):
+        """As detect, resolved in the exit direction: per unit direction cosine, at the cosines muo (J,) of the exit
+        direction with the normal (0 < muo <= 1, any values; azimuthal mean), so that Sum_up w detect_dir(mu_up) =
+        detect (with pdf=None; pdf: see rows_dir). Returns (B, J)."""
+        N = self.N
+        PWo = self.rows_dir(muo, pdf)
+        E = self.mus * (PWo[None] @ f)                                # (B, J, nz + 1)
+        k = c[:, None] / muo[None, :]
+        W = self._cellw(k, self.Cu) * np.exp(-k[:, :, None] * self.z[None, None, :-1])[..., None]
+        out = np.einsum('binj,binj->bi', W, E[:, :, self.sidx])
+        if self.bottom == 'static':
+            T = self.mus * (PWo[None] @ sy0.V[:, :, :N])
+            out = out + np.exp(-k * self.D) * np.einsum('bij,bj->bi', T / (k[:, :, None] + sy0.ld[:, None, :]), ydD)
+        return out
+
+    def detect_beam_dir(self, c, muo, pback=None):
+        """Single scattering into the exit directions muo, per unit direction cosine. pback: the exact phase function
+        at cos(theta) = -muo (phase_mu) in place of the truncated Legendre series, which rings at single angles; the
+        collimated beam is the one source over which it is not averaged."""
+        k = c[:, None] / muo[None, :]
+        qb = (ylm(0, self.L, -muo) * self.gl) @ self.Y1 if pback is None else np.asarray(pback, float) / (1 - self.fdm)
+        g = 1.0 / (k + c[:, None])
+        if self.bottom == 'matched': g = g * (-np.expm1(-(k + c[:, None]) * self.D))
+        return self.mus * g * qb[None, :]
+
     # ------------------------------------------------------------------ moments
-    def moments(self, p, vp, order=4, k0=K0, fields=False, cuts=None):
+    def moments(self, p, vp, order=4, k0=K0, fields=False, cuts=None, muo=None, pdf=None):
         """Laplace transforms (path length l -> p, array) of G0(l) = detected light per unit path length and incident
         photon, and of M2 = G0 <Omega^2>, M4 = G0 <Omega^4> for the shear rate vp = dv/dz at the nodes (1/s).
         Returns a dict: G0 (flux at the top), G0x (the same from the last collisions: a check), M2x / M4x (exit leg
         without phase, as the slab MC), M2i / M4i (exit leg included); with cuts (node indices) also the depth
-        density of M2x integrated between the cuts, 'late' and 'early' (see density)."""
+        density of M2x integrated between the cuts, 'late' and 'early' (see density); with muo (direction cosines of
+        exit directions, array) also G0d, M2d, M4d (B, len(muo)): the same per unit direction cosine at muo, exit leg
+        without phase (detect_dir). pdf (phase function per steradian on phasefn._TH): the exact phase function for
+        the backward scattering into muo (rows_dir, detect_beam_dir); needed for strongly forward-peaked media."""
         p = np.atleast_1d(np.asarray(p, complex)); c = self.mus + p; B = len(p)
         s0, s1 = self.modes(p, 0), self.modes(p, 1)
         src = -k0 * (np.asarray(vp, float)[None, :] * self.a[:, None])[None]          # (1, 2N, nz + 1)
@@ -262,6 +315,11 @@ class SlabCTE:
         f1, _ = self.solve_grid(s1, src * f0)
         f20, y20 = self.solve_grid(s0, src * f1)
         out['M2x'] = self.detect(s0, f20, y20, c); out['M2i'] = self.flux_top(f20)
+        if muo is not None:
+            muo = np.atleast_1d(np.asarray(muo, float))
+            pback = None if pdf is None else phase_mu(pdf, -muo)
+            out['G0d'] = self.detect_dir(s0, f0, y0, c, muo, pdf) + self.detect_beam_dir(c, muo, pback)
+            out['M2d'] = self.detect_dir(s0, f20, y20, c, muo, pdf)
         if cuts is not None:
             psi = self.adjoint0(s0, c)
             pt, _ = self.solve_grid(s1, (src * psi)[:, self.flip]); wa = self.wt[None, :, None] * src
@@ -273,6 +331,7 @@ class SlabCTE:
             f31, _ = self.solve_grid(s1, 3 * src * (f20 + 0.5 * f22))
             f40, y40 = self.solve_grid(s0, 2 * src * f31)
             out['M4x'] = self.detect(s0, f40, y40, c); out['M4i'] = self.flux_top(f40)
+            if muo is not None: out['M4d'] = self.detect_dir(s0, f40, y40, c, muo, pdf)
         if fields:
             out['f0'], out['f1'], out['f20'] = f0, f1, f20
         return out

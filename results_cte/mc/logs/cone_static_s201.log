@@ -1,0 +1,16 @@
+static seed 201: 200000 photons, 66 s
+static seed 201: 400000 photons, 126 s
+static seed 201: 600000 photons, 170 s
+static seed 201: 800000 photons, 223 s
+static seed 201: 1000000 photons, 266 s
+static seed 201: 1200000 photons, 306 s
+static seed 201: 1400000 photons, 348 s
+static seed 201: 1600000 photons, 406 s
+static seed 201: 1800000 photons, 506 s
+static seed 201: 2000000 photons, 592 s
+static seed 201: 2200000 photons, 701 s
+static seed 201: 2400000 photons, 770 s
+static seed 201: 2600000 photons, 856 s
+static seed 201: 2800000 photons, 958 s
+static seed 201: 3000000 photons, 1108 s
+saved results_cte/mc/cone_static_s201.npz

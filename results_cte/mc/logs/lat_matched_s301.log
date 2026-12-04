@@ -1,0 +1,26 @@
+matched seed 301: 200000 photons, 123 s
+matched seed 301: 400000 photons, 248 s
+matched seed 301: 600000 photons, 378 s
+matched seed 301: 800000 photons, 502 s
+matched seed 301: 1000000 photons, 626 s
+matched seed 301: 1200000 photons, 749 s
+matched seed 301: 1400000 photons, 872 s
+matched seed 301: 1600000 photons, 994 s
+matched seed 301: 1800000 photons, 1117 s
+matched seed 301: 2000000 photons, 1240 s
+matched seed 301: 2200000 photons, 1363 s
+matched seed 301: 2400000 photons, 1486 s
+matched seed 301: 2600000 photons, 1608 s
+matched seed 301: 2800000 photons, 1732 s
+matched seed 301: 3000000 photons, 1854 s
+matched seed 301: 3200000 photons, 1980 s
+matched seed 301: 3400000 photons, 2098 s
+matched seed 301: 3600000 photons, 2220 s
+matched seed 301: 3800000 photons, 2340 s
+matched seed 301: 4000000 photons, 2460 s
+matched seed 301: 4200000 photons, 2578 s
+matched seed 301: 4400000 photons, 2697 s
+matched seed 301: 4600000 photons, 2815 s
+matched seed 301: 4800000 photons, 2936 s
+matched seed 301: 5000000 photons, 3053 s
+saved results_cte/mc/lat_matched_s301.npz

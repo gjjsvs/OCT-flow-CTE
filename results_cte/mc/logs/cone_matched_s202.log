@@ -1,0 +1,16 @@
+matched seed 202: 200000 photons, 44 s
+matched seed 202: 400000 photons, 90 s
+matched seed 202: 600000 photons, 129 s
+matched seed 202: 800000 photons, 161 s
+matched seed 202: 1000000 photons, 199 s
+matched seed 202: 1200000 photons, 236 s
+matched seed 202: 1400000 photons, 269 s
+matched seed 202: 1600000 photons, 297 s
+matched seed 202: 1800000 photons, 327 s
+matched seed 202: 2000000 photons, 357 s
+matched seed 202: 2200000 photons, 402 s
+matched seed 202: 2400000 photons, 481 s
+matched seed 202: 2600000 photons, 543 s
+matched seed 202: 2800000 photons, 613 s
+matched seed 202: 3000000 photons, 697 s
+saved results_cte/mc/cone_matched_s202.npz
