@@ -163,3 +163,52 @@ at most 2.7 % between the backdrops at these gates; the decorrelation rate carri
 Reproduce:
     python kernel_param_mu.py --data static|matched|musb17.5 --K 2 --fix-mu1 --pool --pool-static --tag pool11 --scan-mu2 0,8.75,17.5,26.25,35
     python results_kernel/mus/diag_scan_pool11.py results_kernel/mus/diag_scan_pool11.md     (likewise seed_rate_spread.py, smooth_width_test.py)
+
+## Power G(Z_g, 0) below the channel: model C against the MC (4 Dec 2026, morning)
+
+Asked by Gijs: before fitting the depth shape of the power for mu_2, check how well model C matches the MC power below
+the channel. `power_match.py` -> power_match.md (CPU, 1 min). Power on the MC's absolute scale (heterodyne efficiency;
+model C's EHF units times mu_s p(pi) (lambda/n)^2 sigma_gate sqrt(2 pi) = 1.236e-4 for blood). MC errors from the 8
+photon groups (0.1-0.7 % per band); the MC backdrop ratios are 0.997-1.001 above 2 mm, as they must be.
+
+Depth shape, model C / MC normalised to the 1.5-2 mm band (theta_c 20 deg, 2^26 chains; leg-diffusion runs 2^25):
+
+| run | 0.3-1 | 1-1.5 | 2-2.5 | 2.5-3 | 3-4 | 4-5 | 5-6 mm |
+|---|---|---|---|---|---|---|---|
+| matched, seed 2 / seed 3 | 1.07 / 1.09 | 1.04 / 1.05 | 0.97 / 0.98 | 0.90 / 0.95 | 0.86 / 0.89 | 0.85 / 0.85 | 0.78 / 0.88 |
+| static, seed 2 | 1.06 | 1.01 | 1.01 | 0.98 | | | |
+| matched, leg diffusion + end delay | 0.99 | 1.03 | 1.03 | 0.99 | 0.99 | 1.01 | 1.05 |
+| matched, leg diffusion only | 0.98 | 1.00 | 0.98 | 0.95 | 1.01 | 0.98 | 1.01 |
+
+Response to the backdrop, power at mu_2 / power at mu_2 = 0 (kernel model of the fits, eleven pooled libraries; MC:
+backdrop run / matched run, error about 0.5-0.8 %):
+
+| | 2.0-2.25 | 2.25-2.5 | 2.5-2.75 | 2.75-3.0 mm |
+|---|---|---|---|---|
+| model 17.5 / 0 | 1.004 | 1.020 | 1.045 | 1.074 |
+| MC musb17.5 / matched | 1.002 | 1.002 | 1.009 | 1.047 |
+| model 35 / 0 | 1.010 | 1.045 | 1.102 | 1.155 |
+| MC static / matched | 1.004 | 1.015 | 1.049 | 1.106 |
+
+1. Model C's share of the power from paths with an event below 2 mm (1 - P(0) / P(35)) is 4.3 / 9.3 / 13.4 % at
+   2.25-2.5 / 2.5-2.75 / 2.75-3 mm against the MC's 1.5 / 4.7 / 9.6 %: in power, too, model C responds 1.4-3 times
+   too strongly to the backdrop. The direct runs agree (static / matched 1.05 and 1.13-1.18 at 2-2.5 and 2.5-3 mm,
+   MC 1.01 and 1.07). With the static backdrop model C's shape is about right to 3 mm; with the matched one it loses
+   5-10 % at 2.5-3 mm and 11-22 % at 3-6 mm.
+2. Chain noise of the wide power (six static libraries, 2^22 chains each): 8-20 % per band at 2-3 mm for one library,
+   2-5 % scaled to the 2^26-chain run that sets W0. The ratio P(mu_2) / P(35) is far less noisy (same chains): 1-3 %
+   for one library at 2.5-3 mm.
+3. mu_2 from the power shape alone (scale free, mu_1 = 35/mm, gates 1.5-3 mm): 8.7 / 24.5 / 34.6/mm for true
+   0 / 17.5 / 35. Better than the rate (-8 / -6 / +4), but biased by up to 9/mm, chi2/n 46-60 against the MC noise
+   (sigma inflated by sqrt(chi2/n) 6-8/mm). With gates from 0.5 mm the estimates run to 36-54/mm, because model C's
+   power is 7 % high at 0.3-1 mm relative to 1.5-2 mm.
+4. The narrow-angle transport options of model C (`leg_diff`, `end_delay`; SUMMARY_deep6.md) make the matched depth
+   shape flat to within 1-5 % from 0.3 to 6 mm (2^25 chains), against 0.78-1.09 with straight legs, but they raise the
+   absolute level by 11-18 % at all depths. No static-backdrop run with them exists yet, so whether they also remove
+   the over-response to mu_2 is untested.
+
+Conclusion: the power shows the same model-C error as the rate: model C's chains take too large a share of the power
+from below the far wall (too deep a reach for their path length, consistent with the straight mid legs, whose l* is 8 %
+too long at theta_c 20 deg, and the undelayed in/out legs). Fitting G(Z_g, 0) would inherit it. Next step (option 3):
+a static-backdrop forward run with leg diffusion, compared with the MC for the power and rate response (GPU, Gijs's
+decision).
