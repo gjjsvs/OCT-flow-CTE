@@ -212,3 +212,13 @@ from below the far wall (too deep a reach for their path length, consistent with
 too long at theta_c 20 deg, and the undelayed in/out legs). Fitting G(Z_g, 0) would inherit it. Next step (option 3):
 a static-backdrop forward run with leg diffusion, compared with the MC for the power and rate response (GPU, Gijs's
 decision).
+
+Follow-up (4 Dec 2026, midday): the static leg-diffusion run to 6 mm, results_modelC/case_static6/
+SUMMARY_static6_legdiff.md.
+- From 3 to 6 mm, model C with leg diffusion and end delay gives the MC's power response. The share from below the
+  wall is 21 / 40 / 54 % against 21 / 39 / 56 %. The rate response is about 1.45 times the MC's, within the chain
+  noise.
+- At 2-3 mm the independent static and matched runs are too noisy to decide. The power response is 1.061 with leg
+  diffusion, 1.08-1.10 with straight legs and 1.033 in the MC, with errors of about 0.03.
+- A same-chain test would decide it in about 20 min of GPU: tag the scores of paths that went below 2 mm in one static
+  run.
