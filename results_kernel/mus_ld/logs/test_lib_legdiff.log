@@ -1,0 +1,29 @@
+(1) defaults against git HEAD
+  model_b: b_f table and dressed table identical: ok
+  leg_diff=False, end_delay=False: H, Hb, Hs and paths identical to HEAD: ok
+  leg_diff=False: zdeep stored not (only with leg_diff): ok
+  leg_diff=True, end_delay=True: H, Hb, Hs and paths identical to HEAD: ok
+  leg_diff=True: zdeep stored (only with leg_diff): ok
+(2), (3) zdeep, leg_diff + end_delay, 16384 chains, static medium to 3 mm (199 s)
+  zdeep = z1 at the first vertex: ok
+  zdeep >= both ends of the leg elsewhere: ok
+  tagged weight from zdeep = Hbelow of the run, all gates (rel. diff 3.3e-16; 79335 of 138114 scores tagged): ok
+  per 0.5 mm band (float32 Z_g of the library may move a score across a bin edge): max rel. diff 1.0e-15: ok
+(4) kernel_mus on the leg_diff library (230 s)
+  block 1/1: 11 s
+moments: 1 blocks in 11 s -> C:\Users\Gijs\AppData\Local\Temp\tmpaft8yxk6\kc_moments.npz
+b0 - b(rho) from the table / (c_b rho^2 - d_b rho^4), rho = 0.05 0.10 0.15 0.20 0.25 0.30 um: 1.0000 1.0000 1.0000 1.0000 1.0000 1.0001
+identity c^T (Sum W M) c / Sum W Q for true_spl: max |ratio - 1| = 1.45e-11
+  (35, 35) = kernel_closure.moments (max rel. diff 5.0e-13): ok
+  (35, 0): S0 = the same scores cut at 2 mm by zdeep (max rel. diff 4.3e-16; 12152 of 132842 scores cut): ok
+      share of the power below 2 mm in Z_g 2-3 mm (cut / all): 0.121
+  target (30.0, 30.0) refused (leg_diff library: only (mu_ref, mu_ref) and (mu_ref, 0) are ...): ok
+  target (35.0, 17.5) refused (leg_diff library: only (mu_ref, mu_ref) and (mu_ref, 0) are ...): ok
+(5) bf_nr = 40001 (354 s)
+  bf_nr = 40001: WidePaths.bf_nr and table step: ok
+  same chains (mean order identical): ok
+  power per 0.5 mm band within 0.5 % of the default: +0.0004 +0.0008 +0.0010 +0.0015 +0.0012 +0.0017: ok
+  dressed beam at z = 100 um, rho 0.5-3 mm: max |I| / I(0) = 2.3e-09 with bf_nr 40001, 3.4e-07 with the default (< 1e-8 and 30x lower): ok
+(6) load_lib --half
+  every per-vertex array cut (d, zdeep included): ok
+all ok (474 s)

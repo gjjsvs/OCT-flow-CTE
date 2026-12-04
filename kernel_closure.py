@@ -145,7 +145,10 @@ def load_lib(a):
     P = dict(np.load(a.lib))
     if a.half >= 0:
         m = (P['gid'] % 2) == a.half
-        for k in ('gid', 'n', 'z', 'ell', 'sxo', 'W', 'Zg'):
+        nv = len(P['gid'])
+        # every per-vertex array (4 Dec 2026: until then 'd' was not cut, so moments_mu of a half library used
+        # misaligned d in X'/X; affected the half-library errors of validate_kernel_mus at flow-layer targets)
+        for k in [k for k in P if np.ndim(P[k]) == 1 and len(P[k]) == nv]:
             P[k] = P[k][m]
         P['nchain'] = int(P['nchain']) // 2
     return P

@@ -159,7 +159,7 @@ def stage_wide(a, name, thc):
     taus = np.load(os.path.join(a.ref, f'mcC_GX_{name}{a.suffix}.npz'))['taus']
     mus_w = getattr(a, "mus", None) or med.mus                     # --mus: other mu_s (wide stage only)
     C = WidePaths(mus_w, pdf, vtrue, thc_deg=thc, zmed=a.zmax, leg_diff=a.leg_diff, nsub=a.nsub,
-                  end_delay=a.end_delay)
+                  end_delay=a.end_delay, bf_nr=getattr(a, 'bf_nr', 4001))
     tag = _tag(name, thc, a.label)
     print(f'{tag}: mu_w {C.muw * 1e3:.4f}/mm, wide fraction {C.wide_frac:.5f} (1 - b_f(0) = {1 - C.bf0:.5f}); '
           f'leg_diff {C.leg_diff} (nsub {C.nsub}, D_th {C.Dth * 1e3:.4f} rad^2/mm), end_delay {C.end_delay}', flush=True)
@@ -189,13 +189,14 @@ def stage_wide(a, name, thc):
                  z=Pp['z'], ell=Pp['ell'], sxo=Pp['sxo'], W=Pp['W'].astype(np.float32), Zg=Pp['Zg'],
                  nchain=Pp['nchain'], edges0=r['edges0'], dZ=r['dZ'], nb=r['nb'], thc=thc, frac=a.frac,
                  leg_diff=a.leg_diff, nsub=a.nsub, end_delay=a.end_delay,
-                 mus=mus_w, seed=a.seed, taus=taus, zmed=a.zmax, zgate=_zgate(a), Lmax=Lmax,
-                 **({'d': Pp['d']} if 'd' in Pp else {}))    # lateral distance per vertex (for mu_s reweighting)
+                 mus=mus_w, seed=a.seed, taus=taus, zmed=a.zmax, zgate=_zgate(a), Lmax=Lmax, bf_nr=C.bf_nr,
+                 **({'d': Pp['d']} if 'd' in Pp else {}),     # lateral distance per vertex (for mu_s reweighting)
+                 **({'zdeep': Pp['zdeep']} if 'zdeep' in Pp else {}))   # leg_diff: deepest point of the incoming leg
         print(f'{tag}: library {len(P["z"])} -> {len(Pp["z"])} vertices; max |eval - run| / max: unpruned '
               f'{extra["lib_err_unpruned"]:.1e}, pruned {extra["lib_err_pruned"]:.1e}', flush=True)
     np.savez(os.path.join(a.out, f'wide_{tag}.npz'), Zc=r['Zc'], H=r['H'], se=se, taus=taus, thc=thc,
              mean_order=r['mean_order'], wide_frac=r['wide_frac'], nchain=a.nchain, dZ=a.dZ, seed=a.seed,
-             leg_diff=a.leg_diff, nsub=a.nsub, end_delay=a.end_delay,
+             leg_diff=a.leg_diff, nsub=a.nsub, end_delay=a.end_delay, bf_nr=C.bf_nr,
              seconds=time.time() - t0, **extra)
     print(f'{tag}: wide done in {time.time() - t0:.0f} s, mean wide order (n >= 2) {r["mean_order"]:.2f}', flush=True)
 
@@ -260,6 +261,9 @@ if __name__ == '__main__':
     p.add_argument('--tag-below', type=float, default=None, help='depth (um): also save the part of the wide histogram '
                    'from paths that have been deeper (Hbelow, and H / Hbelow in 8 groups of batches, Hg / Hgb, in the wide '
                    'file); H - Hbelow is the same chains\' estimate with the medium cut there (matched backdrop). Off by default')
+    p.add_argument('--bf-nr', type=int, default=4001, help='points of the b_f(rho) table on 0-200 um (wide stage); '
+                   '40001 removes most of the numerical floor of the beam overlap X (results_modelC/x_floor); default '
+                   '4001 as all earlier runs')
     a = p.parse_args()
     os.makedirs(os.path.join(a.out, 'logs'), exist_ok=True)
     pairs = [(m, t) for t in a.thc for m in a.media]
@@ -277,7 +281,7 @@ if __name__ == '__main__':
               '--label', a.label, '--dch', str(a.dch), '--vmax', str(a.vmax), '--skew', str(a.skew),
               '--nsub', str(a.nsub), *(['--leg-diff'] if a.leg_diff else []), *(['--end-delay'] if a.end_delay else []),
               *(['--checkpoints', *map(str, a.checkpoints)] if a.checkpoints else []),
-              *(['--tag-below', str(a.tag_below)] if a.tag_below is not None else [])]
+              *(['--tag-below', str(a.tag_below)] if a.tag_below is not None else []), '--bf-nr', str(a.bf_nr)]
     env1 = dict(os.environ, OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='1')
     logs = os.path.join(a.out, 'logs')
     thc_args = [f'{t:g}' for t in a.thc]

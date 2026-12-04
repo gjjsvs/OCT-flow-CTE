@@ -232,3 +232,14 @@ Follow-up (4 Dec 2026, afternoon): the same-chain test, results_modelC/tag_below
   equals the MC's (1.011).
 - Kernel libraries with leg diffusion would therefore remove the rate part of the mu_2 error at 2-3 mm and about half
   of the power part. They would also need reweighting along the curved legs. That is Gijs's decision.
+
+## Follow-up (4 Dec 2026, evening): leg-diffusion libraries; a bug in the half-library errors
+
+- Leg-diffusion kernel libraries: see results_kernel/mus_ld/SUMMARY_mus_ld.md. With leg diffusion, the kicks of a leg
+  cannot be reweighted to another mu_s (the variance grows by 1 / (rho (2 - rho)) per kick, ~27 kicks per mm). Only
+  mu_2 = 0, an exact cut at 2 mm, and mu_2 = mu_ref are available from those libraries.
+- Bug: `kernel_closure.load_lib` with `--half` did not cut the lateral distance d. The half-library moments in
+  validate_kernel_mus.py at the flow-layer target 35 -> 30/mm (kc_n26_static_h0/h1_mu30_30) were therefore computed
+  with misaligned d in X'/X. That affects the half-library error estimates of that comparison in validate.md, not the
+  full-library results. The mu_2 = 0 halves are not affected: X'/X = 1 for every chain that is not cut. Fixed
+  4 Dec 2026; the h0/h1 files have not been recomputed.

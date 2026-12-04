@@ -73,10 +73,13 @@ class WideEvents:
 
     mus_mm, pdf on _TH, flow profile vfun(z) (um/s), medium (scatterers) in 0 <= z <= zmed. Dressed legs with b_<thc.
     """
-    def __init__(self, mus_mm, pdf_theta, vfun, thc_deg=60.0, zmed=2000.0, dzI=5.0, w0=30.0, nleg=8):
+    def __init__(self, mus_mm, pdf_theta, vfun, thc_deg=60.0, zmed=2000.0, dzI=5.0, w0=30.0, nleg=8, bf_nr=4001):
+        # bf_nr: points of the b_f(rho) table on 0-200 um (4 Dec 2026). The default 4001 (0.05 um) gives the dressed
+        # beam a sign-indefinite numerical floor of ~3e-7 of its peak far off axis; 40001 (0.005 um) lowers it to
+        # ~3e-9 (results_modelC/x_floor/SUMMARY_x_floor.md). Off by default: the default reproduces earlier runs.
         self.mus = mus_mm * 1e-3; self.thc = math.radians(thc_deg); self.zmed = zmed; self.w0 = w0
-        self.p = p_per_sr(pdf_theta); self.pi = float(self.p[-1])
-        self.rho, self.bf = kernel_cut(pdf_theta, thc_deg)
+        self.p = p_per_sr(pdf_theta); self.pi = float(self.p[-1]); self.bf_nr = int(bf_nr)
+        self.rho, self.bf = kernel_cut(pdf_theta, thc_deg, nr=self.bf_nr)
         self.bf0 = float(self.bf[0]); self.muw = self.mus * (1 - self.bf0)
         self.drho = self.rho[1] - self.rho[0]
         self.D = Dressed(mus_mm, self.rho, self.bf, zmed, dz=dzI, w0=w0)

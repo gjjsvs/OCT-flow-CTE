@@ -50,12 +50,15 @@ except Exception:                                     # pragma: no cover
 
 PATH_KEYS = ('gid', 'n', 'z', 'ell', 'sxo', 'W', 'Zg')
 EXTRA_KEYS = ('d',)   # lateral distance of the vertex from the chain's first vertex (X(z1, zn, d) of the score; 3 Dec 2026)
+LD_KEYS = ('zdeep',)  # with leg_diff (4 Dec 2026): deepest point of the leg arriving at the vertex (its start, sub-step
+                      # corners and end; z1 at the first vertex), so that a library can be cut to a matched backdrop
 
 
 class WidePaths:
     def __init__(self, mus_mm, pdf_theta, vfun, thc_deg=60.0, zmed=2000.0, w0=30.0, nleg=8, gpu=True,
-                 leg_diff=False, nsub=8, end_delay=False):
-        self.WE = WideEvents(mus_mm, pdf_theta, vfun, thc_deg=thc_deg, zmed=zmed, w0=w0, nleg=nleg)
+                 leg_diff=False, nsub=8, end_delay=False, bf_nr=4001):
+        self.WE = WideEvents(mus_mm, pdf_theta, vfun, thc_deg=thc_deg, zmed=zmed, w0=w0, nleg=nleg, bf_nr=bf_nr)
+        self.bf_nr = self.WE.bf_nr
         WE = self.WE
         self.xp = cp if (gpu and HAVE_CUPY) else np
         xp = self.xp
@@ -205,6 +208,9 @@ class WidePaths:
         zbelow (um; 4 Dec 2026, default None = off): also return Hbelow, the part of H from scores whose path has been
         deeper than zbelow (first vertex, any later vertex, or, with leg_diff, any sub-step of a leg), and H and
         Hbelow per group of batches (Hg, Hgb: (ngrp, nclass, ntau, nbin), contiguous groups, normalised per group).
+        With leg_diff and nstore > 0 the paths also hold zdeep (LD_KEYS: deepest point of each vertex's incoming leg,
+        sub-steps included; no effect on the sampling), so that kernel_mus can cut a static library to the matched
+        backdrop exactly (mu_2 = 0: every chain with a point below D gets weight 0).
         In a medium deeper than zbelow, H - Hbelow is the same chains' estimate of the medium cut at zbelow (matched
         backdrop), since paths that stay above zbelow carry the same weight in both; no effect on the sampling."""
         xp = self.xp
@@ -215,6 +221,7 @@ class WidePaths:
         Zc = edges0 + dZ * (np.arange(nb) + 0.5)
         H = xp.zeros((nclass, nt, nb)); Hs = xp.zeros((nclass, nt, nb))
         nbat = int(math.ceil(nchain / batch)); nsb = int(math.ceil(nstore / batch)) if nstore > 0 else 0
+        ldst = self.leg_diff and nsb > 0                 # store zdeep per vertex (LD_KEYS)
         Hb = np.zeros((nbat, nclass, nb))
         rec = []; cps = set(int(c) for c in checkpoints); Hcp = []; ncp = []
         rng = cp.random.default_rng(seed) if xp is not np else np.random.default_rng(seed)
@@ -242,21 +249,24 @@ class WidePaths:
                 zm = z1.copy(); gi = ib * ngrp // nbat; ngc[gi] += n      # deepest point so far; batch group
             if store:
                 rec.append([self._host(a) for a in (idx + ib * batch, xp.ones(n, xp.int32), z1, xp.zeros(n), s[:, 0],
-                                                     xp.zeros(n), xp.zeros(n), xp.zeros(n))])
+                                                     xp.zeros(n), xp.zeros(n), xp.zeros(n)) + ((z1,) if ldst else ())])
             for order in range(2, nmax + 1):
                 ell = -xp.log1p(-rng.random(len(idx))) / lam
-                if tag:
+                if tag or (store and ldst):                 # track draws no random numbers: the flight is unchanged
                     se, xn, yn, zn, inside, zl = self._leg(s, x, y, z, ell, rng, track=True)
                 else:
                     se, xn, yn, zn, inside = self._leg(s, x, y, z, ell, rng)   # se: direction at the leg's end
+                    zl = None
                 ok = inside & (Ls + ell + zn + d1 <= Lmax)
                 if not bool(ok.any()):
                     break
                 sel = xp.nonzero(ok)[0]
                 idx, z1, f, w0, s, se, z, zn, xn, yn, Ls, P, lg, ell, d1 = (
                     a[sel] for a in (idx, z1, f, w0, s, se, z, zn, xn, yn, Ls, P, lg, ell, d1))
+                if zl is not None:
+                    zl = zl[sel]
                 if tag:
-                    zm = xp.maximum(zm[sel], zl[sel])
+                    zm = xp.maximum(zm[sel], zl)
                 lg += self._lgm(z, zn, ell, s[:, 0], tau_d)                   # leg decorrelation
                 x = xn; y = yn; z = zn; Ls = Ls + ell
                 # score: final wide event into the up direction
@@ -293,7 +303,8 @@ class WidePaths:
                 sn = self._sample_dir(se, rng)
                 if store:
                     rec.append([self._host(a) for a in (idx + ib * batch, xp.full(len(idx), order, xp.int32), z, ell,
-                                                         sn[:, 0], Wall, Zrec, xp.sqrt(x ** 2 + y ** 2))])
+                                                         sn[:, 0], Wall, Zrec, xp.sqrt(x ** 2 + y ** 2))
+                                + ((zl,) if ldst else ())])
                 P = P + (sn[:, 0] - s[:, 0]) * self._v(z)
                 s = sn
             Hb[ib] = self._host(Hbat) / (batch * dZ)
@@ -304,10 +315,11 @@ class WidePaths:
         out = dict(Zc=Zc, H=self._host(H) / (nbat * batch * dZ), Hb=Hb, taus=taus,
                    mean_order=ord_w / max(w_sum, 1e-300), wide_frac=self.wide_frac, dZ=dZ, edges0=edges0, nb=nb)
         if nsb:
-            cols = [np.concatenate([r[i] for r in rec]) for i in range(8)]
+            keys = PATH_KEYS + EXTRA_KEYS + (LD_KEYS if ldst else ())
+            cols = [np.concatenate([r[i] for r in rec]) for i in range(len(keys))]
             o = np.lexsort((cols[1], cols[0]))
-            dt = (np.int64, np.int32, np.float32, np.float32, np.float32, np.float64, np.float32, np.float32)
-            out['paths'] = {kk: cols[i][o].astype(dt[i]) for i, kk in enumerate(PATH_KEYS + EXTRA_KEYS)}
+            dt = (np.int64, np.int32, np.float32, np.float32, np.float32, np.float64, np.float32, np.float32, np.float32)
+            out['paths'] = {kk: cols[i][o].astype(dt[i]) for i, kk in enumerate(keys)}
             out['paths']['nchain'] = nsb * batch
             out['Hs'] = self._host(Hs) / (nsb * batch * dZ)
         if cps:
@@ -341,7 +353,7 @@ class WidePaths:
         last = np.zeros(ch[-1] + 1, np.int64)
         np.maximum.at(last, ch[keep], paths['n'][keep])
         ret = paths['n'] <= last[ch]
-        out = {kk: paths[kk][ret] for kk in PATH_KEYS + tuple(k for k in EXTRA_KEYS if k in paths)}
+        out = {kk: paths[kk][ret] for kk in PATH_KEYS + tuple(k for k in EXTRA_KEYS + LD_KEYS if k in paths)}
         out['W'] = Wn[ret]; out['nchain'] = paths['nchain']
         return out
 

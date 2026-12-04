@@ -19,6 +19,9 @@ the factor rho: fine for the background down to mu_2 = 0 at the gates of interes
 mu_2 = 0 is the matched bottom (index-matched, non-scattering): only chains entirely above D keep their weight.
 
 Needs a library with the lateral distance d stored (run_lib_d.bat; model_c_path.EXTRA_KEYS).
+Libraries with leg_diff (narrow-angle diffusion in the legs; 4 Dec 2026): only the targets (mu_ref, mu_ref) and
+(mu_ref, 0) are exact; the latter cuts every chain with a point below D, sub-steps included (model_c_path.LD_KEYS zdeep).
+Reweighting the kicks to another mu_s is degenerate (results_kernel/mus_ld/SUMMARY_mus_ld.md).
 --moments: kernel moments (as kernel_closure --moments) at a list of (mu_1, mu_2) in one pass over the library
            -> <out>_mu<mu1>_<mu2>_moments.npz (same keys, plus mu1, mu2, mu_ref), mu in 1/mm
 --check  : (1) the layered dressed tables at a homogeneous target equal model_b.Dressed at that mu_s; (2) the moments at
@@ -129,6 +132,20 @@ def moments_mu(a, S, targets, profs, matrix=True, save=True, P=None, quiet=False
     pf = profs if isinstance(profs, dict) else {k: S['prof'][k] for k in profs}; profs = list(pf)
     mlib = float(P['mus']); mlib = mlib * 1e-3 if mlib > 1.0 else mlib        # libraries store 1/mm (test ones 1/um)
     assert abs(mlib - C.mus) < 1e-12, f'library mu_s {mlib} differs from the model {C.mus} (1/um)'
+    # Libraries with narrow-angle diffusion in the legs (leg_diff): the kicks of a leg are a discretised diffusion whose
+    # strength D_th scales with mu_s, and reweighting them to another mu_s is degenerate (variance x 1 / (rho (2 - rho))
+    # per kick, ~27 kicks per mm of path; results_kernel/mus_ld/SUMMARY_mus_ld.md). Only two targets are exact:
+    # (mu_ref, mu_ref), the library itself, and (mu_ref, 0), the matched backdrop, where every chain with a point
+    # below D (a vertex or a leg's sub-step, zdeep) gets weight 0, as in the matched model and the --tag-below cut.
+    ld = bool(P.get('leg_diff', False))
+    if ld:
+        assert 'zdeep' in P, 'leg_diff library without zdeep (built before 4 Dec 2026): cannot be cut at D'
+        mr = mlib * 1e3
+        bad = [t for t in targets if abs(t[0] - mr) > 1e-9 or not (abs(t[1]) < 1e-12 or abs(t[1] - mr) < 1e-9)]
+        assert not bad, f'leg_diff library: only (mu_ref, mu_ref) and (mu_ref, 0) are exact targets, not {bad}'
+    else:
+        bfl = int(P.get('bf_nr', 4001))
+        assert bfl == C.bf_nr, f'library b_f table ({bfl} points) differs from the model ({C.bf_nr}): X\'/X inconsistent'
     nb = int(P['nb']); edges0, dZ = float(P['edges0']), float(P['dZ'])
     mref = C.mus; fw = 1 - C.bf0
     ncls = len(KC.ZCLS) - 1; p = B.shape[1]; nleg = C.nleg; T = len(targets)
@@ -162,7 +179,8 @@ def moments_mu(a, S, targets, profs, matrix=True, save=True, P=None, quiet=False
         z1, zs = z[st][sc], z[sc]
         lb = zlg >= DCH                                                    # leg sample points below D
         # reweighting factors per score
-        below = (z >= DCH).astype(float)
+        zdp = np.maximum(z, P['zdeep'][i0:i1].astype(float)) if ld else z  # leg_diff: deepest point of each leg
+        below = (zdp >= DCH).astype(float)
         n2 = segcum(below, st)[sc]; n1 = segcum(1 - below, st)[sc]
         l2 = np.where(first, 0.0, leg_below(za, z, ell)); l1 = np.where(first, 0.0, ell) - l2
         L1 = segcum(l1, st)[sc]; L2 = segcum(l2, st)[sc]
