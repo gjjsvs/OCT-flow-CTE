@@ -1,5 +1,5 @@
-"""Chain noise of the model's rate: the kernel model at the static scan's estimates (mu_2 = 0 and 35) with each static
-library alone (plus the matched pool below 2 mm), against the model with all six static libraries pooled."""
+"""Smoothing over gates as a cause of the model's excess at 2-2.25 mm: the kernel model (eleven pooled libraries) at the static scan's
+estimates with half the smoothing window and with none, against the fits' window (the sd lines of the output are meaningless here)."""
 import os, sys; sys.path.insert(0, os.getcwd())
 import numpy as np
 import invert_model_c as IMC
@@ -41,7 +41,7 @@ B = [(1000, 1500), (1500, 2000), (2000, 2250), (2250, 2500), (2500, 2750), (2750
 bm = lambda x, lo, hi: float(np.mean(x[(Zp > lo) & (Zp <= hi)]))
 o.write('band (mm)          ' + ' '.join(f'{lo / 1000:.2f}-{hi / 1000:.2f}' for lo, hi in B) + '\n')
 for m2 in (0.0, 35.0):
-    o.write(f'mu_2 = {m2:g}: model rate with one static library / with six pooled (same parameters, kappa)\n')
+    o.write(f'mu_2 = {m2:g}: model rate with the smoothing width below / with the fit window (200 um x Z / 1 mm), eleven libraries\n')
     A = np.array([[bm(s[m2] / pooled[m2], lo, hi) for lo, hi in B] for s in single])
     for lab, a in zip(['width 100', 'none'], A):
         o.write(f'  {lab:8s}         ' + ' '.join(f'{x:9.3f}' for x in a) + '\n')
