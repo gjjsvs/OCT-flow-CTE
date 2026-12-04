@@ -1,0 +1,9 @@
+  block 1/71: 29 s
+  block 11/71: 297 s
+  block 21/71: 575 s
+  block 31/71: 856 s
+  block 41/71: 1136 s
+  block 51/71: 1415 s
+  block 61/71: 1690 s
+  block 71/71: 1937 s
+moments at 2 targets: 71 blocks in 1937 s -> results_kernel/mus_ld/kc_n22s11lde_static_mu*_moments.npz
