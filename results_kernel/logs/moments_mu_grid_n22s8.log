@@ -1,0 +1,9 @@
+  block 1/74: 66 s
+  block 11/74: 709 s
+  block 21/74: 1388 s
+  block 31/74: 2059 s
+  block 41/74: 2736 s
+  block 51/74: 3410 s
+  block 61/74: 4075 s
+  block 71/74: 4709 s
+moments at 5 targets: 74 blocks in 4848 s -> results_kernel/mus/kc_n22s8_static_mu*_moments.npz
