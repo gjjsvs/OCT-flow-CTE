@@ -1,0 +1,7 @@
+pool11 matched chi2 from stored a, kappa: 2807.7 2913.2 3093.1 3332.2 3670.2  scan: 2807.7 2913.2 3093.1 3332.2 3670.2
+pool11 musb17.5 chi2 from stored a, kappa: 2885.9 2973.0 3134.6 3365.9 3712.2  scan: 2885.9 2973.0 3134.6 3365.9 3712.2
+pool11 static chi2 from stored a, kappa: 3059.9 3062.4 3145.9 3312.2 3587.0  scan: 3059.9 3062.4 3145.9 3312.2 3587.0
+pool11ld matched chi2 from stored a, kappa: 4358.2 4590.0 4848.4 5112.8 5446.4  scan: 4358.2 4590.0 4848.4 5112.8 5446.4
+pool11ld musb17.5 chi2 from stored a, kappa: 4383.3 4596.2 4845.2 5116.6 5473.3  scan: 4383.3 4596.2 4845.2 5116.6 5473.3
+pool11ld static chi2 from stored a, kappa: 4061.2 4216.1 4412.3 4638.5 4943.6  scan: 4061.2 4216.1 4412.3 4638.5 4943.6
+done

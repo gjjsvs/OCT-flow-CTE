@@ -243,3 +243,12 @@ Follow-up (4 Dec 2026, afternoon): the same-chain test, results_modelC/tag_below
   with misaligned d in X'/X. That affects the half-library error estimates of that comparison in validate.md, not the
   full-library results. The mu_2 = 0 halves are not affected: X'/X = 1 for every chain that is not cut. Fixed
   4 Dec 2026; the h0/h1 files have not been recomputed.
+
+## Follow-up (5 Dec 2026): mu_2 scans with the leg-diffusion hybrid
+
+Option A (`kernel_param_mu.py --ld-hybrid`, results_kernel/mus_ld/SUMMARY_mus_ld.md): the straight mu_2 dependence plus
+the leg-diffusion difference, interpolated linearly in mu_2. The scans above, repeated with it, put the minimum at
+mu_2 = 0 for all three data sets (matched, musb17.5, static). chi2/n is 0.6-1.0 higher than with straight legs. Leg
+diffusion removes the +4 % rate excess at 2.0-2.25 mm, but the model is 4-7 % too fast at 2.5-3 mm whatever mu_2.
+This confirms the conclusion above with a second leg model: with gates to 3 mm the fitted mu_2 is decided by model C's
+error at 2.5-3 mm, not by the backdrop.

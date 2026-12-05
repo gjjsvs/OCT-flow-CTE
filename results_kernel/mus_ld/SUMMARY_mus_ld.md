@@ -161,4 +161,97 @@ mu_2 = 8.75 / 17.5 / 26.25 / 35/mm.
 - The fits weigh every gate and lag, and they also absorb model C's rate level error, which is about 7 % at 2-3 mm with
   either backdrop (tag_below). The straight scans gave lower estimates than this inversion: -5.9 and +4.1/mm.
 
-(mu_2 scans with the hybrid to follow)
+### mu_2 scans with the hybrid (4-5 Dec 2026, night)
+
+The pool11 scans of results_kernel/mus/SUMMARY_mus.md repeated with `--ld-hybrid` (tag pool11ld): gates to 3 mm,
+N_a = 2, mu_1 fixed at 35/mm, kappa at the estimate (two passes), three MC data sets, Idle priority, 3 threads each,
+21:51-01:36 (13200 s per data set, 2900 s for the first grid point). Logs:
+results_kernel/param/logs/fitpmu_scan_<data>_z3000_K2_pool11ld.log; fits in results_kernel/param/fitpmu_scan_<data>_z3000_K2_pool11ld.npz.
+
+| chi2/n at mu_2 (1/mm) | 0 | 8.75 | 17.5 | 26.25 | 35 | minimum (parabola through 0, 8.75, 17.5) |
+|---|---|---|---|---|---|---|
+| matched data (true 0), hybrid | 2.794 | 2.942 | 3.108 | 3.277 | 3.491 | -72/mm |
+| matched data, straight (pool11) | 1.800 | 1.867 | 1.983 | 2.136 | 2.353 | -8.0/mm |
+| musb17.5 data (true 17.5), hybrid | 2.810 | 2.946 | 3.106 | 3.280 | 3.509 | -47/mm |
+| musb17.5 data, straight | 1.850 | 1.906 | 2.009 | 2.158 | 2.380 | -5.9/mm |
+| static data (true 35), hybrid | 2.603 | 2.703 | 2.828 | 2.973 | 3.169 | -28/mm |
+| static data, straight | 1.962 | 1.963 | 2.017 | 2.123 | 2.299 | +4.1/mm |
+
+- The hybrid puts the minimum at the lower edge of the scan for all three data sets. The parabola vertices lie far
+  outside the scanned range and mean little beyond the order, which is right (static > musb17.5 > matched).
+- The slope of chi2 at mu_2 = 0 is 15-25 per 1/mm (straight: -4 to +8).
+- Delta chi2 at the true mu_2 against 0 is 462 for musb17.5 and 882 for static (straight: 249 and 527).
+- Fisher sigma(mu_2) is 1.9-2.8/mm, 3.4-5.0 when scaled by sqrt(chi2/n).
+- chi2/n is 0.6-1.0 higher than with straight legs at every mu_2. For the true profile at the true mu (kappa from the
+  estimate), it is 7.4-7.7 against 4.2-4.6.
+- Profile errors at the true mu_2 are about the same size but shifted up by about 1 % of v_max: +1.5 / +1.1 / -0.9 / -1.3
+  for musb17.5 (straight +0.4 / -0.6 / -2.2 / -1.8), and +1.5 / +1.1 / -1.0 / -1.4 for static (straight +0.5 / -0.7 /
+  -2.6 / -2.1).
+
+So option A does not recover mu_2 = 17.5/mm, and it is further off than the straight model for every data set.
+
+#### Per gate band (`diag_scan_ld.py` -> diag_scan_ld.md)
+
+The model is evaluated at the scans' own estimates and stored kappa, so no library passes are needed (9 min). It
+reproduces every scan chi2 to 0.1.
+
+1. The hybrid's model error at 2.5-3 mm is larger than the MC's whole mu_2 signal.
+   - 1/e rate, model at mu_2 = 0 / its own data, at 2.0-2.25 / 2.25-2.5 / 2.5-2.75 / 2.75-3 mm:
+     - hybrid: 0.990 / 0.997 / 1.048 / 1.071 (matched data); 0.992 / 0.992 / 1.036 / 1.044 (static data);
+     - straight: 1.039 / 1.020 / 1.022 / 1.010 and 1.040 / 1.016 / 1.010 / 0.985.
+   - Leg diffusion removes the straight model's +4 % just below the far wall, but at 2.5-3 mm the model is 4-7 % too
+     fast whatever mu_2.
+   - The MC data change by 1.3 / 2.7 % at 2.5-2.75 / 2.75-3 mm from the matched to the static backdrop, and by
+     0.5-0.6 % from the matched to the musb17.5 backdrop.
+   - The fit lowers mu_2 to slow the model down there.
+   - Most of the chi2 penalty for the true mu_2 comes from 2.75-3 mm: 308 of 462 (musb17.5) and 435 of 882 (static).
+2. The response to mu_2 is closer to the MC at 35/mm, but not at 17.5/mm.
+   - Rate at mu_2 / rate at 0, fits to the static data, at 2.25-2.5 / 2.5-2.75 / 2.75-3 mm:
+     - hybrid at 35/mm: 1.000 / 1.020 / 1.032;
+     - straight at 35/mm: 1.007 / 1.032 / 1.047;
+     - MC static / matched: 1.006 / 1.013 / 1.027.
+   - At 17.5/mm, at 2.5-2.75 / 2.75-3 mm:
+     - hybrid: 1.008 / 1.017;
+     - straight: 1.013 / 1.025;
+     - MC musb17.5 / matched: 1.005 / 1.006.
+   - In the MC, the rate response at 2.75-3 mm for half mu_s is 0.22 of the full one. Both models give 0.53.
+   - This is the rate-side version of the share result above: the linear interpolation keeps the straight model's
+     mu_2 shape.
+3. Hybrid / straight rate at the same data and mu_2 = 0, each at its own fit, at 2.0-2.25 / 2.25-2.5 / 2.5-2.75 /
+   2.75-3 mm: 0.953 / 0.977 / 1.026 / 1.060.
+   - Chain noise of the six leg-diffusion libraries pooled (`ld_seed_spread.py` -> ld_seed_spread.md: each library
+     alone at the same parameters) is 1.1-1.5 % per band at 2-3 mm. That is the same as the straight static pool
+     (1.3-1.5 %, seed_rate_spread.md).
+   - The two sets are independent chains, so the difference has an sd of about 2 %. The -4.7 and +6.0 % at
+     2.0-2.25 and 2.75-3 mm are 2.3 and 2.9 sd.
+   - Band means are correlated through the 200 um smoothing, so this is a rough count. Leg diffusion very likely
+     changes the depth shape of the rate at 2-3 mm, and not by chain noise alone.
+   - The full model-C runs agree on the size of the error but not on the shape (SUMMARY_static6_legdiff.md, true
+     profile, 2^25-2^26 chains). There, rate C / MC at 2-2.5 / 2.5-3 mm is 1.045 / 1.072 with leg diffusion and
+     1.069 / 1.066 straight (matched backdrop).
+4. Most of the extra chi2 is at gates shallower than 2 mm.
+   - At mu_2 = 0, gates 0-2 mm give 2760 (hybrid) against 1547 (straight) for the matched data. Gates 2-3 mm give 1597
+     against 1261.
+   - The largest band is 0.5-1 mm: 1098 against 419.
+   - At these gates the hybrid is the leg-diffusion model alone. That has two consequences, which I have not separated:
+     - Physics. Leg diffusion slows the rate at shallow gates. In the full runs, C / MC at 0.3-1 mm is 0.955 with
+       leg diffusion and 0.979 straight, at 2^25-2^26 chains, where the chain noise at these gates is small. The
+       K = 2 profile absorbs part of it by raising v at 0-1 mm, which explains the upward shift of the profile errors.
+     - Chain noise. 6 x 2^22 chains replace the matched pool (5 x 2^26 plus the static ones, about 16 times more).
+       The pooled rate has an sd of 1.1 / 0.7 / 1.2 % at 0.5-1 / 1-1.5 / 1.5-2 mm. The kernel is not smoothed above
+       1 mm (smooth_matrix starts at 1 mm), where the data noise is smallest.
+
+Conclusion for option A, and for the mu_2 fit with gates to 3 mm:
+- At 2-3 mm, leg diffusion changes the kernel model's rate by more than the MC's whole backdrop signal (at most 2.7 %
+  there; 0.6 % for musb17.5).
+- It changes the model in a different way than it changes the response.
+- With either leg model, the fitted mu_2 is decided by model C's error at 2.5-3 mm, not by the backdrop.
+- This confirms the conclusion of results_kernel/mus/SUMMARY_mus.md with a second leg model.
+- The information on mu_2 sits deeper. In the MC rate it is 3.5-12 % at 3-6 mm, and the power responds 1.3-2.3
+  times there. Model C with leg diffusion reproduces the MC's power response at 3-6 mm (share from below the wall
+  21 / 40 / 54 % against 21 / 39 / 56 %; SUMMARY_static6_legdiff.md).
+
+Reproduce:
+    python kernel_param_mu.py --data musb17.5|static|matched --K 2 --fix-mu1 --pool --pool-static --ld-hybrid --tag pool11ld --threads 3 --scan-mu2 0,8.75,17.5,26.25,35
+    python results_kernel/mus_ld/diag_scan_ld.py results_kernel/mus_ld/diag_scan_ld.md
+    python results_kernel/mus_ld/ld_seed_spread.py results_kernel/mus_ld/ld_seed_spread.md
