@@ -1,0 +1,12 @@
+set lean, N 32, 218 cells, delta-M fraction 8.02e-02, 29 of 693 points (from 174), 3 wavenumbers 0.0508 to 0.0806 /um, orders 32..38
+   3 / 29  267 s  per k: 72.9 87.8 106.6
+   6 / 29  548 s
+   9 / 29  823 s
+   12 / 29  1098 s
+   15 / 29  1375 s
+   18 / 29  1652 s
+   21 / 29  1928 s
+   24 / 29  2205 s
+   27 / 29  2487 s
+   29 / 29  2669 s
+saved results_cte/beam/m_lean_N32_dz10_k0.08_kf0.041_i174-693_p5of18.npz

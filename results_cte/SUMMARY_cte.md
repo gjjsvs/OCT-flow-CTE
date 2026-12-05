@@ -328,14 +328,205 @@ twice the run), w = 60 um k to 0.08 and M to 60 (matrix 3900 at N = 32, about 25
 k = 0.02), w = 30 um is out of reach this way. Not yet used: the reduction of the eigenproblem to half size (the
 system has the mu -> -mu structure of the plane problem; a factor of about 4-8).
 
+## Fourth step (4-5 Dec 2026, CPU): profiles, backdrops, fourth moment, convergence, and the radius of the weight
+
+Asked by Gijs: run the three items of the previous "Next" list, then look at whether the 30 um of the beam is
+needed (his expectation: EHF for the shallow gates and high k, CTE for the deep gates and small k; no
+extrapolation in w). Files: `cte_beam.py` (rewritten), `test_cte_beam.py` (tests 16, 17) -> test_cte_beam.log,
+`run_cte_beam.py` (solve stage for several cases at once), `report_cte_beam.py` -> compare_beam2.md / .png,
+results `results_cte/beam/m_*.npz`. The first attempt (compare_cte_beam.py, compare_beam.md, k_*.npz) is kept.
+
+What changed in the solver
+- Half-size eigenproblem. The stacked system has the mu -> -mu structure of the plane problem,
+  A = [[a, b], [-b, -a]]; (a - b)(a + b) s = lambda^2 s gives the modes from one eigen-decomposition of half the
+  size, and the boundary conditions reduce to half-size blocks. Agrees with the direct decomposition to 1.3e-11.
+- Static backdrop (decaying modes below the channel, with the emission from below it), the fourth moment (three
+  directions of k: M4 = M4(0) / 4 + M4(90) / 4 + M4(45) / 2), several profiles per solve, and modes shared between
+  channel depths and backdrops (the modes depend on the medium, the Laplace variable and k only).
+- Azimuthal orders above k = 0.02 /um: the need grows with log k, not with k (test 17: with 28 orders at
+  0.04 /um, 36 at 0.08 and 44 at 0.16 the second moment along z differs from the next orders tested, 34, 44 and
+  56, by 1e-7, 9e-7 and 3e-6; for all directions by 5e-8, 1e-6 and 5e-5). `run_cte_beam.Mk`: 4 + 700 k to
+  0.02 /um, 20 + 8 log2(k / 0.02) above (30, 38, 46 at these wavenumbers).
+- Report: per path length, the wavenumbers from the first one where the light and the second moment are both
+  below 1e-4 of their value at k = 0 are set to zero. At the deep gates the solution at k > 0.005 /um is below the
+  round-off of the Laplace inversion (relative to k = 0: about 1e-6 at N = 32, up to 8e-5 at N = 48), and without
+  the cut the ratio of the N = 32 and N = 48 runs at w = 60 um scattered between 0.78 and 1.17 over the gates at
+  4-6 mm. The cut changes the N = 32 result by
+  2e-4 to 3e-3 (w = 960 to 60 um); a floor of 3e-4 or 1e-3 instead changes it by 5e-4 to 1e-2.
+
+Checks added (test_cte_beam.log)
+
+| check | result |
+|---|---|
+| 16 k = 0 against SlabCTE with the half-size modes, matched and static, including the fourth moment | within 4e-13 |
+| 16 half-size against direct decomposition at k = 0.004 and 0.02 /um, matched and static, second and fourth moment | within 1.3e-11 |
+| 16 three profiles in one call against single calls; modes of a 300 um slab used for a 180 um slab | 1e-16; 2e-12 |
+| 16 blood slab at k = 0.04 /um, orders 24 -> 32 -> 40 | second moment 7e-8, 2e-7 along z (2e-6, 5e-7 all directions); fourth 3e-6, 8e-7 (7e-6, 3e-7) |
+| 17 blood slab, orders at k = 0.04, 0.08, 0.16 /um | see above |
+| fourth moment against the slab MC with lateral weights (all exit directions, MC smoothed alike; compare_beam2.md section 3) | kurtosis within 0.015 at 0.7-1.5 mm for w = inf to 60 um (e.g. 1 mm: 2.741 / 2.741 at k = 0, 2.581 / 2.588 at 480 um, 2.580 / 2.575 at 60 um); within 0.04 at 0.5 mm; at 2-3 mm within 0.011 for w from 480 um, the MC noisier for smaller w |
+
+Runs. Blood (GK alpha 0.49, g 0.96, 35/mm), N = 32, grid 10 um, k = 0 and 2.5e-4 .. 0.0403 /um (24 wavenumbers,
+orders to 34), 174 points on the Bromwich line (smoothing 200 um rms in path length): matched 2 mm channel with
+Poiseuille, skew0.8, skewexp, blunt3; static backdrop with Poiseuille, skewexp, blunt3; matched 1 mm channel with
+10 mm/s. For convergence a lean set (matched Poiseuille and skewexp, static Poiseuille): N = 48 to 0.04 /um,
+N = 64 to 0.02 /um, the Bromwich line extended to 693 points (smoothing 50 um) at N = 32, and the wavenumbers
+extended to 0.0806 /um (orders to 38) on both lines.
+
+1. Profiles and backdrops (item 1 and the static part of item 3). <Omega^2> of the CTE along z / gated MC with
+the same profile and backdrop, band means; smoothing 200 um, gated MC smoothed alike:
+
+| backdrop | profile | weight | 0.5-0.7 mm | 0.7-1 | 1-2 | 2-4 | 4-6 |
+|---|---|---|---|---|---|---|---|
+| matched | Poiseuille | k = 0 | 1.139 | 0.793 | 0.811 | 0.863 | 0.905 |
+| matched | Poiseuille | w = 120 um | 1.117 | 0.996 | 0.996 | 0.993 | 0.998 |
+| matched | Poiseuille | w = 60 um | 1.036 | 0.997 | 0.998 | 0.994 | 0.998 |
+| matched | skew0.8 | k = 0 | 1.249 | 0.932 | 0.900 | 0.848 | 0.900 |
+| matched | skew0.8 | w = 120 um | 1.127 | 1.009 | 1.001 | 0.992 | 0.997 |
+| matched | skew0.8 | w = 60 um | 1.041 | 1.005 | 1.002 | 0.993 | 0.997 |
+| matched | skewexp | k = 0 | 1.622 | 1.251 | 0.950 | 0.848 | 0.902 |
+| matched | skewexp | w = 120 um | 1.154 | 1.022 | 0.997 | 0.993 | 0.998 |
+| matched | skewexp | w = 60 um | 1.052 | 1.012 | 0.998 | 0.994 | 0.998 |
+| matched | blunt3 | k = 0 | 1.239 | 0.902 | 0.886 | 0.885 | 0.909 |
+| matched | blunt3 | w = 120 um | 1.126 | 1.004 | 0.999 | 0.994 | 0.994 |
+| matched | blunt3 | w = 60 um | 1.040 | 1.001 | 1.000 | 0.995 | 0.994 |
+| static | Poiseuille | k = 0 | 1.139 | 0.793 | 0.811 | 0.843 | 0.887 |
+| static | Poiseuille | w = 120 um | 1.117 | 0.996 | 0.996 | 0.991 | 0.993 |
+| static | Poiseuille | w = 60 um | 1.037 | 0.996 | 0.998 | 0.992 | 0.994 |
+| static | skewexp | k = 0 | 1.621 | 1.251 | 0.952 | 0.844 | 0.903 |
+| static | skewexp | w = 120 um | 1.153 | 1.023 | 1.000 | 0.994 | 0.994 |
+| static | skewexp | w = 60 um | 1.051 | 1.012 | 1.001 | 0.994 | 0.994 |
+| static | blunt3 | k = 0 | 1.240 | 0.902 | 0.886 | 0.849 | 0.882 |
+| static | blunt3 | w = 120 um | 1.127 | 1.004 | 0.999 | 0.989 | 0.998 |
+| static | blunt3 | w = 60 um | 1.041 | 1.001 | 1.000 | 0.990 | 0.998 |
+| matched, 1 mm channel, 10 mm/s | Poiseuille | k = 0 | 1.362 | 1.062 | 0.737 | 0.843 | 0.918 |
+| matched, 1 mm channel, 10 mm/s | Poiseuille | w = 120 um | 1.138 | 1.015 | 0.990 | 1.008 | 1.022 |
+| matched, 1 mm channel, 10 mm/s | Poiseuille | w = 60 um | 1.046 | 1.008 | 0.993 | 1.008 | 1.022 |
+
+The decisive test of the second step: F = gated MC / CTE along z of a profile relative to F of Poiseuille (1 = a
+beam factor that does not depend on the profile). Laterally integrated, skewexp had 0.70, 0.64, 0.87 in the bands
+0.5-0.7, 0.7-1, 1-2 mm (skew0.8: 0.91, 0.85, 0.90; blunt3: 0.92, 0.88, 0.92). With w = 60 um: skewexp 0.985,
+0.985, 1.000; skew0.8 0.996, 0.992, 0.996; blunt3 0.996, 0.995, 0.998; all 0.996-1.004 below the channel; the
+static cases the same within 0.003. The wavenumber solution carries the profile dependence of the lateral
+selection.
+
+2. Convergence (item 2).
+- Ordinates. In the path-length domain N = 32, 48 and 64 agree to 6e-5 per gate from 0.5 mm for every case and
+  weight compared (w = inf, 240, 120 um against N = 64 on the wavenumbers to 0.02 /um; w = 60 um against N = 48:
+  2e-5). The 4-6 % change of the light along z between N = 32 and 48 in the Laplace domain (test 15) sits at the
+  Laplace frequencies that the smoothing removes and does not reach the gates. The caveat of the third step
+  ("an uncertainty of up to a few per cent until N = 48 or 64 is run") is lifted from 0.5 mm. It is not lifted
+  for the gates above 0.4 mm depth: at w = 60 um, N = 32 is 4.1 % (100 um), 1.8 % (200 um), 0.4 % (300 um) and
+  0.04 % (400 um) below N = 48.
+- Range of k, with the solution taken constant beyond the last wavenumber: about 2.4 / w is enough. Cutting the
+  range at 0.0202 /um changes w = 240 um by 5e-5, w = 120 um by 7e-3 from 0.5 mm (3e-3 from 1 mm); cutting w = 60
+  um at 0.0403 instead of 0.0806 /um changes it by 1.6 % at 300 um, 0.5 % at 500 um, 0.1 % from 600 um.
+- Smoothing. With 50 um rms in path length (25 um in Z_g) the comparison no longer depends on smoothing the MC
+  alike from 0.7 mm (the smoothed MC is within 0.7 % of the MC as it is; 1.2-1.8 % at 0.5-0.6 mm, 3-7 % at
+  0.2-0.4 mm). Against the MC as it is, w = 60 um: 0.980, 0.989, 0.998, 0.993, 0.998 in the five bands.
+
+3. Fourth moment (item 3). Kurtosis <Omega^4> / <Omega^2>^2 along z per gate, Poiseuille, against the gated MC
+(smoothing 200 um, MC smoothed alike; the MC value from a four-term fit of (1 - g) / tau^2 over the lags with
+1 - g < 0.5):
+
+| Z_g (um) | 300 | 500 | 600 | 700 | 800 | 1000 | 1300 | 1900 | 2500 | 3000 | 4000 | 5000 | 5900 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| gated MC, matched | 8.98 | 4.25 | 3.43 | 3.07 | 2.91 | 2.81 | 2.84 | 2.93 | 2.98 | 3.07 | 3.13 | 3.15 | 3.14 |
+| CTE k = 0 | 3.88 | 3.22 | 3.11 | 3.05 | 3.01 | 2.96 | 2.92 | 2.93 | 2.99 | 3.07 | 3.15 | 3.17 | 3.18 |
+| CTE w = 120 um | 5.18 | 3.65 | 3.26 | 3.03 | 2.89 | 2.81 | 2.83 | 2.91 | 2.97 | 3.07 | 3.14 | 3.16 | 3.17 |
+| CTE w = 60 um | 6.96 | 4.01 | 3.37 | 3.06 | 2.90 | 2.81 | 2.84 | 2.91 | 2.97 | 3.07 | 3.14 | 3.16 | 3.17 |
+| gated MC, static | 8.99 | 4.26 | 3.43 | 3.07 | 2.91 | 2.81 | 2.84 | 2.91 | 2.98 | 3.10 | 3.11 | 3.07 | 3.03 |
+| CTE w = 60 um, static | 6.96 | 4.01 | 3.37 | 3.06 | 2.90 | 2.81 | 2.84 | 2.91 | 2.98 | 3.10 | 3.12 | 3.07 | 3.04 |
+
+Within 0.01-0.03 from 0.7 mm to 6 mm for both backdrops (standard error of the MC 0.00-0.03), including the dip
+to 2.81 at 1 mm and the difference between the backdrops below the channel. Above 0.7 mm depth the CTE is below
+the MC and still rising as w falls; the fourth moment was not run with the wavenumbers to 0.08 /um.
+
+4. The radius of the weight: is the 30 um of the beam needed?
+Which w corresponds to the beam: the gated MC launches from the Gaussian mode and detects into the same mode. For
+light in and out along z the entry point r_1 and the last collision r_2 are then weighted by the mode's intensity
+at the two depths, exp(-2 r_1^2 / w_1^2) exp(-2 r_2^2 / w_2^2), which for the separation rho = r_2 - r_1 is
+exp(-rho^2 / w^2) with w^2 = (w_1^2 + w_2^2) / 2: w = 30-32 um in the channel (w0 = 30 um at 1 mm, Rayleigh range
+2.9 mm). The mode's spread in direction (10 mrad) adds the transit term 2 v^2 / w^2 to <Omega^2>, which the CTE
+along z does not have; it is 1.8e3 to 5.6e4 /s^2 at 0.1 to 1 mm, 0.06-0.3 % of the MC's <Omega^2> there.
+
+CTE along z / gated MC per gate, Poiseuille, matched; smoothing 50 um, gated MC smoothed alike (25 um in Z_g):
+
+| Z_g (um) | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 1000 | 1300 | 1900 | 3000 | 5000 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| k = 0 | 2.703 | 2.269 | 1.526 | 1.103 | 0.900 | 0.798 | 0.751 | 0.731 | 0.736 | 0.791 | 0.865 | 0.860 | 0.915 |
+| w = 240 um | 2.520 | 2.125 | 1.502 | 1.168 | 1.031 | 0.979 | 0.966 | 0.967 | 0.977 | 0.993 | 0.997 | 0.994 | 1.007 |
+| w = 120 um | 2.141 | 1.800 | 1.331 | 1.100 | 1.019 | 0.993 | 0.989 | 0.988 | 0.991 | 0.998 | 1.000 | 0.996 | 1.008 |
+| w = 60 um | 1.496 | 1.333 | 1.117 | 1.022 | 0.998 | 0.992 | 0.994 | 0.993 | 0.994 | 0.999 | 1.001 | 0.996 | 1.008 |
+| w = 40 um | 1.109 | 1.088 | 1.022 | 0.995 | 0.992 | 0.991 | 0.995 | 0.994 | 0.994 | 1.000 | 1.001 | 0.996 | 1.008 |
+| w = 30 um | 0.868 | 0.933 | 0.971 | 0.983 | 0.990 | 0.991 | 0.996 | 0.994 | 0.994 | 1.000 | 1.002 | 0.996 | 1.008 |
+| w = 30 um, skewexp | 0.878 | 0.944 | 0.981 | 0.996 | 1.001 | 1.004 | 1.010 | 1.008 | 1.001 | 1.000 | 0.988 | 0.994 | 0.993 |
+| w = 30 um, static | 0.871 | 0.934 | 0.971 | 0.984 | 0.990 | 0.991 | 0.995 | 0.993 | 0.995 | 0.998 | 0.999 | 0.985 | 0.995 |
+
+(Weight exp(-u) left at 0.0806 /um: 0.23 for w = 30 um, 0.07 for 40 um; by the w = 60 um case above the cut costs
+about 1.5 % at 200-400 um and 0.5 % or less from 500 um.)
+
+Reading
+- From 1 mm any weight up to 120 um gives the same <Omega^2> within 0.3 %, and 240 um within 2 %; from 0.6 mm
+  any weight up to 60 um within 0.2 % (120 um within 0.7 % from 0.7 mm). For the gates from 0.6-0.7 mm to 6 mm
+  the 30 um of the beam is not needed: w = 60 um (k to 0.04 /um) or even 120 um (k to 0.02 /um) is the same model
+  there, within about 1 % of the gated MC for all four profiles and both backdrops (largest band deviation
+  1.2 %; 1 mm channel: 1-2 %).
+- Above 0.5 mm depth the weight matters, and more the shallower: at 300 um the ratio goes 1.50, 1.33, 1.12, 1.02,
+  0.97 for w = 240, 120, 60, 40, 30 um; at 100 um 2.52, 2.14, 1.50, 1.11, 0.87. With the beam's own radius the
+  CTE along z is within 1 % of the gated MC from 0.5 mm, 2-3 % low at 0.3-0.4 mm, 7 % at 0.2 mm, 13 % at 0.1 mm.
+  Part of that deficit is the number of ordinates (N = 48 is 4 % and 2 % higher at 0.1 and 0.2 mm for w = 60 um
+  on the 200 um line), and the
+  result there is steep in w (30 -> 40 um: +28 % at 100 um, +5 % at 300 um), so it depends on the shape of the
+  weight, on the beam's radius at each depth and on the widening of the beam by forward scattering before the
+  first and after the last wide event. That is where the beam character of the in and out legs enters, as Gijs
+  expected, and where the EHF (single backscattering with the dressed beam) is the natural model.
+- So the split asked for is supported by the numbers, with a wide overlap: CTE with a lateral weight of 30-60 um
+  from about 0.4-0.5 mm down, the EHF above; no extrapolation in w is needed because w = 30 um could be run.
+- The fourth moment follows the gated MC from 0.7 mm at any w up to 120 um; the Doppler frequency of a gate is
+  not Gaussian (kurtosis 2.8 to 3.2), and the CTE gets that right for both backdrops.
+
+Own errors in this step and the previous one
+- Third step, cost paragraph: "w = 60 um [needs] k to 0.08 and M to 60 ..., w = 30 um is out of reach this way",
+  and "w = 30 um would need k to about 0.15 /um". Both wrong. I took 5 / w for the range and 4 + 700 k for the
+  orders; about 2.4 / w is enough with the constant tail, and the orders needed grow with log k above 0.02 /um
+  (38 at 0.08 /um). The extension to 0.08 /um cost 55 minutes on the 200 um line.
+- The first kurtosis of the gated MC in this step came from a "three-term" fit in tau^2 with the lags in seconds
+  and unscaled columns, which the least squares reduced to two terms: 7-10 % low, which looked like a
+  disagreement with the CTE. Found by fitting Gaussian and two-Gaussian shapes on the same lags; the fit now
+  scales tau^2 and uses four terms (kurtosis of the test shapes within 0.2 %).
+- Run time: I estimated 1 hour for the first run and it took 3.4: nine solver processes run 2.6 times slower
+  each than one alone on this machine (memory bandwidth), so nine give about 3.5 times one process.
+
+Caveats
+- Smoothing in path length remains part of the method: 200 um for the tables of items 1 and 3, 50 um for item 4
+  (the lean set only). The model's values at 0.5-1 mm should be taken from the 50 um line.
+- The gates above 0.4 mm: N = 32 is not converged there, the range of k for w = 30 um is cut at 2.4 / w, and
+  below 0.5 mm even 25 um of smoothing in Z_g changes the MC by 2-7 %. The numbers at 0.1-0.4 mm are indicative.
+- The weight is Gaussian in the separation of entry and last collision with one radius for all depths; the
+  gated MC's beam has w(z) from 30 to 32 um in the channel and 60 um at 6 mm (no effect seen from 0.6 mm, where
+  the result does not depend on w up to 60-120 um).
+- The cap of the gated MC's junction estimator (15 degrees) and its lateral binning are part of the reference,
+  not of this comparison's error budget.
+- The 1 mm channel is 1-2 % high below the channel with fluctuations to 5 % at 5 mm, larger than in the other
+  cases; not looked into (its MC run is shorter).
+- The noise floor in k (1e-4) is a setting of the report: its effect is 3e-3 or less at N = 32.
+- Three independent checks of the static solver exist (identity at k = 0, half-size against direct, gated MC);
+  a static slab MC with lateral weights was not run.
+
+Cost (14 cores; nine processes at Idle priority, GPU idle). N = 32, k to 0.04 /um, 174 points, eight cases with
+the fourth moment for two: 165 s of one core per Laplace point (3.4 h with nine processes). Lean set: N = 48
+3.7 h, N = 64 to 0.02 /um about 3 h, k from 0.04 to 0.08 /um 55 minutes (174 points) and 1.5 h (519 points),
+the 519 extra points to 0.04 /um 3.1 h. The solves, not the eigen-decomposition, now dominate.
+
 ## Next
 
-1. Decisive test of the wavenumber solution: the other profiles (skewexp, blunt3, skew0.8, the 1 mm channel) at
-   w = 240 um against their gated MC runs, since the beam factor F of the second step depends on the profile in
-   the channel. Same cost per profile as the run above (43 minutes at N = 32).
-2. Convergence of the present result: N = 48 or 64 for the exit along z, smoothing 40-50 um for the gates at
-   0.5-1 mm, k to 0.04 /um for w = 120 um. Affordable after the half-size reduction of the eigenproblem.
-3. Static backdrop; the fourth moment (three directions of k: along, across and at 45 degrees).
-4. Then the kernel of <Omega^2> per gate in the profile basis (kernel_basis with the lateral weight) for the
-   inversion, to replace model C's chain-noise-limited kernel.
-5. The gates above 0.6 mm are reached; those below are not explained by the lateral selection (open).
+1. The kernel of <Omega^2> (and of the fourth moment) per gate in the profile basis with the lateral weight
+   (`kernel_basis` at each k, then the weight integral), for the inversion: it would replace model C's
+   chain-noise-limited kernel from about 0.5 mm down. w = 60 um is enough from 0.6 mm; w = 30 um for 0.4-0.6 mm.
+2. The shallow gates: decide with Gijs between (a) the EHF above about 0.4-0.5 mm joined to the CTE below, and
+   (b) pushing the CTE up (N = 48 or 64 and k to 0.16 /um on the 50 um line, w(z) of the beam). (a) is his
+   preference and the cheaper one; the overlap 0.4-0.7 mm, where both should hold, is the test.
+3. The full g(tau) per gate from the moments (second and fourth, or the Laplace transform in tau directly),
+   since the inversion fits g and not <Omega^2>.
+4. mu_s other than 35/mm and the two-layer case (mu_2 below the channel), which the eigenmode solver takes
+   without change of method.

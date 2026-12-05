@@ -1,58 +1,90 @@
-﻿12. k = 0 against SlabCTE (slab 300 um, mu_s 0.03 /um, HG 0.8, Poiseuille)
-   N 16 M 2: |beam / slab - 1|: G0x 8.5e-14, M2 along 3.6e-13, across 2.3e-13; single directions: G0d 4.2e-13, M2d along 4.1e-13, across 4.0e-13
-   N 16 M 5: |beam / slab - 1|: G0x 4.2e-13, M2 along 6.8e-13, across 8.6e-13; single directions: G0d 9.2e-13, M2d along 9.7e-13, across 1.2e-12
-   N 32 M 3: |beam / slab - 1|: G0x 4.1e-13, M2 along 7.2e-13, across 1.0e-12; single directions: G0d 1.0e-12, M2d along 8.4e-13, across 1.3e-12
+12. k = 0 against SlabCTE (slab 300 um, mu_s 0.03 /um, HG 0.8, Poiseuille)
+   N 16 M 2: |beam / slab - 1|: G0x 3.0e-14, M2 along 5.1e-14, across 5.0e-14; single directions: G0d 4.3e-14, M2d along 5.6e-14, across 5.6e-14
+   N 16 M 5: |beam / slab - 1|: G0x 6.7e-14, M2 along 9.4e-14, across 1.1e-13; single directions: G0d 7.9e-14, M2d along 1.4e-13, across 1.7e-13
+   N 32 M 3: |beam / slab - 1|: G0x 6.7e-13, M2 along 7.8e-13, across 7.8e-13; single directions: G0d 7.4e-13, M2d along 8.4e-13, across 8.4e-13
 13. unscattered flights at k > 0 against Bessel functions (slab 300 um, c = mu_s + p, source exp(-c z) in one order)
    k = 0.003 /um (k D = 0.9); largest deviation over ordinates and nodes, relative to the largest value
       even: source in order 0 -> order 0, J0: M 4: 3.6e-12, M 8: 3.6e-12, M 16: 3.6e-12, M 24: 3.6e-12
-      even: source in order 0 -> order 1, -2i J1: M 4: 1.9e-11, M 8: 9.0e-13, M 16: 9.1e-13, M 24: 9.0e-13
+      even: source in order 0 -> order 1, -2i J1: M 4: 1.9e-11, M 8: 9.2e-13, M 16: 8.8e-13, M 24: 9.0e-13
       even: source in order 1 -> order 1, J0 - J2: M 4: 1.9e-11, M 8: 3.6e-12, M 16: 3.6e-12, M 24: 3.6e-12
       odd: source in order 1 -> order 1, J0 + J2: M 4: 1.9e-11, M 8: 3.6e-12, M 16: 3.6e-12, M 24: 3.6e-12
-      odd: source in order 1 -> order 2, -i (J1 + J3): M 4: 9.2e-09, M 8: 9.0e-13, M 16: 9.0e-13, M 24: 9.0e-13
+      odd: source in order 1 -> order 2, -i (J1 + J3): M 4: 9.2e-09, M 8: 8.9e-13, M 16: 9.1e-13, M 24: 8.8e-13
    k = 0.01 /um (k D = 3); largest deviation over ordinates and nodes, relative to the largest value
       even: source in order 0 -> order 0, J0: M 4: 1.0e-08, M 8: 3.7e-12, M 16: 3.7e-12, M 24: 3.7e-12
       even: source in order 0 -> order 1, -2i J1: M 4: 2.4e-07, M 8: 9.6e-13, M 16: 9.4e-13, M 24: 9.4e-13
       even: source in order 1 -> order 1, J0 - J2: M 4: 2.4e-07, M 8: 3.7e-12, M 16: 3.7e-12, M 24: 3.7e-12
       odd: source in order 1 -> order 1, J0 + J2: M 4: 2.5e-07, M 8: 3.6e-12, M 16: 3.6e-12, M 24: 3.6e-12
-      odd: source in order 1 -> order 2, -i (J1 + J3): M 4: 1.1e-05, M 8: 3.1e-12, M 16: 9.3e-13, M 24: 9.3e-13
+      odd: source in order 1 -> order 2, -i (J1 + J3): M 4: 1.1e-05, M 8: 3.1e-12, M 16: 9.3e-13, M 24: 9.5e-13
    k = 0.03 /um (k D = 9); largest deviation over ordinates and nodes, relative to the largest value
       even: source in order 0 -> order 0, J0: M 4: 1.8e-04, M 8: 1.1e-07, M 16: 4.5e-12, M 24: 4.5e-12
       even: source in order 0 -> order 1, -2i J1: M 4: 4.8e-04, M 8: 2.9e-07, M 16: 1.3e-12, M 24: 1.2e-12
       even: source in order 1 -> order 1, J0 - J2: M 4: 4.4e-04, M 8: 2.7e-07, M 16: 4.9e-12, M 24: 4.9e-12
       odd: source in order 1 -> order 1, J0 + J2: M 4: 6.3e-04, M 8: 3.8e-07, M 16: 4.0e-12, M 24: 4.0e-12
-      odd: source in order 1 -> order 2, -i (J1 + J3): M 4: 3.5e-03, M 8: 2.1e-06, M 16: 9.0e-13, M 24: 1.1e-12
+      odd: source in order 1 -> order 2, -i (J1 + J3): M 4: 3.5e-03, M 8: 2.1e-06, M 16: 9.1e-13, M 24: 1.1e-12
 14. blood slab (GK alpha 0.49, g 0.96, mu_s 35/mm, 2 mm Poiseuille, 5 mm/s, matched), N = 32, grid 10 um: orders M
    p = 3.75e-4 + i w, w = 0, 3.9e-3, 1.2e-2 /um; exit along z: G0d and M2 / G0 (mean of flow along and across k); k = 0: G0d [0.43374 0.02687 0.00912], M2d / G0d [59635509.7281 16333113.3471   738972.9074]
    k = 0.0025 /um (k / mu_s = 0.07)
-      M  4: G0d / G0d(k = 0) [0.43408 1.1269  0.99969], <Omega^2> / k = 0 [0.5094  1.16354 1.02592], along / across [0.9296 0.9428 1.0186]  (2 s)
-      M  8: G0d / G0d(k = 0) [0.43407 1.1269  0.99969], <Omega^2> / k = 0 [0.5094  1.16354 1.02592], along / across [0.9298 0.9429 1.0186]; change from the previous M: G0d 1.1e-05, <Omega^2> normal 2.1e-06, all directions G0x 1.1e-05, <Omega^2> 2.9e-06  (4 s)
-      M 12: G0d / G0d(k = 0) [0.43407 1.1269  0.99969], <Omega^2> / k = 0 [0.5094  1.16354 1.02592], along / across [0.9298 0.9429 1.0186]; change from the previous M: G0d 1.1e-11, <Omega^2> normal 1.3e-11, all directions G0x 1.9e-12, <Omega^2> 3.6e-12  (7 s)
-      M 16: G0d / G0d(k = 0) [0.43407 1.1269  0.99969], <Omega^2> / k = 0 [0.5094  1.16354 1.02592], along / across [0.9298 0.9429 1.0186]; change from the previous M: G0d 1.2e-11, <Omega^2> normal 1.3e-11, all directions G0x 1.7e-12, <Omega^2> 2.6e-12  (11 s)
-      M 24: G0d / G0d(k = 0) [0.43407 1.1269  0.99969], <Omega^2> / k = 0 [0.5094  1.16354 1.02592], along / across [0.9298 0.9429 1.0186]; change from the previous M: G0d 1.5e-11, <Omega^2> normal 1.6e-11, all directions G0x 4.2e-12, <Omega^2> 5.4e-12  (22 s)
-      M 32: G0d / G0d(k = 0) [0.43407 1.1269  0.99969], <Omega^2> / k = 0 [0.5094  1.16354 1.02592], along / across [0.9298 0.9429 1.0186]; change from the previous M: G0d 8.8e-12, <Omega^2> normal 1.2e-11, all directions G0x 1.3e-12, <Omega^2> 1.1e-12  (64 s)
+      M  4: G0d / G0d(k = 0) [0.43408 1.1269  0.99969], <Omega^2> / k = 0 [0.5094  1.16354 1.02592], along / across [0.9296 0.9428 1.0186]  (5 s)
+      M  8: G0d / G0d(k = 0) [0.43407 1.1269  0.99969], <Omega^2> / k = 0 [0.5094  1.16354 1.02592], along / across [0.9298 0.9429 1.0186]; change from the previous M: G0d 1.1e-05, <Omega^2> normal 2.1e-06, all directions G0x 1.1e-05, <Omega^2> 2.9e-06  (9 s)
+      M 12: G0d / G0d(k = 0) [0.43407 1.1269  0.99969], <Omega^2> / k = 0 [0.5094  1.16354 1.02592], along / across [0.9298 0.9429 1.0186]; change from the previous M: G0d 1.3e-08, <Omega^2> normal 1.7e-08, all directions G0x 2.2e-10, <Omega^2> 3.7e-10  (13 s)
+      M 16: G0d / G0d(k = 0) [0.43407 1.1269  0.99969], <Omega^2> / k = 0 [0.5094  1.16354 1.02592], along / across [0.9298 0.9429 1.0186]; change from the previous M: G0d 1.3e-08, <Omega^2> normal 1.6e-08, all directions G0x 4.1e-10, <Omega^2> 2.6e-10  (18 s)
+      M 24: G0d / G0d(k = 0) [0.43407 1.1269  0.99969], <Omega^2> / k = 0 [0.5094  1.16354 1.02592], along / across [0.9298 0.9429 1.0186]; change from the previous M: G0d 8.0e-08, <Omega^2> normal 7.9e-08, all directions G0x 6.3e-09, <Omega^2> 5.9e-09  (34 s)
+      M 32: G0d / G0d(k = 0) [0.43407 1.1269  0.99969], <Omega^2> / k = 0 [0.5094  1.16354 1.02592], along / across [0.9298 0.9429 1.0186]; change from the previous M: G0d 2.7e-07, <Omega^2> normal 2.5e-07, all directions G0x 1.9e-08, <Omega^2> 1.3e-08  (57 s)
    k = 0.01 /um (k / mu_s = 0.29)
-      M  4: G0d / G0d(k = 0) [0.14224 1.6163  0.99504], <Omega^2> / k = 0 [0.08085 0.29894 1.81937], along / across [0.2629 0.6246 1.325 ]  (3 s)
-      M  8: G0d / G0d(k = 0) [0.14066 1.61854 0.99504], <Omega^2> / k = 0 [0.07635 0.30395 1.81803], along / across [0.3425 0.5417 1.3215]; change from the previous M: G0d 1.1e-02, <Omega^2> normal 5.6e-02, all directions G0x 1.8e-02, <Omega^2> 1.5e-01  (7 s)
-      M 12: G0d / G0d(k = 0) [0.14066 1.61853 0.99504], <Omega^2> / k = 0 [0.07634 0.30393 1.81803], along / across [0.3427 0.5419 1.3215]; change from the previous M: G0d 1.4e-05, <Omega^2> normal 1.4e-04, all directions G0x 2.2e-05, <Omega^2> 4.5e-04  (11 s)
-      M 16: G0d / G0d(k = 0) [0.14066 1.61853 0.99504], <Omega^2> / k = 0 [0.07634 0.30393 1.81803], along / across [0.3427 0.5419 1.3215]; change from the previous M: G0d 2.9e-09, <Omega^2> normal 2.9e-08, all directions G0x 4.3e-09, <Omega^2> 9.9e-08  (17 s)
-      M 24: G0d / G0d(k = 0) [0.14066 1.61853 0.99504], <Omega^2> / k = 0 [0.07634 0.30393 1.81803], along / across [0.3427 0.5419 1.3215]; change from the previous M: G0d 7.2e-10, <Omega^2> normal 1.4e-09, all directions G0x 6.0e-10, <Omega^2> 6.4e-10  (34 s)
-      M 32: G0d / G0d(k = 0) [0.14066 1.61853 0.99504], <Omega^2> / k = 0 [0.07634 0.30393 1.81803], along / across [0.3427 0.5419 1.3215]; change from the previous M: G0d 1.5e-09, <Omega^2> normal 1.3e-09, all directions G0x 1.4e-09, <Omega^2> 2.9e-09  (67 s)
+      M  4: G0d / G0d(k = 0) [0.14224 1.6163  0.99504], <Omega^2> / k = 0 [0.08085 0.29894 1.81937], along / across [0.2629 0.6246 1.325 ]  (4 s)
+      M  8: G0d / G0d(k = 0) [0.14066 1.61854 0.99504], <Omega^2> / k = 0 [0.07635 0.30395 1.81803], along / across [0.3425 0.5417 1.3215]; change from the previous M: G0d 1.1e-02, <Omega^2> normal 5.6e-02, all directions G0x 1.8e-02, <Omega^2> 1.5e-01  (8 s)
+      M 12: G0d / G0d(k = 0) [0.14066 1.61853 0.99504], <Omega^2> / k = 0 [0.07634 0.30393 1.81803], along / across [0.3427 0.5419 1.3215]; change from the previous M: G0d 1.4e-05, <Omega^2> normal 1.4e-04, all directions G0x 2.2e-05, <Omega^2> 4.5e-04  (15 s)
+      M 16: G0d / G0d(k = 0) [0.14066 1.61853 0.99504], <Omega^2> / k = 0 [0.07634 0.30393 1.81803], along / across [0.3427 0.5419 1.3215]; change from the previous M: G0d 2.4e-08, <Omega^2> normal 1.2e-08, all directions G0x 1.2e-08, <Omega^2> 9.9e-08  (21 s)
+      M 24: G0d / G0d(k = 0) [0.14066 1.61853 0.99504], <Omega^2> / k = 0 [0.07634 0.30393 1.81803], along / across [0.3427 0.5419 1.3215]; change from the previous M: G0d 7.1e-08, <Omega^2> normal 7.2e-08, all directions G0x 1.1e-08, <Omega^2> 6.7e-09  (33 s)
+      M 32: G0d / G0d(k = 0) [0.14066 1.61853 0.99504], <Omega^2> / k = 0 [0.07634 0.30393 1.81803], along / across [0.3427 0.5419 1.3215]; change from the previous M: G0d 2.1e-07, <Omega^2> normal 2.3e-07, all directions G0x 2.1e-08, <Omega^2> 3.5e-08  (57 s)
    k = 0.02 /um (k / mu_s = 0.57)
-      M  4: G0d / G0d(k = 0) [0.09539 1.19137 1.27341], <Omega^2> / k = 0 [0.02614 0.07681 1.62571], along / across [0.0216 0.333  0.6215]  (2 s)
-      M  8: G0d / G0d(k = 0) [0.09222 1.21828 1.27398], <Omega^2> / k = 0 [0.02324 0.0833  1.44248], along / across [0.1381 0.2437 0.8334]; change from the previous M: G0d 3.3e-02, <Omega^2> normal 1.6e-01, all directions G0x 7.9e-02, <Omega^2> 1.1e+00  (6 s)
-      M 12: G0d / G0d(k = 0) [0.09216 1.21882 1.27374], <Omega^2> / k = 0 [0.02308 0.08381 1.44093], along / across [0.1437 0.238  0.8293]; change from the previous M: G0d 6.7e-04, <Omega^2> normal 6.9e-03, all directions G0x 1.6e-03, <Omega^2> 1.2e-01  (9 s)
-      M 16: G0d / G0d(k = 0) [0.09216 1.21881 1.27374], <Omega^2> / k = 0 [0.02308 0.08381 1.44094], along / across [0.1437 0.238  0.8293]; change from the previous M: G0d 4.4e-06, <Omega^2> normal 7.0e-05, all directions G0x 1.0e-05, <Omega^2> 1.4e-03  (16 s)
-      M 24: G0d / G0d(k = 0) [0.09216 1.21881 1.27374], <Omega^2> / k = 0 [0.02308 0.08381 1.44094], along / across [0.1437 0.238  0.8293]; change from the previous M: G0d 1.0e-08, <Omega^2> normal 2.1e-07, all directions G0x 2.4e-08, <Omega^2> 4.3e-06  (35 s)
-      M 32: G0d / G0d(k = 0) [0.09216 1.21881 1.27374], <Omega^2> / k = 0 [0.02308 0.08381 1.44094], along / across [0.1437 0.238  0.8293]; change from the previous M: G0d 7.0e-10, <Omega^2> normal 1.8e-09, all directions G0x 5.0e-10, <Omega^2> 7.7e-10  (73 s)
+      M  4: G0d / G0d(k = 0) [0.09539 1.19137 1.27341], <Omega^2> / k = 0 [0.02614 0.07681 1.62571], along / across [0.0216 0.333  0.6215]  (4 s)
+      M  8: G0d / G0d(k = 0) [0.09222 1.21828 1.27398], <Omega^2> / k = 0 [0.02324 0.0833  1.44248], along / across [0.1381 0.2437 0.8334]; change from the previous M: G0d 3.3e-02, <Omega^2> normal 1.6e-01, all directions G0x 7.9e-02, <Omega^2> 1.1e+00  (8 s)
+      M 12: G0d / G0d(k = 0) [0.09216 1.21882 1.27374], <Omega^2> / k = 0 [0.02308 0.08381 1.44093], along / across [0.1437 0.238  0.8293]; change from the previous M: G0d 6.7e-04, <Omega^2> normal 6.9e-03, all directions G0x 1.6e-03, <Omega^2> 1.2e-01  (12 s)
+      M 16: G0d / G0d(k = 0) [0.09216 1.21881 1.27374], <Omega^2> / k = 0 [0.02308 0.08381 1.44094], along / across [0.1437 0.238  0.8293]; change from the previous M: G0d 4.4e-06, <Omega^2> normal 7.0e-05, all directions G0x 1.0e-05, <Omega^2> 1.4e-03  (19 s)
+      M 24: G0d / G0d(k = 0) [0.09216 1.21881 1.27374], <Omega^2> / k = 0 [0.02308 0.08381 1.44094], along / across [0.1437 0.238  0.8293]; change from the previous M: G0d 2.9e-08, <Omega^2> normal 2.3e-07, all directions G0x 2.1e-08, <Omega^2> 4.3e-06  (34 s)
+      M 32: G0d / G0d(k = 0) [0.09216 1.21881 1.27374], <Omega^2> / k = 0 [0.02308 0.08381 1.44094], along / across [0.1437 0.238  0.8293]; change from the previous M: G0d 1.2e-07, <Omega^2> normal 9.1e-08, all directions G0x 3.0e-08, <Omega^2> 7.4e-08  (57 s)
 15. blood slab: ordinates N and grid at M = 4 + 700 k (rounded up to even); quantities at k relative to k = 0, exit along z and all directions
    k = 0.005 /um, M = 8
-      N 32, grid 10 um: along z: light [0.2333  1.71107 0.99864], second moment [0.05102 1.79112 1.11636]; all directions: light [0.21271 1.50107 1.03009], second moment [0.03518 1.6595  1.16759]  (7 s)
-      N 32, grid 5 um: along z: light [0.2333  1.71107 0.99864], second moment [0.05102 1.79112 1.11636]; all directions: light [0.21271 1.50107 1.03009], second moment [0.03518 1.6595  1.16759]; largest change from the line above, relative to the k = 0 value: 1.1e-06, 3.4e-06, 4.8e-06, 1.2e-06  (10 s)
-      N 48, grid 10 um: along z: light [0.2305  1.70231 1.00009], second moment [0.05102 1.79114 1.11647]; all directions: light [0.21197 1.49926 1.03069], second moment [0.03516 1.66017 1.16749]; largest change from the line above, relative to the k = 0 value: 4.2e-02, 1.3e-04, 4.4e-03, 7.5e-04  (11 s)
-      N 64, grid 10 um: along z: light [0.22967 1.6992  1.00062], second moment [0.05102 1.79114 1.11648]; all directions: light [0.21178 1.49878 1.03085], second moment [0.03516 1.66036 1.16747]; largest change from the line above, relative to the k = 0 value: 1.2e-02, 6.6e-06, 1.1e-03, 2.1e-04  (19 s)
+      N 32, grid 10 um: along z: light [0.2333  1.71107 0.99864], second moment [0.05102 1.79112 1.11636]; all directions: light [0.21271 1.50107 1.03009], second moment [0.03518 1.6595  1.16759]  (8 s)
+      N 32, grid 5 um: along z: light [0.2333  1.71107 0.99864], second moment [0.05102 1.79112 1.11636]; all directions: light [0.21271 1.50107 1.03009], second moment [0.03518 1.6595  1.16759]; largest change from the line above, relative to the k = 0 value: 1.1e-06, 3.4e-06, 4.8e-06, 1.2e-06  (15 s)
+      N 48, grid 10 um: along z: light [0.2305  1.70231 1.00009], second moment [0.05102 1.79114 1.11647]; all directions: light [0.21197 1.49926 1.03069], second moment [0.03516 1.66017 1.16749]; largest change from the line above, relative to the k = 0 value: 4.2e-02, 1.3e-04, 4.4e-03, 7.5e-04  (14 s)
+      N 64, grid 10 um: along z: light [0.22967 1.6992  1.00062], second moment [0.05102 1.79114 1.11648]; all directions: light [0.21178 1.49878 1.03085], second moment [0.03516 1.66036 1.16747]; largest change from the line above, relative to the k = 0 value: 1.2e-02, 6.6e-06, 1.1e-03, 2.1e-04  (21 s)
    k = 0.02 /um, M = 18
-      N 32, grid 10 um: along z: light [0.09216 1.21881 1.27374], second moment [0.00213 0.10215 1.83539]; all directions: light [0.06431 0.60803 1.57474], second moment [1.58504e-04 3.10271e-02 2.11171e+00]  (20 s)
-      N 32, grid 5 um: along z: light [0.09216 1.21882 1.27374], second moment [0.00213 0.10215 1.83537]; all directions: light [0.06431 0.60802 1.57472], second moment [1.58512e-04 3.10275e-02 2.11172e+00]; largest change from the line above, relative to the k = 0 value: 3.8e-06, 6.8e-05, 1.7e-05, 1.5e-05  (26 s)
-      N 48, grid 10 um: along z: light [0.08884 1.16399 1.3104 ], second moment [0.00213 0.10216 1.83768]; all directions: light [0.06344 0.60085 1.57179], second moment [1.48185e-04 3.12211e-02 2.12025e+00]; largest change from the line above, relative to the k = 0 value: 6.5e-02, 2.3e-03, 1.9e-02, 9.5e-03  (49 s)
-      N 64, grid 10 um: along z: light [0.08785 1.14751 1.32047], second moment [0.00213 0.10216 1.8378 ]; all directions: light [0.06321 0.59895 1.57093], second moment [1.45444e-04 3.12745e-02 2.12260e+00]; largest change from the line above, relative to the k = 0 value: 1.9e-02, 1.1e-04, 5.0e-03, 2.6e-03  (94 s)
-done in 630 s
+      N 32, grid 10 um: along z: light [0.09216 1.21881 1.27374], second moment [0.00213 0.10215 1.83539]; all directions: light [0.06431 0.60803 1.57474], second moment [1.58504e-04 3.10271e-02 2.11171e+00]  (19 s)
+      N 32, grid 5 um: along z: light [0.09216 1.21882 1.27374], second moment [0.00213 0.10215 1.83537]; all directions: light [0.06431 0.60802 1.57472], second moment [1.58512e-04 3.10275e-02 2.11172e+00]; largest change from the line above, relative to the k = 0 value: 3.8e-06, 6.8e-05, 1.7e-05, 1.5e-05  (36 s)
+      N 48, grid 10 um: along z: light [0.08884 1.16399 1.31041], second moment [0.00213 0.10216 1.83768]; all directions: light [0.06344 0.60085 1.57179], second moment [1.48185e-04 3.12211e-02 2.12025e+00]; largest change from the line above, relative to the k = 0 value: 6.5e-02, 2.3e-03, 1.9e-02, 9.5e-03  (39 s)
+      N 64, grid 10 um: along z: light [0.08785 1.1475  1.32048], second moment [0.00213 0.10216 1.8378 ]; all directions: light [0.06321 0.59895 1.57093], second moment [1.45444e-04 3.12744e-02 2.12260e+00]; largest change from the line above, relative to the k = 0 value: 1.9e-02, 1.1e-04, 5.0e-03, 2.6e-03  (72 s)
+16. half-size eigenproblem, static backdrop, fourth moment, several profiles, shared modes
+   matched, k = 0 against SlabCTE: G0x 9.9e-14, G0d 1.0e-13, M2 along 1.6e-13, across 1.6e-13, M2d 2.1e-13, M4x 3.5e-13, M4d 3.8e-13
+   matched, k = 0.004 /um, half-size against direct: G0x 2.7e-12, G0d 3.5e-12, M2par 4.6e-12, M2perp 6.6e-12, M2dpar 5.1e-12, M2dperp 7.7e-12, M4x 8.6e-12, M4d 1.2e-11
+   matched, k = 0.02 /um, half-size against direct: G0x 1.1e-12, G0d 1.4e-12, M2par 3.3e-12, M2perp 2.0e-12, M2dpar 4.5e-12, M2dperp 3.4e-12, M4x 3.4e-12, M4d 4.0e-12
+   matched, three profiles in one call against single calls: M2 1.1e-16, M4 1.1e-16; order 2 entry of M4 is nan: True
+   matched, modes of the 300 um slab used for a 180 um slab: G0d 1.1e-16, M2d 1.1e-12, M4d 1.7e-12
+   static, k = 0 against SlabCTE: G0x 2.6e-14, G0d 4.2e-14, M2 along 2.2e-14, across 3.0e-14, M2d 5.8e-14, M4x 1.0e-13, M4d 2.3e-13
+   static, k = 0.004 /um, half-size against direct: G0x 3.1e-12, G0d 3.8e-12, M2par 2.9e-12, M2perp 3.6e-12, M2dpar 5.7e-12, M2dperp 6.0e-12, M4x 5.4e-12, M4d 1.3e-11
+   static, k = 0.02 /um, half-size against direct: G0x 1.1e-12, G0d 1.4e-12, M2par 3.3e-12, M2perp 2.0e-12, M2dpar 4.5e-12, M2dperp 2.6e-12, M4x 3.5e-12, M4d 4.1e-12
+   static, three profiles in one call against single calls: M2 1.1e-16, M4 1.3e-16; order 2 entry of M4 is nan: True
+   static, modes of the 300 um slab used for a 180 um slab: G0d 1.1e-16, M2d 1.1e-16, M4d 1.1e-16
+   blood slab, N = 32, k = 0.04 /um: orders (exit along z and all directions; change from the line above)
+      M 24: light along z [0.02752 0.0247  0.01263]  (47 s)
+      M 32: light along z [0.02752 0.0247  0.01263]; G0d, M2d, M4d, G0x, M2x, M4x: 5.4e-08, 7.2e-08, 3.3e-06, 9.4e-09, 2.0e-06, 6.9e-06  (82 s)
+      M 40: light along z [0.02752 0.0247  0.01263]; G0d, M2d, M4d, G0x, M2x, M4x: 2.2e-07, 1.9e-07, 7.5e-07, 1.5e-08, 4.9e-07, 2.8e-07  (112 s)
+17. blood slab, N = 32: azimuthal orders at large k (exit along z and all directions; change from the line above)
+   k = 0.04 /um
+      M 16:  (24 s)
+      M 22: G0d, M2d, G0x, M2x: 9.1e-06, 1.5e-04, 3.2e-05, 3.8e-03  (34 s)
+      M 28: G0d, M2d, G0x, M2x: 6.0e-08, 5.9e-07, 9.1e-08, 1.6e-05  (55 s)
+      M 34: G0d, M2d, G0x, M2x: 1.8e-07, 9.6e-08, 1.0e-08, 5.4e-08  (68 s)
+   k = 0.08 /um
+      M 20:  (26 s)
+      M 28: G0d, M2d, G0x, M2x: 3.6e-05, 4.1e-04, 1.8e-04, 8.6e-03  (61 s)
+      M 36: G0d, M2d, G0x, M2x: 5.9e-07, 5.9e-06, 1.6e-06, 1.2e-04  (110 s)
+      M 44: G0d, M2d, G0x, M2x: 1.3e-06, 9.1e-07, 4.9e-08, 1.2e-06  (142 s)
+      M 60: G0d, M2d, G0x, M2x: 1.7e-06, 1.3e-06, 8.7e-08, 9.1e-07  (275 s)
+   k = 0.16 /um
+      M 28:  (54 s)
+      M 36: G0d, M2d, G0x, M2x: 3.3e-05, 3.1e-04, 2.1e-04, 7.7e-03  (86 s)
+      M 44: G0d, M2d, G0x, M2x: 2.4e-06, 2.5e-05, 1.2e-05, 6.5e-04  (128 s)
+      M 56: G0d, M2d, G0x, M2x: 2.3e-06, 3.4e-06, 5.9e-07, 4.5e-05  (228 s)
+done in 2204 s

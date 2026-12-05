@@ -1,0 +1,7 @@
+set full, N 32, 218 cells, delta-M fraction 8.02e-02, 14 of 174 points (from 0), 24 wavenumbers to 0.0403 /um, orders 4..34
+   3 / 14  1309 s  per k: 12.6 21.8 23.7 26.1 24.8 26.0 26.1 25.5 25.5 24.7 25.9 25.6 34.8 35.5 35.6 43.5 42.7 52.5 65.9 74.5 106.2 131.4 177.3 220.7
+   6 / 14  2570 s
+   9 / 14  3791 s
+   12 / 14  5012 s
+   14 / 14  5824 s
+saved results_cte/beam/m_full_N32_dz10_k0.04_i0-174_p6of12.npz

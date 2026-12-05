@@ -1,0 +1,7 @@
+set lean, N 64, 218 cells, delta-M fraction 6.53e-03, 15 of 174 points (from 0), 21 wavenumbers 0.0000 to 0.0202 /um, orders 4..20
+   3 / 15  1274 s  per k: 14.0 23.2 23.1 22.7 23.3 21.8 22.8 21.8 22.9 22.7 22.4 26.4 40.7 39.3 43.7 57.2 51.9 104.0 159.6 207.0 303.3
+   6 / 15  2828 s
+   9 / 15  4410 s
+   12 / 15  6031 s
+   15 / 15  7409 s
+saved results_cte/beam/m_lean_N64_dz10_k0.02_i0-174_p3of12.npz
