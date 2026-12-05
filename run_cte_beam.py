@@ -31,7 +31,13 @@ SETS = {'full': (('matched', 2000.0, (('pois', 4), ('skew0.8', 2), ('skewexp', 2
                  ('static', 2000.0, (('pois', 4), ('skewexp', 2), ('blunt3', 2))),
                  ('matched', 1000.0, (('D1000v10', 2),))),
         'lean': (('matched', 2000.0, (('pois', 2), ('skewexp', 2))),
-                 ('static', 2000.0, (('pois', 2),)))}
+                 ('static', 2000.0, (('pois', 2),))),
+        # gates above 0.8 mm depth only: a path of length l goes no deeper than l / 2, so the first 900 um of the 2 mm
+        # channel (profiles of the 2 mm channel, light lost below) give those gates exactly, for either backdrop; run
+        # with --T 8000 (four times fewer points on the Bromwich line). test_cte_shallow.py: equal to the 2 mm slab
+        # with T = 32000 to 1e-5 at 100 um and 1e-6 from 200 um at k = 0, once the comparison is made at the centre
+        # l - sigma s^2 of the smoothing kernel (sigma = 12 / T differs between the runs)
+        'shallow': (('matched', 900.0, (('pois', 4), ('skewexp', 2))),)}
 KEYS = ('G0x', 'G0d', 'M2par', 'M2perp', 'M2dpar', 'M2dperp', 'M4x', 'M4d')
 NG = 6; xg, wg = np.polynomial.legendre.leggauss(NG)
 MUO = np.r_[1.0, 0.9 + 0.05 * (xg + 1)]; WMU = 0.05 * wg               # exit along z; Gauss nodes of the cone 0.9
