@@ -1,0 +1,9 @@
+set shallow, N 48, 108 cells, delta-M fraction 2.29e-02, 19 of 174 points (from 0), 27 wavenumbers 0.0000 to 0.0806 /um, orders 4..38
+   3 / 19  1008 s  per k: 2.4 5.5 6.1 6.1 6.6 6.1 6.1 5.8 6.2 6.4 6.4 6.5 9.2 9.7 9.0 13.1 12.6 18.0 22.0 30.4 45.7 57.8 84.8 118.4 138.1 153.7 214.8
+   6 / 19  2056 s
+   9 / 19  3107 s
+   12 / 19  4166 s
+   15 / 19  5211 s
+   18 / 19  6257 s
+   19 / 19  6593 s
+saved results_cte/beam/m_shallow_N48_dz10_k0.08_i0-174_p5of9.npz

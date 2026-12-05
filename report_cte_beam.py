@@ -30,6 +30,7 @@ ap.add_argument('--kext', type=float, default=0.0, help='kmax of an extension of
 ap.add_argument('--wlist', default='960,480,240,120,60')
 ap.add_argument('--out', default='results_cte')
 ap.add_argument('--tag', default='')
+ap.add_argument('--oldbins', action='store_true', help='gate bins (zc - 50, zc + 50] of the MC, centred 2.5 um too deep (as compare_beam2.md was made)')
 a = ap.parse_args()
 import matplotlib
 matplotlib.use('Agg')
@@ -153,7 +154,12 @@ class GMC:
         dZ = Z[:, None] - Z[None, :]; KZ = np.exp(-0.5 * (2 * dZ / s) ** 2 + 12.0 / a.T * 2 * dZ); Gs = KZ @ G; Ggs = np.einsum('ij,gjt->git', KZ, Gg)
         r = {k: [] for k in ('q', 'qs', 'eq', 'q4', 'q4s', 'e4', 'e4s')}
         for zc in ZZ:
-            m = (Z > zc - 50) & (Z <= zc + 50); nrm = lambda x: x[m].sum(0) / x[m].sum(0)[0]
+            # the MC's Z are the centres of its coherence gates (5 um apart), not bin edges: the bin (zc - 50, zc + 50] used until
+            # 6 Dec is centred 2.5 um too deep (--oldbins; <Omega^2> of the MC then 1.2 % too high at 0.5 mm, 0.3 % at 1 mm).
+            # Trapezoid over [zc - 50, zc + 50]
+            dz_ = np.abs(Z - zc); m = np.where(dz_ < 50 - 1e-6, 1.0, np.where(dz_ < 50 + 1e-6, 0.5, 0.0))
+            if a.oldbins: m = ((Z > zc - 50) & (Z <= zc + 50)).astype(float)
+            nrm = lambda x: (m @ x) / (m @ x)[0]
             r['q'].append(fitg(taus, nrm(G), 0.08, 2)[0]); r['qs'].append(fitg(taus, nrm(Gs), 0.08, 2)[0])
             r['eq'].append(np.std([fitg(taus, nrm(x), 0.08, 2)[0] for x in Gg], ddof=1) / math.sqrt(len(Gg)))
             f3 = fitg(taus, nrm(G), 0.5, 4); f3s = fitg(taus, nrm(Gs), 0.5, 4)

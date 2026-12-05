@@ -48,6 +48,7 @@ if __name__ == '__main__':
     ap.add_argument('--nfine', type=int, default=80, help='EHF: lateral grid refinement (EHFfast nfine; its default 10 leaves <Omega^2> 2-12 % high and the kurtosis far off, 80 = 160 to six digits)')
     ap.add_argument('--zlist', default='', help='EHF: only these planes (um; convergence check), no file written')
     ap.add_argument('--out', default='results_cte')
+    ap.add_argument('--oldbins', action='store_true', help='report: gate bins (zc - h, zc + h] of the MC, centred 2.5 um too deep (the earlier steps)')
     a = ap.parse_args()
     os.makedirs(f'{a.out}/shallow', exist_ok=True)
 
@@ -85,16 +86,16 @@ if __name__ == '__main__':
 
         class Run:
             """Solves of the set shallow (as report_cte_beam.Run, for one Bromwich line): wavenumbers of several runs merged."""
-            def __init__(self, sources):
-                p, self.win = pgrid(T, S); fs = [x for g in sources for x in sorted(glob.glob(g))]; assert fs, sources
+            def __init__(self, sources, s=None):
+                p, self.win = pgrid(T, s or S); fs = [x for g in sources for x in sorted(glob.glob(g))]; assert fs, sources
                 d = np.load(fs[0]); self.profs = str(d['groups'][0]).split(':')[1].split(',')
                 self.KK = np.unique(np.concatenate([np.load(f)['KK'] for f in fs])); nk = len(self.KK); have = np.zeros((len(p), nk), bool); self.X = {}
                 for f in fs:
-                    d = np.load(f); ip = d['ip']; ik = np.array([int(np.argmin(abs(self.KK - x))) for x in d['KK']])
+                    d = np.load(f); ip = d['ip']; m = ip < len(p); ik = np.array([int(np.argmin(abs(self.KK - x))) for x in d['KK']])
                     for k in (x for x in d.files if '/' in x):
                         if k not in self.X: self.X[k] = np.zeros((len(p), nk) + d[k].shape[2:], complex)
-                        self.X[k][np.ix_(ip, ik)] = d[k]
-                    have[np.ix_(ip, ik)] = True
+                        self.X[k][np.ix_(ip[m], ik)] = d[k][m]
+                    have[np.ix_(ip[m], ik)] = True
                 assert have.all(), f'{sources}: {have.sum()} of {have.size} points (p, k)'
                 self.cache = {}; self.mk = {}
 
@@ -154,7 +155,12 @@ if __name__ == '__main__':
                     if groups is not None: groups = np.einsum('ij,gjt->git', KZ, groups)
                 r = {k: [] for k in ('q', 'eq', 'k', 'ek', 're', 'rh', 'g')}
                 for zc in ZZ:
-                    m = (Z > zc - HALF) & (Z <= zc + HALF); nrm = lambda x: x[m].sum(0) / x[m].sum(0)[0]; g = nrm(G)
+                    # the MC's Z are the centres of its coherence gates (5 um apart), not bin edges: a bin (zc - h, zc + h] would be
+                    # centred 2.5 um too deep (as in report_cte_beam.GMC before 6 Dec; --oldbins). Trapezoid over [zc - h, zc + h]
+                    dz_ = np.abs(Z - zc); wt = np.where(dz_ < HALF - 1e-6, 1.0, np.where(dz_ < HALF + 1e-6, 0.5, 0.0))
+                    if a.oldbins: wt = ((Z > zc - HALF) & (Z <= zc + HALF)).astype(float)
+                    def nrm(x): y = wt @ x; return y / y[0]
+                    g = nrm(G)
                     f4 = fitg(taus, g, 0.5, 4); r['q'].append(fitg(taus, g, 0.08, 2)[0]); r['k'].append(f4[1] / f4[0] ** 2)
                     r['re'].append(rate(taus, g, math.exp(-1))); r['rh'].append(rate(taus, g, 0.5)); r['g'].append(g)
                     if groups is not None:
@@ -169,11 +175,12 @@ if __name__ == '__main__':
             d = np.load(MCF[pr], allow_pickle=True); Z = d['Z']; m = Z <= 900.0; taus = d['taus']
             MC[pr] = Curves(Z[m], taus, d['G'].real[m], d['Ggroups'].real[:, m]); MCs[pr] = Curves(Z[m], taus, d['G'].real[m], d['Ggroups'].real[:, m], smooth=True)
             e = np.load(f'{a.out}/shallow/ehf_{pr}.npz'); EH[pr] = Curves(e['Z'], e['taus'], e['G'])
-        RUNS = {}
+        RUNS = {}; PAT = {}
         for N, pats in ((32, ['m_shallow_N32_dz10_k0.16_i0-174_p*of*.npz']), (48, ['m_shallow_N48_dz10_k0.08_i0-174_p*of*.npz', 'm_shallow_N48_dz10_k0.16_kf0.081_i0-174_p*of*.npz']),
                         (64, ['m_shallow_N64_dz10_k0.08_i0-174_p*of*.npz', 'm_shallow_N64_dz10_k0.16_kf0.081_i0-174_p*of*.npz'])):
             pats = [f'{a.out}/beam/{x}' for x in pats if glob.glob(f'{a.out}/beam/{x}')]
-            if pats: RUNS[N] = Run(pats)
+            if pats: RUNS[N] = Run(pats); PAT[N] = pats
+        P64 = glob.glob(f'{a.out}/beam/m_shallow_N64_dz10_k0.04_i0-88_p*of*.npz')      # convergence run on the coarser line (s = 100 um), k to 0.04 /um
         NS = sorted(RUNS); NB = NS[-1]; RB = RUNS[NB]
         # the beam's own weight: w^2 = (w_1^2 + w_2^2) / 2 of the mode's radius at the entry (z = 0: 31.7 um) and at the last collision
         # (0 to 0.8 mm: 31.7 to 30.1 um), results_cte/SUMMARY_cte.md, fourth step: 31.5 um for these gates (30.9 to 31.7)
@@ -229,6 +236,14 @@ if __name__ == '__main__':
             for kc in (0.0403, 0.0806):
                 if kc < R32.KK[-1] * 0.99: say(row(f'N = {NS[0]}, w = {w:g} um: k to {kc:.3f} / to {R32.KK[-1]:.3f} - 1', R32.gate('pois', w, kcut=kc) / full - 1, '+.1e'))
         say(row(f'N = {NS[0]}, w = {WB:g} um: without the noise floor / with - 1', R32.gate('pois', WB, floor=False) / R32.gate('pois', WB) - 1, '+.1e'))
+        if P64:
+            RC = {N: Run(PAT[N], s=100.0) for N in NS}; RC[64] = Run([f'{a.out}/beam/m_shallow_N64_dz10_k0.04_i0-88_p*of*.npz'], s=100.0); kc = RC[64].KK[-1]
+            say(); say(f'Ordinates, on the coarser Bromwich line (smoothing 100 um) and the wavenumbers to {kc:.3f} /um that the N = 64 run has (for w = {WB:g} um that range is too '
+                       'short for the value itself at the gates above 0.4 mm; the difference between the N on the same wavenumbers is what is shown):'); say()
+            for x in head('change'): say(x)
+            for w in (60.0, WB):
+                for N in NS: say(row(f'N = {N} / 64 - 1, w = {w:g} um', RC[N].gate('pois', w, kcut=kc) / RC[64].gate('pois', w, kcut=kc) - 1, '+.1e'))
+            for N in NS: say(row(f'N = {N} / 64 - 1, k = 0', RC[N].gate('pois', math.inf) / RC[64].gate('pois', math.inf) - 1, '+.1e'))
         open(f'{a.out}/compare_shallow.md', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
 
         CL = ('#666666', '#1b64be', '#f47230', '#2a9d5c', '#8a4fbf', '#c8a400')
