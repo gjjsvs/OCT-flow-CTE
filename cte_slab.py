@@ -168,10 +168,10 @@ class SlabCTE:
         return Modes(lam[:, :N], -lam[:, N:], V, np.linalg.inv(V))
 
     # ------------------------------------------------------------------ boundary conditions
-    def _close(self, sy, yd, yu):
+    def _hom(self, sy, yd, yu):
         """Add the homogeneous solution: no diffuse light entering at the top; at z = D none entering from below
         ('matched') or no modes growing downwards ('static'). yd, yu: particular mode amplitudes (B, N, nz + 1),
-        yd zero at z = 0 and yu zero at z = D (matched) or decaying (static). Returns f at the nodes and yd at D."""
+        yd zero at z = 0 and yu zero at z = D (matched) or decaying (static). Returns the mode amplitudes."""
         N = self.N; V = sy.V
         Vdd, Vdu, Vud, Vuu = V[:, :N, :N], V[:, :N, N:], V[:, N:, :N], V[:, N:, N:]
         if self.bottom == 'static':
@@ -185,7 +185,12 @@ class SlabCTE:
             ab = np.linalg.solve(M, rhs)[:, :, 0]
             yd = yd + ab[:, :N, None] * np.exp(-sy.ld[:, :, None] * self.z[None, None, :])
             yu = yu + ab[:, N:, None] * np.exp(-sy.ku[:, :, None] * (self.D - self.z)[None, None, :])
-        return V @ np.concatenate([yd, yu], 1), yd[:, :, -1]
+        return yd, yu
+
+    def _close(self, sy, yd, yu):
+        """_hom, then the field: returns f at the nodes and yd at D."""
+        yd, yu = self._hom(sy, yd, yu)
+        return sy.V @ np.concatenate([yd, yu], 1), yd[:, :, -1]
 
     # ------------------------------------------------------------------ sources
     def _cellw(self, rate, C):
@@ -195,8 +200,12 @@ class SlabCTE:
 
     def solve_grid(self, sy, q):
         """Source q (B, 2N, nz + 1) per unit depth at the nodes (zero below D)."""
+        return self._close(sy, *self.amps_grid(sy, sy.Vinv @ (q / self.mu[None, :, None])))
+
+    def amps_grid(self, sy, r):
+        """Particular mode amplitudes yd, yu (before _hom) of the source r = Vinv (q / mu) (B, 2N, nz + 1)."""
         N, nz, h = self.N, self.nz, self.h
-        r = sy.Vinv @ (q / self.mu[None, :, None]); rd, ru = r[:, :N], r[:, N:]
+        rd, ru = r[:, :N], r[:, N:]
         yd = np.zeros_like(rd); yu = np.zeros_like(ru)
         if sy.cw is None:
             sy.cw = (self._cellw(sy.ld, self.Cd), np.exp(-sy.ld[:, :, None] * h[None, None, :]),
@@ -208,7 +217,7 @@ class SlabCTE:
         su = (wu * ru[:, :, self.sidx]).sum(-1)
         for n in range(nz - 1, -1, -1):
             yu[:, :, n] = eu[:, :, n] * yu[:, :, n + 1] - su[:, :, n]
-        return self._close(sy, yd, yu)
+        return yd, yu
 
     def solve_exp(self, sy, qv, k):
         """Source Sum_j qv[.., j] exp(-k[.., j] z), qv (B, 2N, J), k (B, J), Re k > 0; exact in z. In the static

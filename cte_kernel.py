@@ -1,0 +1,170 @@
+"""Kernel of the second moment of the correlation transfer in a basis of the shear rate (CPU; Claude, 6 Dec 2026).
+Models doc section 12b; follows cte_beam.py (BeamCTE.kernel_basis) and run_cte_beam.py.
+
+<Omega^2> of a gate is a quadratic form in the shear rate v'(z) = dv/dz (a uniform velocity gives no Doppler frequency
+with a plane wave in and exit along z). With v'(z) = Sum_l s_l H_l(z),
+    G0(Z_g) <Omega^2>(Z_g) = s^T K(Z_g) s,
+K independent of the profile: one set of transport solves serves every profile, and the inversion needs no solves.
+
+Basis H_l: clamped cubic B-splines on 0..D = 2 mm with the interior knots KNOTS (50 um apart at the walls, 100 um in
+between; 25 functions). Smooth functions keep the cubic rules of the z grid accurate (hat functions would put kinks
+inside the cells). Polynomial profiles to degree 4 in z are in the span exactly; `shear_coef` projects any other.
+The thin slab of the shallow gates (run_cte_beam's set shallow, 900 um) uses the same functions on its nodes; those
+that vanish above 900 um get zero rows.
+
+Stages
+  solve   BeamCTE.kernel_basis on the Bromwich line and the wavenumbers, as run_cte_beam.py
+          -> results_cte/kernel/k_<set>_N<N>_dz<dz>_k<kmax>_i<pmin>-<pmax>[_p<i>of<n>].npz (.partial restart)
+  gates   path-length inversion, lateral weight, gate bins -> results_cte/kernel/gates_<set>_N<N>_w<w>.npz
+          (Z, G0 (ng,), K (ng, nh, nh) symmetric, per backdrop)
+Usage: python cte_kernel.py --stage solve --set shallow --N 48 --kmax 0.16 --T 8000 --s 50 --part 0/9
+       python cte_kernel.py --stage gates --set shallow --N 48
+"""
+import os, sys, glob, math, argparse, time
+sys.path.insert(0, os.getcwd())
+import numpy as np
+
+DCH = 2000.0
+KNOTS = np.r_[50.0, 100.0, np.arange(200.0, 1801.0, 100.0), 1900.0, 1950.0]      # interior knots of the shear-rate basis (um)
+WBEAM = 31.5        # the beam's own lateral weight (um): w^2 = (w_1^2 + w_2^2) / 2 of the mode radius at entry and last collision
+SETS = {'shallow': (('matched', 900.0),), 'deep': (('matched', 2000.0), ('static', 2000.0))}
+
+
+def bspl(x, knots_inner, lo, hi, deriv=0):
+    """Clamped cubic B-spline basis on [lo, hi] at x, its derivative (deriv=1) or its integral from lo (deriv=-1):
+    (nbasis, len(x))."""
+    from scipy.interpolate import BSpline
+    t = np.r_[[lo] * 4, knots_inner, [hi] * 4]; n = len(t) - 4; x = np.clip(np.asarray(x, float), lo, hi)
+    out = np.empty((n, len(x)))
+    for i in range(n):
+        c = np.zeros(n); c[i] = 1.0; sp = BSpline(t, c, 3, extrapolate=False)
+        out[i] = np.nan_to_num((sp.antiderivative() if deriv < 0 else sp.derivative(deriv) if deriv else sp)(x))
+    return out
+
+
+def shear_basis(z):
+    """H_l(z), (nh, len(z)); zero outside 0..DCH."""
+    z = np.asarray(z, float); H = bspl(z, KNOTS, 0.0, DCH)
+    return H * ((z >= 0) & (z <= DCH))[None, :]
+
+
+def shear_coef(vp, nfine=8001):
+    """Coefficients s of the shear rate vp (a function of z, or values on linspace(0, DCH, nfine)) in the basis, by least
+    squares; returns s and the largest error of the projection relative to max |v'|."""
+    z = np.linspace(0.0, DCH, nfine); y = vp(z) if callable(vp) else np.asarray(vp, float)
+    H = shear_basis(z).T; s = np.linalg.lstsq(H, y, rcond=None)[0]
+    return s, float(np.abs(H @ s - y).max() / np.abs(y).max())
+
+
+def quad(K, s):
+    """s^T K s over the last two axes of K."""
+    return np.einsum('...kl,k,l->...', K, s, s)
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--stage', default='solve')
+    ap.add_argument('--set', default='shallow')
+    ap.add_argument('--N', type=int, default=32)
+    ap.add_argument('--dz', type=float, default=10.0)
+    ap.add_argument('--T', type=float, default=0.0, help='Bromwich period (um); default 8000 (shallow), 32000 (deep)')
+    ap.add_argument('--s', type=float, default=0.0, help='smoothing in path length (um rms); default 50 (shallow), 200 (deep)')
+    ap.add_argument('--pmin', type=int, default=0)
+    ap.add_argument('--kmax', type=float, default=0.0, help='default 0.16 (shallow), 0.08 (deep)')
+    ap.add_argument('--batch', type=int, default=3)
+    ap.add_argument('--part', default='0/1')
+    ap.add_argument('--w', type=float, default=WBEAM)
+    ap.add_argument('--floor', type=float, default=1e-4, help='gates: noise floor of the wavenumber integral, relative to k = 0 (other values: file name with _f<floor>)')
+    ap.add_argument('--out', default='results_cte')
+    ap.add_argument('--npts', type=int, default=0, help='stop after this many points (timing)')
+    a = ap.parse_args()
+    os.makedirs(f'{a.out}/kernel', exist_ok=True)
+    shallow = a.set == 'shallow'
+    T = a.T or (8000.0 if shallow else 32000.0); S = a.s or (50.0 if shallow else 200.0); kmax = a.kmax or (0.16 if shallow else 0.08)
+    from cte_slab import pgrid
+    from run_cte_beam import kgrid, Mk, gname, MUS
+    p, win = pgrid(T, S); KK = kgrid(kmax); groups = SETS[a.set]
+    base = f'{a.out}/kernel/k_{a.set}_N{a.N}_dz{a.dz:g}_k{kmax:g}'
+
+    if a.stage == 'solve':
+        from phasefn import GK, _TH
+        from cte_slab import SlabCTE, legendre_moments
+        from cte_beam import BeamCTE, fresh
+        i0, npart = (int(x) for x in a.part.split('/'))
+        pdf = GK.matched(0.49, 0.96).pdf(_TH); gl = legendre_moments(pdf, 2 * a.N + 2)
+        SL = [SlabCTE(MUS, gl, N=a.N, D=g[1], dz=a.dz, bottom=g[0]) for g in groups]; HB = [shear_basis(S_.z) for S_ in SL]
+        sel = np.arange(a.pmin, len(p))[i0::npart]; t0 = time.time(); done = 0; acc = {}; BM = {}
+        f = base + f'_i{a.pmin}-{len(p)}' + (f'_p{i0}of{npart}' if npart > 1 else '') + '.npz'; fpart = f[:-4] + '.partial'
+        print(f'kernel, set {a.set}, N {a.N}, {SL[0].nz} cells, {len(HB[0])} basis functions, {len(sel)} of {len(p)} points (from {a.pmin}), '
+              f'{len(KK)} wavenumbers to {KK[-1]:.4f} /um, orders {Mk(KK[0])}..{Mk(KK[-1])}', flush=True)
+        if os.path.exists(fpart):
+            with open(fpart, 'rb') as fh:
+                d = np.load(fh); ok = float(d['T']) == T and np.array_equal(d['sel'], sel) and len(d['KK']) == len(KK)
+                if ok: acc = {k: [d[k]] for k in d.files if '/' in k}; done = int(d['done'])
+            print(f'   continuing after {done} points' if ok else '   partial file of another grid: ignored', flush=True)
+        for b0 in range(done, len(sel), a.batch):
+            pb = p[sel[b0:b0 + a.batch]]; row = {}; tk = []
+            for kq in KK:
+                t1 = time.time(); M = Mk(kq)
+                if M not in BM: BM[M] = [BeamCTE(S_, M) for S_ in SL]
+                sE, sO = BM[M][0].modes(pb, kq, 'e'), BM[M][0].modes(pb, kq, 'o')
+                for ig, g in enumerate(groups):
+                    o = BM[M][ig].kernel_basis(pb, kq, HB[ig], pdf=pdf, modes=(sE, sO) if ig == 0 else (fresh(sE), fresh(sO)))
+                    Kx = 0.5 * (o['Kpar'] + o['Kperp']); Kx = 0.5 * (Kx + Kx.transpose(0, 2, 1))       # mean over the direction of k, symmetrised
+                    row.setdefault(f'{gname(g)}/G0d', []).append(o['G0d']); row.setdefault(f'{gname(g)}/K', []).append(Kx)
+                tk.append(time.time() - t1)
+            for k, v in row.items(): acc.setdefault(k, []).append(np.stack(v, 1))          # (B, nk, ..)
+            nd = min(b0 + a.batch, len(sel))
+            with open(fpart, 'wb') as fh:
+                np.savez(fh, T=T, sel=sel, KK=KK, done=nd, **{k: np.concatenate(v) for k, v in acc.items()})
+            print(f'   {nd} / {len(sel)}  {time.time() - t0:.0f} s' + ('  per k: ' + ' '.join(f'{x:.1f}' for x in tk) if b0 == done else ''), flush=True)
+            if a.npts and nd >= a.npts: sys.exit()
+        np.savez(f, ip=sel, T=T, KK=KK, N=a.N, dz=a.dz, knots=KNOTS, groups=np.array([gname(g) for g in groups]),
+                 **{k: np.concatenate(v) for k, v in acc.items()})
+        if os.path.exists(fpart): os.remove(fpart)
+        print('saved', f, flush=True)
+
+    if a.stage == 'gates':
+        from cte_beam import lateral_weight
+        from run_cte_beam import vprime
+        NF = 16384 if T <= 8000.0 else 65536; FLOOR = a.floor; LL = np.arange(NF) * T / NF
+        if shallow: ZZ = np.arange(100.0, 751.0, 50.0); HALF = 25.0
+        else: ZZ = np.arange(900.0, 5901.0, 2 * S / 2); HALF = S / 2          # bins of the smoothing's rms width in depth, twice over
+        lmax = 2 * (ZZ[-1] + HALF) + 1.0; KEEP = LL <= lmax; l = LL[KEEP]
+        fs = sorted(glob.glob(base + '_i*.npz')); assert fs, base
+        KKa = np.unique(np.concatenate([np.load(f)['KK'] for f in fs])); nk = len(KKa); have = np.zeros((len(p), nk), bool); X = {}
+        for f in fs:
+            d = np.load(f); ip = d['ip']; m = ip < len(p); ik = np.array([int(np.argmin(abs(KKa - x))) for x in d['KK']])
+            assert float(d['T']) == T and np.array_equal(d['knots'], KNOTS)
+            for k in (x for x in d.files if '/' in x):
+                if k not in X: X[k] = np.zeros((len(p), nk) + d[k].shape[2:], complex)
+                X[k][np.ix_(ip[m], ik)] = d[k][m]
+            have[np.ix_(ip[m], ik)] = True
+        assert have.all(), f'{have.sum()} of {have.size} points (p, k)'
+        bins = [(l > 2 * (zc - HALF)) & (l <= 2 * (zc + HALF)) for zc in ZZ]
+
+        def path(Xk):
+            """F(l) on the kept path lengths from the values on the Bromwich line (first axis), as cte_slab.to_path."""
+            Y = np.zeros((NF // 2 + 1,) + Xk.shape[1:], complex); Y[:Xk.shape[0]] = Xk * win.reshape((-1,) + (1,) * (Xk.ndim - 1))
+            F = NF / T * np.fft.irfft(Y, n=NF, axis=0)
+            return (F * np.exp(12.0 / T * LL).reshape((-1,) + (1,) * (Xk.ndim - 1)))[KEEP]
+
+        sp, _ = shear_coef(lambda z: vprime(z, 'pois')); out = {}
+        for g in groups:
+            gn = gname(g); G0 = path(X[f'{gn}/G0d']); Kx = X[f'{gn}/K']; nh = Kx.shape[-1]
+            M2 = path(quad(Kx, sp))                                    # Poiseuille, for the noise floor (as report_cte_beam / compare_cte_shallow)
+            big = (np.abs(G0) > FLOOR * np.abs(G0[:, :1])) | (np.abs(M2) > FLOOR * np.abs(M2[:, :1]))
+            low = ~big; low2 = low & np.c_[low[:, 1:], np.ones(len(l), bool)]
+            first = np.where(low2.any(1), np.argmax(low2, axis=1), nk); mask = (np.arange(nk)[None, :] < first[:, None]).astype(float)
+            binned = lambda F: np.stack([(F * mask)[b].mean(0) for b in bins])      # (ng, nk): the weight integral is linear, so the bins can be taken first
+            Gb = lateral_weight(KKa, binned(G0).T, a.w)[0]; Kb = np.zeros((len(ZZ), nh, nh))
+            for i in range(nh):
+                Fi = path(Kx[:, :, i, i:])                             # (L, nk, nh - i)
+                for j in range(i, nh):
+                    Kb[:, i, j] = Kb[:, j, i] = lateral_weight(KKa, binned(Fi[:, :, j - i]).T, a.w)[0]
+            out[f'{gn}/G0'] = Gb; out[f'{gn}/K'] = Kb
+            q = quad(Kb, sp) / Gb
+            print(f'{gn}: <Omega^2> of Poiseuille per gate (1/s^2): ' + ' '.join(f'{z:g}: {x:.4e}' for z, x in zip(ZZ[::max(1, len(ZZ) // 8)], q[::max(1, len(ZZ) // 8)])), flush=True)
+        fo = f'{a.out}/kernel/gates_{a.set}_N{a.N}_w{a.w:g}' + (f'_f{a.floor:g}' if a.floor != 1e-4 else '') + '.npz'
+        np.savez(fo, Z=ZZ, half=HALF, T=T, S=S, w=a.w, N=a.N, kmax=KKa[-1], knots=KNOTS, groups=np.array([gname(g) for g in groups]), **out)
+        print('saved', fo, flush=True)

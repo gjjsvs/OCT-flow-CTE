@@ -71,8 +71,8 @@ def fresh(sy):
 
 class _Stack(SlabCTE):
     """SlabCTE on the stacked ordinates; boundary conditions with the half-size blocks V = [[P, Q], [Q, P]]."""
-    def _close(self, sy, yd, yu):
-        if getattr(sy, 'P', None) is None: return SlabCTE._close(self, sy, yd, yu)
+    def _hom(self, sy, yd, yu):
+        if getattr(sy, 'P', None) is None: return SlabCTE._hom(self, sy, yd, yu)
         P, Q = sy.P, sy.Q
         if getattr(sy, 'bc', None) is None:
             if self.bottom == 'static': sy.bc = (np.linalg.inv(P),)
@@ -87,6 +87,11 @@ class _Stack(SlabCTE):
             sp = (sy.bc[0] @ (r1 + r2))[:, :, 0]; sm = (sy.bc[1] @ (r1 - r2))[:, :, 0]
             yd = yd + (0.5 * (sp + sm))[:, :, None] * np.exp(-sy.ld[:, :, None] * self.z[None, None, :])
             yu = yu + (0.5 * (sp - sm))[:, :, None] * np.exp(-sy.ku[:, :, None] * (self.D - self.z)[None, None, :])
+        return yd, yu
+
+    def _close(self, sy, yd, yu):
+        if getattr(sy, 'P', None) is None: return SlabCTE._close(self, sy, yd, yu)
+        P, Q = sy.P, sy.Q; yd, yu = self._hom(sy, yd, yu)
         f = np.concatenate([P @ yd + Q @ yu, Q @ yd + P @ yu], 1)
         return f, yd[:, :, -1]
 
@@ -236,6 +241,49 @@ class BeamCTE:
             for k, x in row.items(): acc.setdefault(k, []).append(x)
         for k, x in acc.items(): out[k] = x[0] if single else np.stack(x)
         if fields: out['F0'] = F0
+        return out
+
+    def kernel_basis(self, p, kq, HB, k0=K0, pdf=None, modes=None):
+        """Kernel of the second moment for exit along z in a basis of the shear rate, v'(z) = Sum_l s_l HB_l(z) (HB
+        (nh, nz + 1) at the nodes of base.z; smooth functions, e.g. cubic B-splines): M2dpar = s^T Kpar s, M2dperp =
+        s^T Kperp s (as `moments` with muo = 1; their mean is the mean over the direction of k). Returns G0d (B,) (exit
+        along z, single scattering included) and Kpar, Kperp (B, nh, nh), not symmetrised.
+
+        Adjoint field. With L = diag(n_m w_i) (n_0 = 2, n_m = 1: the norm of cos(m phi') times the ordinate weight) the
+        stacked operator X obeys X^T = L X L^-1, and the reflection J (mu -> -mu) leaves X unchanged, so the detected
+        fraction psi of light in flight (G^T d, d the detection along z: mu_s p(. -> -z) exp(-c z) in the order 0) is
+        psi = L J G [J L^-1 d]: a forward solve with a beam-like source. Then
+            M2_kl = 2 Int dz (-K0 HB_k) psi^T a C F1_l,     F1_l = G [(-K0 HB_l) a C F0],
+        C the multiplication by cos(phi') (flow along k, even sector) or by sin(phi') (flow across k, through the odd
+        sector). HB_l is a scalar function of z, so Vinv (a C F0 / mu) and V^T (C^T a psi) are formed once and each
+        basis function costs a recursion over the cells in the mode amplitudes only: the cost does not grow with nh
+        beyond a few matrix products. The z integral of the pairing is the cubic rule of the grid (zint): the kernel
+        differs from `moments` by the quadrature, not by rounding (test_cte_kernel.py)."""
+        b = self.b; p = np.atleast_1d(np.asarray(p, complex)); c = b.mus + p; B = len(p); N0 = b.N
+        HB = np.asarray(HB, float); nh = len(HB); nz1 = len(b.z); muo = np.array([1.0])
+        bigE, msE = self.sec['e']; bigO, msO = self.sec['o']; nE, nO = len(msE), len(msO)
+        sE, sO = modes if modes is not None else (self.modes(p, kq, 'e'), self.modes(p, kq, 'o'))
+        qb = np.zeros((B, 2 * bigE.N, 1), complex); qb[:, self.ix(0, nE), 0] = b.mus * b.beam()
+        F0, y0 = bigE.solve_exp(sE, qb, c[:, None])
+        G0d = self._detect(sE, F0, y0, c, muo, pdf, beam=True)[1][:, 0]
+        qa = np.zeros((B, 2 * bigE.N, 1), complex); qa[:, self.ix(0, nE), 0] = (b.mus * b.rows_dir(muo, pdf)[0] / b.wt)[b.flip]
+        Phi, _ = bigE.solve_exp(sE, qa, c[:, None])
+        nrm = np.r_[1.0, 0.5 * np.ones(self.M)]                       # n_m / n_0
+        psi = Phi.reshape(B, 2, nE, N0, nz1)[:, ::-1] * nrm[None, None, :, None, None] * b.wp[None, None, None, :, None]
+        a4 = b.a.reshape(2, 1, N0, 1)[None]                           # (1, 2, 1, N0, 1)
+        out = {}
+        for key, big, sy, Cin, Cout in (('Kpar', bigE, sE, self.Cc, self.Cc), ('Kperp', bigO, sO, self.Sce, self.Ssc)):
+            Nb = big.N
+            R = sy.Vinv @ ((self.cmul(F0, Cin) * a4).reshape(B, 2 * Nb, nz1) / big.mu[None, :, None])   # source of F1 per unit (-K0 HB)
+            Tv = (np.einsum('ab,xhajz->xhbjz', Cout, psi) * a4).reshape(B, 2 * Nb, nz1)                # psi^T a C on the order of F1
+            W = np.swapaxes(sy.V, 1, 2) @ Tv                           # on the mode amplitudes (B, 2 Nb, nz + 1)
+            K = np.zeros((B, nh, nh), complex)
+            for l in np.nonzero(np.abs(HB).max(1) > 0)[0]:               # functions that vanish on this slab: zero columns
+                yd, yu = big._hom(sy, *big.amps_grid(sy, (-k0 * HB[l])[None, None, :] * R))
+                g = (W[:, :Nb] * yd).sum(1) + (W[:, Nb:] * yu).sum(1)                                   # (B, nz + 1)
+                K[:, :, l] = -2 * k0 * b.zint(HB[None, :, :] * g[:, None, :])
+            out[key] = K
+        out['G0d'] = G0d
         return out
 
 
