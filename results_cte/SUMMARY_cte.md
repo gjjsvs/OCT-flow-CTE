@@ -518,15 +518,180 @@ the fourth moment for two: 165 s of one core per Laplace point (3.4 h with nine 
 3.7 h, N = 64 to 0.02 /um about 3 h, k from 0.04 to 0.08 /um 55 minutes (174 points) and 1.5 h (519 points),
 the 519 extra points to 0.04 /um 3.1 h. The solves, not the eigen-decomposition, now dominate.
 
+## Fifth step (5-6 Dec 2026, CPU): the shallow gates, the plain EHF against the CTE
+
+Gijs (5 Dec): explore both routes to the shallow gates and compare, as alternatives for the inversion: (a) the EHF
+above about 0.4-0.5 mm joined to the CTE below, (b) the CTE pushed up. Files: `compare_cte_shallow.py` (stages ehf,
+report) -> `compare_shallow.md` / `.png`; `run_cte_beam.py --set shallow`; `test_cte_shallow.py`; EHF curves in
+`shallow/ehf_<profile>.npz`. Profiles: Poiseuille and skewexp (steep at the near wall), matched backdrop (the
+backdrop does not enter above 0.9 mm).
+
+### A correction first: the gate bins of the MC were 2.5 um too deep (my error, all earlier steps of this branch)
+
+The Z of the gated MC files are the centres of its coherence gates, 5 um apart (mc_gated.py: G(Z_p) is the fine
+histogram under the Gaussian gate centred at Z_p). The bins `(Z > zc - h) & (Z <= zc + h)` of compare_cte_gate.py,
+compare_cte_beam.py and report_cte_beam.py hold the gates zc - h + 5 .. zc + h and are centred at zc + 2.5 um, while
+the CTE's bins in path length are centred at zc. Where <Omega^2> rises steeply with depth the MC then came out too
+high by its logarithmic slope times 2.5 um / Z_g: 6 % at 100 um, 3 % at 200 um, 1.2 % at 0.5 mm, 0.3 % at 1 mm,
+below 0.1 % from 2 mm. Now a trapezoid over [zc - h, zc + h] (`--oldbins` in report_cte_beam.py reproduces
+compare_beam2.md exactly; that file is kept as the fourth step cites it). The corrected tables of the fourth step are
+in `compare_beam2_centred.md` / `.png`. What changes there:
+
+- Band means of CTE along z / gated MC at w = 60 um (0.5-0.7 | 0.7-1 | 1-2 | 2-4 | 4-6 mm), Poiseuille matched:
+  1.051 1.002 0.999 0.994 0.998 (was 1.036 0.997 0.998 0.994 0.998); the other profiles and backdrops move alike
+  (+0.007 to +0.015 in the first band, +0.002 to +0.005 in the second, +0.001 to +0.002 in the third).
+- The statements of the fourth step stand (within about 1 % from 0.7 mm at w = 60-120 um; the weight matters above
+  0.5 mm depth), but the numbers for w = 30 um at the shallow gates do not: "2-3 % low at 0.3-0.4 mm, 7-13 % low at
+  0.1-0.2 mm" was mostly the bin offset (1.5-6 % there) and the rest the radius (30 against 31.5 um, below) and N.
+- The EHF / MC and MC / MC comparisons are not affected (same bins on both sides). The kernel/EHF thread compares
+  model C and the MC at single gates, not bins (checked by that session, 6 Dec).
+
+### Set-up of the CTE for the shallow gates
+
+- Thin slab: a path of length l goes no deeper than l / 2, so the first 900 um of the channel (light lost below)
+  give the gates above 0.8 mm exactly for either backdrop, with the Bromwich period T = 8000 um: 174 points at 50 um
+  smoothing instead of 693, 108 cells instead of about 220. Check (`test_cte_shallow.py`, k = 0): equal to the
+  committed 2 mm / T = 32000 run to 1e-5 at 100 um and 1e-6 from 200 um in <Omega^2>, once compared at the centre
+  l - sigma s^2 of the smoothing kernel (sigma = 12 / T differs between the runs; compared at the same nominal l
+  the runs seem to differ by 3 % at 100 um). The MC is smoothed with the same tilt, so the comparisons with it
+  already allowed for this.
+- The beam's own weight at these depths is w = 31.5 um, not 30: w^2 = (w_1^2 + w_2^2) / 2 of the mode's radius at
+  the entry (z = 0: 31.7 um) and at the last collision (0 to 0.8 mm: 31.7 to 30.1 um). Fixed before the comparison
+  below was looked at with centred bins; 30 -> 31.5 um changes <Omega^2> by 3.9 % at 100 um, 2 % at 200 um, 0.7 %
+  at 300 um, 0.1 % at 400 um.
+- Runs (nine single-threaded processes): N = 32, k to 0.16 /um, 82 min; N = 48, k to 0.08, 115 min, and its
+  extension to 0.16, 92 min; N = 64, k to 0.04 on the 100 um line (88 points), 53 min, for convergence only.
+  My estimate of "about a day of CPU" for this route was far too high (the thin slab, and N^3 scaling that does
+  not hold: N = 48 costs 2.5 times N = 32, not 3.4).
+
+### Results (compare_shallow.md; gate bins of 50 um; CTE: N = 48, k to 0.16 /um, MC smoothed alike)
+
+Second moment <Omega^2>, ratio to the gated MC (MC error 0.03-0.13 %; skewexp 0.06-0.34 %):
+
+| Z_g (um) | 100 | 150 | 200 | 250 | 300 | 350 | 400 | 500 | 600 | 700 | 800 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| plain EHF, Poiseuille | 1.282 | 1.303 | 1.352 | 1.418 | 1.498 | 1.586 | 1.682 | 1.889 | 2.079 | 2.250 | 2.365 |
+| plain EHF, skewexp | 1.239 | 1.231 | 1.236 | 1.238 | 1.236 | 1.221 | 1.191 | 1.096 | 0.972 | 0.869 | 0.836 |
+| CTE w = 31.5 um, Poiseuille | 0.988 | 1.000 | 1.002 | 1.004 | 1.004 | 1.003 | 1.001 | 1.001 | 0.997 | 1.001 | 0.996 |
+| CTE w = 31.5 um, skewexp | 0.988 | 1.000 | 1.003 | 1.004 | 1.005 | 1.006 | 1.006 | 1.007 | 1.005 | 1.013 | 1.010 |
+| CTE w = 30 um, Poiseuille | 0.951 | 0.970 | 0.982 | 0.992 | 0.997 | 1.000 | 1.000 | 1.001 | 0.997 | 1.001 | 0.996 |
+| CTE w = 40 um, Poiseuille | 1.184 | 1.159 | 1.113 | 1.071 | 1.041 | 1.022 | 1.011 | 1.003 | 0.998 | 1.001 | 0.996 |
+| CTE w = 60 um, Poiseuille | 1.548 | 1.472 | 1.339 | 1.217 | 1.127 | 1.069 | 1.035 | 1.009 | 0.998 | 1.000 | 0.995 |
+
+Kurtosis, Poiseuille: gated MC smoothed alike 7.28 6.05 5.36 4.75 4.23 3.82 3.51 3.14 2.94 2.84 2.80; CTE w = 31.5 um
+7.48 6.12 5.38 4.75 4.22 3.81 3.51 3.14 2.94 2.83 2.80; plain EHF 8.43 7.82 8.01 7.12 6.64 6.16 5.72 5.06 4.62 4.37
+4.19 (MC as it is: 5.77 5.23 4.84 4.41 4.01 3.67 3.41 3.10 2.92 2.83 2.79).
+
+1/e rate of g, ratio to the gated MC, and the largest |g_model - g_MC| over the lags with g > 0.05 (MC noise of g per
+gate bin 2e-4 to 7e-4):
+
+| Z_g (um) | 100 | 150 | 200 | 250 | 300 | 350 | 400 | 500 | 600 | 700 | 800 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| rate, plain EHF, Poiseuille | 1.012 | 1.033 | 1.041 | 1.046 | 1.060 | 1.082 | 1.101 | 1.173 | 1.251 | 1.311 | 1.359 |
+| rate, plain EHF, skewexp | 1.009 | 1.027 | 1.029 | 1.023 | 1.019 | 1.011 | 1.002 | 0.966 | 0.914 | 0.881 | 0.912 |
+| rate, CTE + gamma mixture, Poiseuille | 0.951 | 0.966 | 0.997 | 1.024 | 1.035 | 1.032 | 1.018 | 1.012 | 1.004 | 1.005 | 0.995 |
+| rate, CTE + Pade, Poiseuille | 0.727 | 0.887 | 0.957 | 1.004 | 1.026 | 1.029 | 1.016 | 1.012 | 1.004 | 1.005 | 0.995 |
+| rate, gamma mixture on the MC's own moments, Poiseuille | 0.977 | 0.972 | 0.998 | 1.022 | 1.033 | 1.030 | 1.017 | 1.011 | 1.005 | 1.004 | 0.997 |
+| rate, gamma mixture on the MC's own moments, skewexp | 0.988 | 0.952 | 0.963 | 0.980 | 0.998 | 1.004 | 1.011 | 1.018 | 1.018 | 1.017 | 1.014 |
+| max dg, plain EHF, Poiseuille | 0.026 | 0.030 | 0.035 | 0.044 | 0.055 | 0.072 | 0.086 | 0.130 | 0.161 | 0.198 | 0.221 |
+| max dg, plain EHF, skewexp | 0.021 | 0.023 | 0.022 | 0.021 | 0.021 | 0.019 | 0.017 | 0.020 | 0.046 | 0.066 | 0.053 |
+| max dg, CTE + gamma mixture, Poiseuille | 0.023 | 0.034 | 0.023 | 0.012 | 0.025 | 0.033 | 0.031 | 0.019 | 0.015 | 0.004 | 0.002 |
+| max dg, gamma mixture on the MC's own moments, skewexp | 0.006 | 0.042 | 0.050 | 0.035 | 0.025 | 0.017 | 0.008 | 0.006 | 0.008 | 0.010 | 0.008 |
+
+Closures of g from the second moment and the kurtosis, y = tau^2 <Omega^2> / 2: Pade exp(-y / (1 + kappa y)),
+kappa = (kurtosis - 3) / 6 (kernel_analyse.pade; plateau exp(-1 / kappa) at long lags), and the gamma mixture
+(1 + c y)^(-1 / c), c = (kurtosis - 3) / 3: Gaussian phase statistics per path with a gamma-distributed variance
+over the paths; same tau^4 term, no plateau; for a kurtosis below 3 the Pade form is kept. The CTE with closure was
+made for Poiseuille only (the fourth moment was solved for that profile); for skewexp the closure is tested on the
+MC's own moments.
+
+Convergence of the CTE (<Omega^2> per gate, Poiseuille):
+- Ordinates: N = 32 / 48 - 1 at w = 31.5 um, k to 0.16: -1.6 % at 100 um, +0.3 % at 150 um, +0.2 % at 200 um, below
+  0.1 % from 250 um. N = 48 / 64 - 1 (100 um line, k to 0.04, which mixes more of the shallowest paths into each
+  gate than the 50 um line): -1.2 % at 100 um, -0.4 % at 150 um, -0.07 % at 200 um, below 1e-4 from 250 to 400 um.
+- Wavenumbers, w = 31.5 um: stopping at 0.081 instead of 0.161 /um changes 100-250 um by 0.5-1.5 %, 300 um by
+  0.25 %, from 350 um by less than 0.1 %; stopping at 0.040: 2-15 % to 400 um. The step before, 0.04 -> 0.08, was
+  about eight times larger, so the remainder beyond 0.16 /um is estimated at 0.2 % at 150-200 um (not run).
+  For w = 20 um the range to 0.16 is not enough above 0.3 mm depth (2-9 % from the last doubling at 150-300 um).
+- Noise floor of the report: no effect above 0.25 mm depth, at most 1.3e-3 below.
+
+EHF checks:
+- Lateral grid of EHFfast: its default nfine = 10 leaves the fitted <Omega^2> 2-12 % high (200 um: 4.61e6 against
+  4.13e6 /s^2) and the kurtosis far off (19.5 against 7.7 at 200 um); nfine = 80 and 160 agree to six digits, and 20
+  or 30 Gaussians in the kernel mixture to 3e-4. On g itself the default's error is at most 1.1e-3 (at g about
+  0.97-0.98) and 0.1 % in the half-decay lag, so fits of whole curves made with it are hardly affected. All EHF
+  numbers here are with nfine = 80.
+- Where the EHF's excess comes from: the kernel b(rho) holds the whole forward hemisphere of the phase function,
+  treated as small-angle scattering. With the kernel cut at an angle theta_c (light beyond it lost), <Omega^2> / MC
+  at 100, 200, 300, 500, 800 um (single planes, Poiseuille): 90 deg 1.30 1.38 1.52 1.90 2.37; 60 deg 1.20 1.26 1.34
+  1.59 1.92; 45 deg 1.10 1.14 1.18 1.34 1.57; 30 deg 0.91 0.94 0.93 0.99 1.11; 20 deg 0.67 0.71 0.67 0.67 0.73.
+  No single cut matches all depths (and a cut removes power: G(0) at 500 um falls to 0.63 at 45 deg, 0.37 at
+  30 deg of the full kernel's), which is the reason model C treats the wide events by a path integral.
+- Model C's stored curves (results_modelC/modelC_blood_th*.npz) cannot be used for the moments: their first lags
+  carry the 0.05 um interpolation of b_f (fits give ratios of 2-4 and negative values for n = 1); their half-decay
+  rate at 100-800 um is within a few per cent of the MC (theta_c = 20 deg; looked at once, before the bins were
+  centred). Not pursued here; that model belongs to the kernel/EHF thread.
+
+### Reading
+
+1. Forward accuracy. The CTE with the beam's own lateral weight reproduces the second moment of the gated MC within
+   0.7 % from 150 um to 600 um (Poiseuille 0.4 %) and within 1.3 % at 100 um and 700-800 um, for both profiles, with
+   no adjusted parameter; the kurtosis within 0.02 from 200 um (0.07 at 150 um, 0.2 at 100 um). The plain EHF is
+   24-50 % high in the second moment at 100-300 um and its kurtosis is 7-8 against 4-6.
+2. As a model of g(tau). The plain EHF gives g directly: 1/e rate 1-6 % high to 300 um for Poiseuille (17 % at
+   500 um), within 3 % to 400 um for skewexp (then low: -9 to -12 % at 600-700 um), max dg 0.02-0.055 to 300 um. The
+   CTE needs a closure. The Pade form fails where the kurtosis exceeds about 4.5 (above 250 um depth: 1/e rate 4-27 %
+   low); the gamma mixture brings the CTE to within 5 % at 100 um, 3.5 % elsewhere, max dg 0.01-0.035: comparable to
+   the plain EHF at 100-150 um and better from 200 um, for Poiseuille. Its error is the closure's, not the moments':
+   the same closure on the MC's own moments leaves up to 3 % (Poiseuille) and 5 % (skewexp) in the rate and up to
+   0.03 and 0.05 in g.
+3. Both are far above the MC noise (2e-4 to 7e-4 in g per gate bin) between 100 and 500 um: tens to a few hundred
+   standard errors.
+   Neither is an exact model of g there. What the CTE gives exactly at these gates is the small-lag part of g (the
+   second and fourth moments).
+4. The split. Route (a), EHF above and CTE below, would be joined at about 0.25-0.3 mm rather than the 0.4-0.5 mm I
+   proposed: the plain EHF degrades faster with depth than I assumed, and how fast depends on the profile. Route (b),
+   the CTE at all gates, is affordable (the shallow part costs 3.5 h on nine processes at N = 48, 82 min at N = 32)
+   and is the more accurate one in the moments; for whole curves it stands or falls with the closure above 0.4 mm
+   depth.
+5. For the inversion this suggests fitting, where the kurtosis is high, the small-lag part of the data (the second
+   moment, 0.03-0.3 % statistical error in the MC) against the CTE's second moment, rather than whole curves against
+   a closure. Where that is depends on the profile: for Poiseuille the kurtosis is below 3.5 from 0.4 mm and either
+   closure then holds to 1-2 % in the rate; for skewexp it stays at 4.7-5 down to 0.8 mm (4.5 at 1 mm), where the
+   gamma mixture holds to 1-2 % in the rate and 0.01 in g and the Pade form does not (0.04 in g).
+
+### Own errors in this step
+
+- The bin offset above (in all gate comparisons of this branch since 4 Dec).
+- "w = 30 um" taken as the beam's weight at shallow gates, where my own rule gives 31.5 um.
+- The estimates: "EHF above about 0.4-0.5 mm" (0.25-0.3 mm), "about a day of CPU" for the CTE route (3.5 h),
+  N = 48 "about 7 hours" (1.9 h).
+- A first comparison of the thin slab with the 2 mm run showed 3-5 % differences that were the two smoothing
+  kernels' different centres, not the slab (found before anything was launched).
+
+### Caveats
+
+- CTE with closure and the fourth moment: Poiseuille only. Two profiles for the second moment and the EHF.
+- At 100 um N = 48 is still about 1 % below N = 64, and the gate itself is 25 um rms of smoothing wide; gates
+  shallower than 100 um were not looked at.
+- The lateral weight is a Gaussian of one radius per run; the 30.1-31.7 um spread of the mode over the depths of the
+  last collision is ignored (0.7 % at 200 um per 0.5 um).
+- The EHF here is the plain one (no backscatter lobe, flat for blood; no path delay; no wide events). Model C, which
+  adds the wide events to an EHF with a cut kernel, is not part of this comparison.
+- The gamma mixture is a two-parameter shape chosen because it matches the tau^4 term and decays without a plateau;
+  it was tested on two profiles only, and against the smoothed MC.
+
 ## Next
 
 1. The kernel of <Omega^2> (and of the fourth moment) per gate in the profile basis with the lateral weight
-   (`kernel_basis` at each k, then the weight integral), for the inversion: it would replace model C's
-   chain-noise-limited kernel from about 0.5 mm down. w = 60 um is enough from 0.6 mm; w = 30 um for 0.4-0.6 mm.
-2. The shallow gates: decide with Gijs between (a) the EHF above about 0.4-0.5 mm joined to the CTE below, and
-   (b) pushing the CTE up (N = 48 or 64 and k to 0.16 /um on the 50 um line, w(z) of the beam). (a) is his
-   preference and the cheaper one; the overlap 0.4-0.7 mm, where both should hold, is the test.
-3. The full g(tau) per gate from the moments (second and fourth, or the Laplace transform in tau directly),
-   since the inversion fits g and not <Omega^2>.
+   (`kernel_basis` at each k, then the weight integral), for the inversion, now for all gates from 0.1 mm: thin
+   slab and k to 0.16 /um above 0.8 mm depth (w = 31.5 um), the 2 mm slab below (w = 30-60 um, k to 0.04-0.08).
+2. The data side of a moment inversion: the second moment (and kurtosis) per gate from g(tau) with their errors,
+   and a first fit of the profile from the second moments alone with the kernel of item 1; then whole curves with
+   the gamma-mixture closure from about 0.4 mm down. To decide with Gijs: whether the gates above 0.4 mm depth are
+   fitted by moments (CTE), by whole curves with the plain EHF (to 0.25-0.3 mm), or both for comparison.
+3. A better g(tau) at the shallow gates than a two-moment closure: the correlation transfer at finite lag (the
+   phase function kernel times exp(i q . v tau), coupled azimuthal orders as at a transverse wavenumber), or more
+   moments. Not started.
 4. mu_s other than 35/mm and the two-layer case (mu_2 below the channel), which the eigenmode solver takes
    without change of method.

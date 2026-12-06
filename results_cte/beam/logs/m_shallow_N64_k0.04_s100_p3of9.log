@@ -1,0 +1,6 @@
+set shallow, N 64, 108 cells, delta-M fraction 6.53e-03, 10 of 88 points (from 0), 24 wavenumbers 0.0000 to 0.0403 /um, orders 4..30
+   3 / 10  1007 s  per k: 3.2 7.3 8.2 8.7 10.1 10.4 10.9 10.7 10.3 10.9 10.8 11.1 16.9 16.9 17.0 24.7 23.9 33.9 47.4 59.3 98.4 118.3 170.4 267.4
+   6 / 10  1966 s
+   9 / 10  2902 s
+   10 / 10  3182 s
+saved results_cte/beam/m_shallow_N64_dz10_k0.04_i0-88_p3of9.npz

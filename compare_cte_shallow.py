@@ -147,13 +147,24 @@ if __name__ == '__main__':
             y = 0.5 * q2 * taus ** 2; ka = (kurt - 3) / 6
             return np.exp(-y / (1 + ka * y)) if ka >= 0 else np.exp(-y * (1 - ka * y))
 
+        def gmix(taus, q2, kurt):
+            """Closure for a kurtosis above 3: Gaussian phase statistics per path with a gamma-distributed variance over the paths,
+            g = (1 + c y)^(-1 / c), y = tau^2 <Omega^2> / 2, c = (kurtosis - 3) / 3 (same tau^4 term as pade, no plateau at long lags);
+            below 3 the pade form."""
+            y = 0.5 * q2 * taus ** 2; c = (kurt - 3) / 3
+            return (1 + c * y) ** (-1 / c) if c > 1e-6 else pade(taus, q2, kurt)
+
+        def dmax(taus, gm, g):
+            """Largest |g_model - g| over the lags with g > 0.05."""
+            m = g > 0.05; return float(np.abs(gm[m] - g[m]).max())
+
         class Curves:
             """<Omega^2>, kurtosis and rates of g per gate bin from G(Z, tau) on planes Z (the fits of report_cte_beam.GMC)."""
             def __init__(self, Z, taus, G, groups=None, smooth=False):
                 if smooth:
                     dZ = Z[:, None] - Z[None, :]; KZ = np.exp(-0.5 * (2 * dZ / S) ** 2 + 12.0 / T * 2 * dZ); G = KZ @ G
                     if groups is not None: groups = np.einsum('ij,gjt->git', KZ, groups)
-                r = {k: [] for k in ('q', 'eq', 'k', 'ek', 're', 'rh', 'g')}
+                r = {k: [] for k in ('q', 'eq', 'k', 'ek', 're', 'rh', 'g', 'sg')}
                 for zc in ZZ:
                     # the MC's Z are the centres of its coherence gates (5 um apart), not bin edges: a bin (zc - h, zc + h] would be
                     # centred 2.5 um too deep (as in report_cte_beam.GMC before 6 Dec; --oldbins). Trapezoid over [zc - h, zc + h]
@@ -165,6 +176,7 @@ if __name__ == '__main__':
                     r['re'].append(rate(taus, g, math.exp(-1))); r['rh'].append(rate(taus, g, 0.5)); r['g'].append(g)
                     if groups is not None:
                         ng = len(groups); r['eq'].append(np.std([fitg(taus, nrm(x), 0.08, 2)[0] for x in groups], ddof=1) / math.sqrt(ng))
+                        ih = int(np.argmin(abs(g - 0.5))); r['sg'].append(np.std([nrm(x)[ih] for x in groups], ddof=1) / math.sqrt(ng))
                         kg = [fitg(taus, nrm(x), 0.5, 4) for x in groups]; r['ek'].append(np.std([x[1] / x[0] ** 2 for x in kg], ddof=1) / math.sqrt(ng))
                 for k, v in r.items(): setattr(self, k, np.array(v))
 
@@ -196,8 +208,10 @@ if __name__ == '__main__':
         say(f'- CTE: run_cte_beam.py --set shallow --T {T:g} --s {S:g} (900 um slab, exact for these gates), exit along z, lateral weight exp(-rho^2 / w^2) (the beam: w = 31.5 um at these depths, from the mode\'s radius 31.7 um at the surface and 30.1-31.7 um at the last collision); N = '
             + ', '.join(f'{N} (k to {kmx[N]:.3f} /um)' for N in NS) + f'. Smoothing {S:g} um rms in path length; the MC is smoothed alike for the CTE columns '
             '(the Gaussian in Z_g of 25 um rms with the tilt exp(12 / T) of the inversion).')
-        say('- Rates of g: 1 / lag at which g falls to 1/e and to 1/2. For the CTE g is the closure exp(-y / (1 + kappa y)), y = tau^2 <Omega^2> / 2, kappa = (kurtosis - 3) / 6 '
-            '(kernel_analyse.pade), Poiseuille only (the fourth moment was solved for that profile).')
+        say('- Rates of g: 1 / lag at which g falls to 1/e and to 1/2. For the CTE g comes from a closure on the second moment and the kurtosis, y = tau^2 <Omega^2> / 2: '
+            'Pade exp(-y / (1 + kappa y)), kappa = (kurtosis - 3) / 6 (kernel_analyse.pade), or the gamma mixture (1 + c y)^(-1 / c), c = (kurtosis - 3) / 3 '
+            '(Gaussian phase statistics per path, gamma-distributed variance over the paths; for a kurtosis below 3 the Pade form). CTE with closure for Poiseuille only '
+            '(the fourth moment was solved for that profile); for both profiles the closures on the MC\'s own moments, which isolates the closure error.')
         for pr in PROFS:
             mc, ms, eh = MC[pr], MCs[pr], EH[pr]
             say(); say(f'## {PNAME[pr]}'); say(); say('<Omega^2> (1/s^2), and ratios to the gated MC:'); say()
@@ -216,16 +230,28 @@ if __name__ == '__main__':
             say(); say('Rates of g, ratio to the gated MC:'); say()
             for x in head('Z_g (um)'): say(x)
             say(row('plain EHF, 1/e', eh.re / mc.re)); say(row('plain EHF, 1/2', eh.rh / mc.rh))
+            tt = np.geomspace(1e-6, 0.05, 2000); taus = np.load(MCF[pr], allow_pickle=True)['taus']
             if pr == 'pois':
-                tt = np.geomspace(1e-6, 0.05, 2000)
-                for w in (40.0, WB, 30.0):
-                    q2 = RB.gate(pr, w); ku = RB.gate(pr, w, 'M4', 'G0') / q2 ** 2
-                    gc = [pade(tt, x, k) for x, k in zip(q2, ku)]
-                    say(row(f'CTE N = {NB}, w = {w:g} um, closure, 1/e (MC smoothed)', np.array([rate(tt, g, math.exp(-1)) for g in gc]) / ms.re))
-                    say(row(f'CTE N = {NB}, w = {w:g} um, closure, 1/2 (MC smoothed)', np.array([rate(tt, g, 0.5) for g in gc]) / ms.rh))
-                gm = [pade(tt, x, k) for x, k in zip(ms.q, ms.k)]
-                say(row('closure from the MC\'s own moments, 1/e (MC smoothed)', np.array([rate(tt, g, math.exp(-1)) for g in gm]) / ms.re))
-                say(row('closure from the MC\'s own moments, 1/2 (MC smoothed)', np.array([rate(tt, g, 0.5) for g in gm]) / ms.rh))
+                for cn, cf in (('Pade', pade), ('gamma mixture', gmix)):
+                    for w in (40.0, WB, 30.0):
+                        if cf is pade and w != WB: continue
+                        q2 = RB.gate(pr, w); ku = RB.gate(pr, w, 'M4', 'G0') / q2 ** 2; gc = [cf(tt, x, k) for x, k in zip(q2, ku)]
+                        say(row(f'CTE N = {NB}, w = {w:g} um, {cn}, 1/e (MC smoothed)', np.array([rate(tt, g, math.exp(-1)) for g in gc]) / ms.re))
+                        say(row(f'CTE N = {NB}, w = {w:g} um, {cn}, 1/2 (MC smoothed)', np.array([rate(tt, g, 0.5) for g in gc]) / ms.rh))
+            for cn, cf in (('Pade', pade), ('gamma mixture', gmix)):
+                gm = [cf(tt, x, k) for x, k in zip(ms.q, ms.k)]
+                say(row(f'{cn} from the MC\'s own moments, 1/e (MC smoothed)', np.array([rate(tt, g, math.exp(-1)) for g in gm]) / ms.re))
+                say(row(f'{cn} from the MC\'s own moments, 1/2 (MC smoothed)', np.array([rate(tt, g, 0.5) for g in gm]) / ms.rh))
+            say(); say('Largest |g_model - g_MC| over the lags with g > 0.05 (the MC as it is for the EHF, smoothed alike for the CTE and the closures):'); say()
+            for x in head('Z_g (um)'): say(x)
+            say(row('plain EHF', [dmax(taus, x, y) for x, y in zip(eh.g, mc.g)]))
+            if pr == 'pois':
+                q2 = RB.gate(pr, WB); ku = RB.gate(pr, WB, 'M4', 'G0') / q2 ** 2
+                for cn, cf in (('Pade', pade), ('gamma mixture', gmix)):
+                    say(row(f'CTE N = {NB}, w = {WB:g} um, {cn}', [dmax(taus, cf(taus, x, k), y) for x, k, y in zip(q2, ku, ms.g)]))
+            for cn, cf in (('Pade', pade), ('gamma mixture', gmix)):
+                say(row(f'{cn} from the MC\'s own moments', [dmax(taus, cf(taus, x, k), y) for x, k, y in zip(ms.q, ms.k, ms.g)]))
+            say(row('MC noise of g at g about 0.5 (one gate bin)', ms.sg, '.4f'))
         say(); say('## Convergence of the CTE at the shallow gates (Poiseuille, <Omega^2> per gate)'); say()
         for x in head('change'): say(x)
         for N in NS[:-1]:
@@ -265,14 +291,17 @@ if __name__ == '__main__':
         for pr, ls in (('pois', '-'), ('skewexp', '--')):
             A.plot(ZZ, EH[pr].re / MC[pr].re, 's', color=CL[2], ls=ls, lw=2, label=f'plain EHF, {PNAME[pr]}')
         q2 = RB.gate('pois', WB); ku = RB.gate('pois', WB, 'M4', 'G0') / q2 ** 2
-        A.plot(ZZ, np.array([rate(tt, pade(tt, x, k), math.exp(-1)) for x, k in zip(q2, ku)]) / MCs['pois'].re, 'o-', color=CL[1], lw=2, label=f'CTE w = {WB:g} um with closure, Poiseuille')
-        A.plot(ZZ, np.array([rate(tt, pade(tt, x, k), math.exp(-1)) for x, k in zip(MCs['pois'].q, MCs['pois'].k)]) / MCs['pois'].re, 'x:', color=CL[0], lw=1.5, label="closure from the MC's own moments")
-        A.set_ylim(0.6, 1.6); A.set_xlabel('gate depth $Z_g$ (um)'); A.set_ylabel('1/e rate of g / gated MC'); A.set_title('(d) decay rate of g'); A.grid(alpha=0.3); A.legend(fontsize=8, frameon=False)
+        A.plot(ZZ, np.array([rate(tt, gmix(tt, x, k), math.exp(-1)) for x, k in zip(q2, ku)]) / MCs['pois'].re, 'o-', color=CL[1], lw=2, label=f'CTE w = {WB:g} um, gamma-mixture closure, Poiseuille')
+        A.plot(ZZ, np.array([rate(tt, pade(tt, x, k), math.exp(-1)) for x, k in zip(q2, ku)]) / MCs['pois'].re, 'o--', color=CL[1], lw=1.2, alpha=0.6, label=f'CTE w = {WB:g} um, Pade closure, Poiseuille')
+        for pr, ls in (('pois', '-'), ('skewexp', '--')):
+            A.plot(ZZ, np.array([rate(tt, gmix(tt, x, k), math.exp(-1)) for x, k in zip(MCs[pr].q, MCs[pr].k)]) / MCs[pr].re, 'x', ls=ls, color=CL[0], lw=1.2, label=f"gamma mixture from the MC's own moments, {PNAME[pr]}")
+        A.set_ylim(0.7, 1.4); A.set_xlabel('gate depth $Z_g$ (um)'); A.set_ylabel('1/e rate of g / gated MC'); A.set_title('(d) decay rate of g'); A.grid(alpha=0.3); A.legend(fontsize=8, frameon=False)
         taus = np.load(MCF['pois'], allow_pickle=True)['taus']
         for j, zc in enumerate((200.0, 500.0)):
             A = ax[1, 1 + j]; i = int(np.argmin(abs(ZZ - zc)))
             A.semilogx(taus[1:], MC['pois'].g[i][1:], 'k.-', lw=1.5, label='gated MC'); A.semilogx(taus[1:], EH['pois'].g[i][1:], '-', color=CL[2], lw=2, label='plain EHF')
-            A.semilogx(tt, pade(tt, q2[i], ku[i]), '-', color=CL[1], lw=2, label=f'CTE w = {WB:g} um with closure')
+            A.semilogx(tt, gmix(tt, q2[i], ku[i]), '-', color=CL[1], lw=2, label=f'CTE w = {WB:g} um, gamma mixture')
+            A.semilogx(tt, pade(tt, q2[i], ku[i]), '--', color=CL[1], lw=1.2, alpha=0.6, label=f'CTE w = {WB:g} um, Pade')
             A.semilogx(tt, np.exp(-0.5 * q2[i] * tt ** 2), ':', color=CL[1], lw=1.2, label='CTE, Gaussian')
             A.set_xlim(1e-5, 0.02); A.set_ylim(0, 1.02); A.set_xlabel('lag (s)'); A.set_ylabel('g'); A.set_title(f'({"ef"[j]}) Poiseuille, gate {zc:g} um'); A.grid(alpha=0.3); A.legend(fontsize=8, frameon=False)
         fig.tight_layout(); fig.savefig(f'{a.out}/compare_shallow.png', dpi=130); print('saved', flush=True)
