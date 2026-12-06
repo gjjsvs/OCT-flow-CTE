@@ -1,0 +1,10 @@
+blunt3   matched mc    cte  K1     chi2/n  608.38 (true    0.37, n 25)  -10.7 (10.0) | -0.2 (4.4) | -0.2 (4.4) | -10.7 (10.0)  | v_max 5240  start 0 of 1 (1 minima)  0 s
+blunt3   matched mc    cte  K2     chi2/n   23.53 (true    0.37, n 25)  -0.8 (0.8) | -3.0 (5.3) | -29.4 (30.2) | -37.9 (34.9)  | v_max 4771  start 2 of 6 (1 minima)  0 s
+blunt3   matched mc    cte  K3     chi2/n    0.45 (true    0.37, n 25)  +0.2 (0.2) | +0.3 (0.4) | -7.2 (7.8) | -10.5 (9.8)  | v_max 5006  start 3 of 6 (1 minima)  0 s
+blunt3   matched mc    cte  K4     chi2/n    0.21 (true    0.37, n 25)  +0.1 (0.2) | +0.4 (0.4) | -5.6 (5.9) | -6.5 (6.5)  | v_max 5013  start 0 of 6 (1 minima)  0 s
+blunt3   matched mc    cte  spl200 chi2/n    0.05 (true    0.37, n 25)  +0.5 (0.5) | +0.5 (0.5) | -0.2 (0.8) | -1.7 (1.6)  | v_max 5038  start 0 of 5 (1 minima)  0 s
+blunt3   static  mc    cte  K1     chi2/n  593.29 (true    0.50, n 25)  -10.6 (9.9) | -0.0 (4.4) | -0.0 (4.4) | -10.6 (9.9)  | v_max 5248  start 0 of 1 (1 minima)  0 s
+blunt3   static  mc    cte  K2     chi2/n   14.95 (true    0.50, n 25)  -0.6 (0.7) | -2.8 (5.1) | -29.2 (30.1) | -37.8 (34.8)  | v_max 4784  start 4 of 6 (1 minima)  0 s
+blunt3   static  mc    cte  K3     chi2/n    0.38 (true    0.50, n 25)  +0.1 (0.2) | +0.4 (0.4) | -7.2 (7.9) | -10.8 (10.1)  | v_max 5011  start 0 of 6 (1 minima)  0 s
+blunt3   static  mc    cte  K4     chi2/n    0.38 (true    0.50, n 25)  +0.1 (0.2) | +0.4 (0.4) | -6.9 (7.6) | -10.1 (9.5)  | v_max 5013  start 1 of 6 (1 minima)  0 s
+blunt3   static  mc    cte  spl200 chi2/n    0.06 (true    0.50, n 25)  +0.5 (0.5) | +0.5 (0.5) | +0.4 (0.4) | -1.8 (1.8)  | v_max 5029  start 1 of 5 (1 minima)  0 s

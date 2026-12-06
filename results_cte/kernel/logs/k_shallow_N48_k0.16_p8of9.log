@@ -1,0 +1,2 @@
+kernel, set shallow, N 48, 108 cells, 25 basis functions, 19 of 174 points (from 0), 30 wavenumbers to 0.1613 /um, orders 4..46
+   3 / 19  1935 s  per k: 2.0 4.6 5.5 5.4 6.1 6.2 5.2 6.3 6.5 6.1 6.1 6.3 8.8 9.1 9.1 12.4 12.0 16.5 22.3 27.6 44.0 51.2 95.2 118.9 142.4 153.5 220.8 246.4 327.8 350.8

@@ -1,0 +1,9 @@
+kernel, set deep, N 32, 218 cells, 25 basis functions, 20 of 174 points (from 0), 27 wavenumbers to 0.0806 /um, orders 4..38
+   3 / 20  1081 s  per k: 8.4 15.4 14.4 15.2 15.3 15.3 14.9 15.1 15.3 15.4 14.6 16.0 21.2 21.4 20.3 26.5 26.4 31.9 41.2 44.5 62.0 62.7 79.9 93.8 110.5 116.4 146.7
+   6 / 20  2153 s
+   9 / 20  3218 s
+   12 / 20  4287 s
+   15 / 20  5351 s
+   18 / 20  6414 s
+   20 / 20  7133 s
+saved results_cte/kernel/k_deep_N32_dz10_k0.08_i0-174_p2of9.npz

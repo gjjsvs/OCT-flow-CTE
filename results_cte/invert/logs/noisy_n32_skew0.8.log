@@ -1,0 +1,16 @@
+skew0.8  matched noisy cte  K1     chi2/n  460.09 (true    0.12, n 38)  -12.7 (11.8) | +3.1 (10.1) | +36.4 (35.5) | +32.5 (31.3)  | v_max 5485  start 0 of 1 (1 minima)  0 s
+skew0.8  matched noisy cte  K2     chi2/n    0.12 (true    0.12, n 38)  +0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0)  | v_max 5000  start 3 of 6 (1 minima)  0 s
+skew0.8  matched noisy cte  K3     chi2/n    0.12 (true    0.12, n 38)  +0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0)  | v_max 5000  start 4 of 6 (2 minima)  0 s
+skew0.8  matched noisy cte  K4     chi2/n    0.12 (true    0.12, n 38)  +0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0)  | v_max 5000  start 1 of 6 (2 minima)  0 s
+skew0.8  matched noisy cte  spl200 chi2/n    0.13 (true    0.12, n 38)  +0.0 (0.0) | +0.0 (0.1) | +0.3 (0.3) | +0.1 (0.1)  | v_max 5000  start 0 of 5 (2 minima)  0 s
+skew0.8  matched noisy ehf  K1     chi2/n  100.16 (true    0.01, n 346)  -10.2 (9.6) | +7.8 (12.8) | +41.0 (39.8) | +34.6 (33.6)  | v_max 5730  start 0 of 1 (1 minima)  4 s
+skew0.8  matched noisy ehf  K2     chi2/n    0.01 (true    0.01, n 346)  +0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0)  | v_max 5000  start 5 of 6 (1 minima)  3 s
+skew0.8  matched noisy ehf  K3     chi2/n    0.01 (true    0.01, n 346)  +0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0)  | v_max 5000  start 4 of 6 (2 minima)  6 s
+skew0.8  matched noisy ehf  K4     chi2/n    0.01 (true    0.01, n 346)  +0.0 (0.0) | -0.0 (0.0) | -0.1 (0.1) | -0.0 (0.0)  | v_max 4999  start 2 of 6 (2 minima)  7 s
+skew0.8  matched noisy ehf  spl200 chi2/n    0.02 (true    0.01, n 346)  +0.0 (0.0) | +0.0 (0.1) | +0.3 (0.3) | +0.1 (0.1)  | v_max 4999  start 1 of 5 (2 minima)  28 s
+skew0.8  matched noisy deep K1     chi2/n  230.12 (true    0.14, n 34)  -14.0 (12.9) | +0.9 (9.3) | +34.1 (33.3) | +31.4 (30.2)  | v_max 5364  start 0 of 1 (1 minima)  0 s
+skew0.8  matched noisy deep K2     chi2/n    0.14 (true    0.14, n 34)  +0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0)  | v_max 5000  start 5 of 6 (1 minima)  0 s
+skew0.8  matched noisy deep K3     chi2/n    0.14 (true    0.14, n 34)  +0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0)  | v_max 5000  start 0 of 6 (2 minima)  0 s
+skew0.8  matched noisy deep K4     chi2/n    0.14 (true    0.14, n 34)  +0.0 (0.0) | +0.0 (0.0) | +0.1 (0.1) | +0.0 (0.0)  | v_max 5002  start 2 of 6 (2 minima)  0 s
+skew0.8  matched noisy deep spl200 chi2/n    0.15 (true    0.14, n 34)  +0.9 (1.0) | +0.9 (1.0) | +1.2 (1.2) | +1.1 (1.0)  | v_max 5043  start 1 of 5 (2 minima)  0 s
+no MC data for skew0.8 static

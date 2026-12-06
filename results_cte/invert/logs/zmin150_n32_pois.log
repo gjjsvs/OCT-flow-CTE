@@ -1,0 +1,10 @@
+pois     matched mc    cte  K1     chi2/n    0.13 (true    0.14, n 37)  +0.0 (0.0) | +0.1 (0.1) | +0.1 (0.1) | +0.0 (0.0)  | v_max 5003  start 0 of 1 (1 minima)  0 s
+pois     matched mc    cte  K2     chi2/n    0.07 (true    0.14, n 37)  -0.1 (0.1) | +0.0 (0.1) | +0.2 (0.2) | +0.2 (0.2)  | v_max 5007  start 2 of 6 (1 minima)  0 s
+pois     matched mc    cte  K3     chi2/n    0.07 (true    0.14, n 37)  -0.1 (0.1) | +0.0 (0.1) | +0.2 (0.2) | +0.2 (0.2)  | v_max 5007  start 4 of 6 (1 minima)  0 s
+pois     matched mc    cte  K4     chi2/n    0.07 (true    0.14, n 37)  -0.1 (0.1) | +0.0 (0.1) | +0.1 (0.1) | +0.0 (0.0)  | v_max 5006  start 1 of 6 (1 minima)  0 s
+pois     matched mc    cte  spl200 chi2/n    0.06 (true    0.14, n 37)  +0.0 (0.0) | +0.0 (0.1) | +0.0 (0.6) | -0.3 (0.9)  | v_max 5013  start 1 of 5 (1 minima)  0 s
+pois     static  mc    cte  K1     chi2/n    0.24 (true    0.31, n 37)  +0.1 (0.1) | +0.1 (0.1) | +0.1 (0.1) | +0.1 (0.1)  | v_max 5007  start 0 of 1 (1 minima)  0 s
+pois     static  mc    cte  K2     chi2/n    0.09 (true    0.31, n 37)  -0.1 (0.1) | +0.1 (0.1) | +0.4 (0.4) | +0.3 (0.3)  | v_max 5012  start 5 of 6 (1 minima)  0 s
+pois     static  mc    cte  K3     chi2/n    0.08 (true    0.31, n 37)  -0.1 (0.1) | +0.1 (0.1) | +0.6 (0.6) | +0.6 (0.6)  | v_max 5015  start 2 of 6 (1 minima)  0 s
+pois     static  mc    cte  K4     chi2/n    0.06 (true    0.31, n 37)  -0.1 (0.1) | +0.1 (0.1) | +0.0 (0.2) | -0.8 (0.8)  | v_max 5011  start 2 of 6 (1 minima)  0 s
+pois     static  mc    cte  spl200 chi2/n    0.04 (true    0.31, n 37)  -0.0 (0.0) | -0.0 (0.0) | +0.0 (0.2) | -1.4 (1.4)  | v_max 4998  start 4 of 5 (1 minima)  0 s

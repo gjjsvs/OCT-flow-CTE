@@ -1,0 +1,10 @@
+skewexp  matched mc    cte  K1     chi2/n 1547.89 (true    0.38, n 37)  -41.5 (39.8) | +0.5 (15.0) | +34.5 (32.8) | +23.3 (23.6)  | v_max 4717  start 0 of 1 (1 minima)  0 s
+skewexp  matched mc    cte  K2     chi2/n  569.23 (true    0.38, n 37)  -27.3 (26.6) | -5.5 (8.3) | -11.7 (12.4) | -17.1 (15.5)  | v_max 4242  start 3 of 6 (1 minima)  0 s
+skewexp  matched mc    cte  K3     chi2/n   20.79 (true    0.38, n 37)  -3.5 (4.1) | -2.0 (6.0) | +57.0 (62.7) | +101.4 (90.8)  | v_max 6902  start 3 of 6 (2 minima)  0 s
+skewexp  matched mc    cte  K4     chi2/n    2.08 (true    0.38, n 37)  -2.6 (2.7) | -8.4 (7.9) | -4.6 (5.2) | -8.0 (7.8)  | v_max 4865  start 2 of 6 (2 minima)  0 s
+skewexp  matched mc    cte  spl200 chi2/n    0.14 (true    0.38, n 37)  +0.2 (0.2) | -0.1 (0.1) | -1.0 (1.0) | +0.5 (0.8)  | v_max 5004  start 1 of 5 (2 minima)  0 s
+skewexp  static  mc    cte  K1     chi2/n 1631.84 (true    0.37, n 37)  -42.8 (40.9) | -1.9 (15.1) | +32.1 (30.5) | +22.1 (22.4)  | v_max 4589  start 0 of 1 (1 minima)  0 s
+skewexp  static  mc    cte  K2     chi2/n  537.45 (true    0.37, n 37)  -26.8 (26.1) | -6.7 (8.8) | -14.7 (15.3) | -19.5 (17.9)  | v_max 4234  start 2 of 6 (1 minima)  0 s
+skewexp  static  mc    cte  K3     chi2/n   45.53 (true    0.37, n 37)  -2.8 (3.3) | -21.1 (19.8) | -2.1 (16.4) | +42.5 (40.2)  | v_max 4830  start 1 of 6 (1 minima)  0 s
+skewexp  static  mc    cte  K4     chi2/n    1.83 (true    0.37, n 37)  -2.5 (2.6) | -7.6 (7.3) | -4.3 (4.7) | -9.2 (9.0)  | v_max 4870  start 2 of 6 (2 minima)  0 s
+skewexp  static  mc    cte  spl200 chi2/n    0.14 (true    0.37, n 37)  +0.2 (0.2) | +0.4 (0.4) | -0.5 (0.5) | -0.0 (0.1)  | v_max 5001  start 1 of 5 (1 minima)  0 s

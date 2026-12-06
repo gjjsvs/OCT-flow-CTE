@@ -1,0 +1,10 @@
+pois     matched mc    ehf  K1     chi2/n    3.45 (true    3.60, n 244)  -0.2 (0.2) | -0.5 (0.4) | -0.5 (0.4) | -0.2 (0.2)  | v_max 4976  start 0 of 1 (1 minima)  1 s
+pois     matched mc    ehf  K2     chi2/n    2.96 (true    3.60, n 244)  -0.7 (0.7) | -0.4 (0.5) | +0.8 (0.8) | +0.9 (0.9)  | v_max 5011  start 5 of 6 (1 minima)  1 s
+pois     matched mc    ehf  K3     chi2/n    2.96 (true    3.60, n 244)  -0.7 (0.7) | -0.4 (0.4) | +0.1 (0.1) | -0.0 (0.0)  | v_max 4997  start 4 of 6 (1 minima)  3 s
+pois     matched mc    ehf  K4     chi2/n    2.96 (true    3.60, n 244)  -0.7 (0.7) | -0.4 (0.5) | -0.4 (0.5) | -1.0 (1.0)  | v_max 4988  start 0 of 6 (1 minima)  2 s
+pois     matched mc    ehf  spl200 chi2/n    2.37 (true    3.60, n 244)  +0.3 (0.5) | +0.4 (1.0) | -9.9 (9.3) | -8.4 (8.2)  | v_max 4945  start 1 of 5 (1 minima)  9 s
+pois     static  mc    ehf  K1     chi2/n    3.53 (true    3.65, n 244)  -0.2 (0.2) | -0.4 (0.4) | -0.4 (0.4) | -0.2 (0.2)  | v_max 4979  start 0 of 1 (1 minima)  1 s
+pois     static  mc    ehf  K2     chi2/n    2.91 (true    3.65, n 244)  -0.8 (0.7) | -0.4 (0.5) | +0.9 (0.9) | +1.0 (0.9)  | v_max 5013  start 5 of 6 (1 minima)  1 s
+pois     static  mc    ehf  K3     chi2/n    2.90 (true    3.65, n 244)  -0.8 (0.7) | -0.3 (0.4) | +0.2 (0.2) | +0.0 (0.1)  | v_max 5003  start 0 of 6 (1 minima)  2 s
+pois     static  mc    ehf  K4     chi2/n    2.85 (true    3.65, n 244)  -0.8 (0.7) | -0.3 (0.4) | -2.1 (2.6) | -5.3 (4.9)  | v_max 4978  start 1 of 6 (1 minima)  4 s
+pois     static  mc    ehf  spl200 chi2/n    2.31 (true    3.65, n 244)  +0.2 (0.5) | +0.2 (0.8) | -5.3 (5.2) | -9.7 (9.5)  | v_max 4932  start 1 of 5 (1 minima)  10 s
