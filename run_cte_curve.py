@@ -5,36 +5,44 @@
 
 Sets as cte_kernel.py: deep = 2 mm slab, Bromwich period 32000 um, smoothing 200 um, k to 0.08 /um, gates 900..5900 um
 (bins +-100 um); shallow = 900 um slab (matched; exact for the gates above 0.8 mm), period 8000 um, smoothing 50 um,
-k to 0.16 /um, gates 100..750 um (bins +-25 um). Lags: those of the gated MC up to --taumax. The Krylov space per
+k to 0.16 /um, gates 100..750 um (bins +-25 um); mid = the deep set with the period 8000 um, for the gates 900..2300 um
+only (a quarter of the Laplace points). Lags: those of the gated MC up to --taumax. The Krylov space per
 (p, k, direction) grows until the residual at every lag is below --tol or --nmax vectors; the largest residual per
-point is stored and reported. CPU; run the parts as separate processes with MKL_NUM_THREADS=1."""
+point is stored and reported. Profiles: those of run_cte_beam.vprime, or --prof name=fit.npz (the shear-rate
+coefficients `s` of a fit of curve_model.py in the kernel's basis), for the outer iteration of the whole-curve fits.
+CPU; run the parts as separate processes with MKL_NUM_THREADS=1."""
 import os, sys, glob, math, time, argparse
 import numpy as np
 
 TAUS = 2e-6 * 10.0 ** (4 * np.arange(26) / 25)                      # the lags of the gated MC (s), without tau = 0
-SLAB = {'shallow': 900.0, 'deep': 2000.0}
+SETS = {'shallow': dict(slab=900.0, T=8000.0, S=50.0, kmax=0.16, taumax=7.5e-4, nmax=36, gates=(100.0, 750.0, 50.0, 25.0)),      # gates: first, last, step, half bin
+        'deep': dict(slab=2000.0, T=32000.0, S=200.0, kmax=0.08, taumax=2.5e-4, nmax=24, gates=(900.0, 5900.0, 200.0, 100.0)),
+        'mid': dict(slab=2000.0, T=8000.0, S=200.0, kmax=0.08, taumax=2.5e-4, nmax=24, gates=(900.0, 2300.0, 200.0, 100.0))}
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--stage', default='solve'); ap.add_argument('--set', default='deep')
     ap.add_argument('--cases', nargs='+', default=['pois:matched'], help='profile:backdrop')
     ap.add_argument('--N', type=int, default=32); ap.add_argument('--dz', type=float, default=10.0)
-    ap.add_argument('--taumax', type=float, default=0.0, help='largest lag (s); default 2.5e-4 (deep), 7.5e-4 (shallow)')
-    ap.add_argument('--nmax', type=int, default=0, help='largest Krylov space; default 24 (deep), 52 (shallow)')
+    ap.add_argument('--taumax', type=float, default=0.0, help='largest lag (s); default 2.5e-4 (deep, mid), 7.5e-4 (shallow)')
+    ap.add_argument('--nmax', type=int, default=0, help='largest Krylov space; default 24 (deep, mid), 36 (shallow)')
     ap.add_argument('--nalpha', type=int, default=3); ap.add_argument('--tol', type=float, default=1e-5)
     ap.add_argument('--kmax', type=float, default=0.0); ap.add_argument('--batch', type=int, default=9); ap.add_argument('--part', default='0/1')
     ap.add_argument('--w', type=float, default=31.5); ap.add_argument('--floor', type=float, default=1e-4)
     ap.add_argument('--out', default='results_cte'); ap.add_argument('--npts', type=int, default=0); ap.add_argument('--tag', default='')
-    ap.add_argument('--T', type=float, default=0.0, help='Bromwich period (um) instead of the set's; with --tag')
-    ap.add_argument('--s', type=float, default=0.0, help='smoothing in path length (um) instead of the set's; with --tag')
-    ap.add_argument('--zmax', type=float, default=0.0, help='report: deepest gate (um)')
+    ap.add_argument('--prof', nargs='*', default=[], help='name=file.npz: profiles from the shear-rate coefficients s of a fit')
     a = ap.parse_args(); os.makedirs(f'{a.out}/curve', exist_ok=True)
-    shallow = a.set == 'shallow'; T = a.T or (8000.0 if shallow else 32000.0); S = a.s or (50.0 if shallow else 200.0)
-    assert not (a.T or a.s) or a.tag, 'another period or smoothing needs a tag'
-    kmax = a.kmax or (0.16 if shallow else 0.08); taumax = a.taumax or (7.5e-4 if shallow else 2.5e-4); nmax = a.nmax or (52 if shallow else 24)
+    st = SETS[a.set]; shallow = a.set == 'shallow'; T, S, D = st['T'], st['S'], st['slab']
+    kmax = a.kmax or st['kmax']; taumax = a.taumax or st['taumax']; nmax = a.nmax or st['nmax']
     from cte_slab import pgrid
     from run_cte_beam import kgrid, Mk, MUS, vprime
-    p, win = pgrid(T, S); KK = kgrid(kmax); taus = TAUS[TAUS <= taumax]; D = SLAB[a.set]
+    p, win = pgrid(T, S); KK = kgrid(kmax); taus = TAUS[TAUS <= taumax]
+    PROF = {x.split('=', 1)[0]: np.load(x.split('=', 1)[1])['s'] for x in a.prof}
+
+    def shear(z, pr):
+        if pr not in PROF: return vprime(z, pr)
+        from cte_kernel import shear_basis
+        return shear_basis(z).T @ PROF[pr]
     base = f'{a.out}/curve/c_{a.set}_N{a.N}' + (f'_{a.tag}' if a.tag else '')
 
     if a.stage == 'solve':
@@ -63,7 +71,7 @@ if __name__ == '__main__':
                 sE, sO = BM[M][bds[0]].modes(pb, kq, 'e'), BM[M][bds[0]].modes(pb, kq, 'o'); first = True; nv = 0
                 for pr, bd in cases:
                     md = (sE, sO) if (first and bd == bds[0]) else (fresh(sE), fresh(sO)); first = False
-                    o = CurveCTE(BM[M][bd]).curve(pb, kq, vprime(SL[bd].z, pr), taus, nalpha=a.nalpha, nmax=nmax, tol=a.tol, pdf=pdf, modes=md)
+                    o = CurveCTE(BM[M][bd]).curve(pb, kq, shear(SL[bd].z, pr), taus, nalpha=a.nalpha, nmax=nmax, tol=a.tol, pdf=pdf, modes=md)
                     key = f'{pr}_{bd}'; nv = max(nv, int(o['nvec'].max()))
                     row.setdefault(key + '/G', []).append(o['G']); row.setdefault(key + '/G0', []).append(o['G0']); row.setdefault(key + '/M2', []).append(o['M2'])
                     row.setdefault(key + '/res', []).append(o['res'].max(1)); row.setdefault(key + '/nvec', []).append(np.full(len(pb), o['nvec'].max()))
@@ -82,8 +90,7 @@ if __name__ == '__main__':
         from cte_beam import lateral_weight
         from curve_shape_mc import MCF, LEV, curves, tau_at
         NF = 16384 if T <= 8000.0 else 65536; LL = np.arange(NF) * T / NF
-        if shallow: ZZ = np.arange(100.0, 751.0, 50.0); HALF = 25.0
-        else: ZZ = np.arange(900.0, (a.zmax or (5900.0 if T >= 32000.0 else 0.3 * T - 100.0)) + 1.0, 200.0); HALF = 100.0
+        z0, z1, dzg, HALF = st['gates']; ZZ = np.arange(z0, z1 + 1.0, dzg)
         KEEP = LL <= 2 * (ZZ[-1] + HALF) + 1.0; l = LL[KEEP]
         fs = sorted(glob.glob(base + '_p*of*.npz')) or sorted(glob.glob(base + '.npz')); assert fs, base
         d0 = np.load(fs[0]); KKa = d0['KK']; taus = d0['taus']; nk = len(KKa); X = {}; have = np.zeros(len(p), bool)
@@ -106,7 +113,7 @@ if __name__ == '__main__':
                f'Slab {D:g} um, w = {a.w:g} um, k to {KKa[-1]:.3f} /um, {len(taus)} lags to {taus[-1]:.2e} s, {int(d0["nalpha"])} directions of k, Krylov spaces to {int(d0["nmax"])} vectors (tol {float(d0["tol"]):g}).', '',
                'Per gate: largest |g_CTE - g_MC| over the lags (and the MC standard error of g at that lag); lag at which g crosses 0.9 / 0.7 / 0.5 / 0.3 / 0.1, CTE / MC - 1 in %', '(nan: level not reached within the lags computed); sd: MC scatter of the crossing at 0.5 in %.', '']
         for cs in cases:
-            pr, bd = cs.split('_'); G0 = path(X[cs + '/G0']); Gt = path(X[cs + '/G'])                # (L, nk), (L, nk, nt)
+            pr, bd = cs.rsplit('_', 1); G0 = path(X[cs + '/G0']); Gt = path(X[cs + '/G'])                # (L, nk), (L, nk, nt)
             Dm = G0[:, :, None] - Gt; jm = len(taus) // 2
             big = (np.abs(G0) > a.floor * np.abs(G0[:, :1])) | (np.abs(Dm[:, :, jm]) > a.floor * np.abs(Dm[:, :1, jm]))
             low = ~big; low2 = low & np.c_[low[:, 1:], np.ones(len(l), bool)]

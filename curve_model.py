@@ -93,32 +93,34 @@ def mc_curves(pr, bd, parts):
     return d['taus'], np.concatenate([x[0] for x in cc]), np.concatenate([x[1] for x in cc])         # taus, (ng, nt), (ng, ngroups, nt)
 
 
-def make_shape(specs, pr, bd, Z, K, G0, parts, out, ND, gmin_tab=0.02):
-    """Per gate the first source of specs that has it: 'mc:<profile|own>', 'cte:<profile|own>[:<tag>]', 'gauss'. Returns the
-    Shape and the source used per gate."""
+def make_shape(specs, pr, bd, Z, K, G0, parts, out, NC=32, gmin_tab=0.02):
+    """Per gate the first source of specs that has it: 'mc:<profile|own>', 'cte:<case|own>[:<tag>]' (the files
+    curve_<set>_N<NC>[_<tag>].npz of run_cte_curve.py --stage report, sets shallow, mid, deep; the second moment of the same
+    solve if the file has it, else the kernel's at that profile), 'gauss'. Returns the Shape and the source per gate."""
     from run_cte_beam import vprime
     rows = [None] * len(Z); src = [''] * len(Z)
+    qker = lambda rp: quad(K, shear_coef(lambda z: vprime(z, rp))[0]) / G0
     for sp in specs:
         t = sp.split(':'); kind = t[0]; rp = pr if (len(t) > 1 and t[1] == 'own') else (t[1] if len(t) > 1 else '')
         if kind == 'gauss':
             yy = np.geomspace(1e-3, 12.0, 60)
             for i in range(len(Z)):
                 if rows[i] is None: rows[i] = (np.sqrt(2 * yy), np.exp(-yy), 1.0); src[i] = sp
-            continue
-        qr = quad(K, shear_coef(lambda z: vprime(z, rp))[0]) / G0
-        if kind == 'mc':
-            taus, C, _ = mc_curves(rp, bd, parts)
+        elif kind == 'mc':
+            taus, C, _ = mc_curves(rp, bd, parts); qr = qker(rp)
             for i in range(len(Z)):
                 if rows[i] is None: rows[i] = (taus, C[i], qr[i]); src[i] = sp
         elif kind == 'cte':
-            for st in ('shallow', 'deep'):
-                f = f'{out}/curve/curve_{st}_N{t[2] if len(t) > 2 else (ND if st == "deep" else 48)}.npz'
+            for st in ('shallow', 'mid', 'deep'):
+                f = f'{out}/curve/curve_{st}_N{NC}' + (f'_{t[2]}' if len(t) > 2 else '') + '.npz'
                 if not os.path.exists(f): continue
-                d = np.load(f); key = f'{rp}_{bd}/g'
-                if key not in d.files: continue
+                d = np.load(f); key = f'{rp}_{bd}'
+                if key + '/g' not in d.files: continue
+                qr = d[key + '/q'] if key + '/q' in d.files else None
                 for j, z in enumerate(d['Z']):
                     i = int(np.argmin(abs(Z - z)))
-                    if abs(Z[i] - z) < 1e-6 and rows[i] is None: rows[i] = (d['taus'], d[key][j], d[f'{rp}_{bd}/q'][j] if f'{rp}_{bd}/q' in d.files else qr[i]); src[i] = sp
+                    if abs(Z[i] - z) < 1e-6 and rows[i] is None:
+                        rows[i] = (d['taus'], d[key + '/g'][j], qr[j] if qr is not None else qker(rp)[i]); src[i] = sp + ('' if qr is not None else ' (q: kernel)')
         else: raise KeyError(sp)
     assert all(r is not None for r in rows), 'gates without a shape: ' + ' '.join(f'{z:.0f}' for z, r in zip(Z, rows) if r is None)
     return Shape(rows, gmin=gmin_tab), src
@@ -135,6 +137,7 @@ if __name__ == '__main__':
     ap.add_argument('--dknot', type=float, default=200.0); ap.add_argument('--lam', type=float, default=1.0)
     ap.add_argument('--zmin', type=float, default=100.0); ap.add_argument('--zmax', type=float, default=5500.0)
     ap.add_argument('--NS', type=int, default=48); ap.add_argument('--ND', type=int, default=32); ap.add_argument('--w', type=float, default=31.5)
+    ap.add_argument('--NC', type=int, default=32, help='ordinates of the curve files (cte shapes)')
     ap.add_argument('--out', default='results_cte'); ap.add_argument('--tag', default='mc'); ap.add_argument('--check', action='store_true')
     a = ap.parse_args(); od = f'{a.out}/curve'; os.makedirs(od + '/fits', exist_ok=True)
     from run_cte_beam import vprime
@@ -143,7 +146,7 @@ if __name__ == '__main__':
 
     if a.check:
         pr = a.profiles[0]; taus, C, Cg = mc_curves(pr, bd, parts); st = shear_coef(lambda z: vprime(z, pr))[0]
-        sh, _ = make_shape(['mc:own'], pr, bd, Z, K, G0, parts, a.out, a.ND); t = taus[1:]; g = C[:, 1:]
+        sh, _ = make_shape(['mc:own'], pr, bd, Z, K, G0, parts, a.out, a.NC); t = taus[1:]; g = C[:, 1:]
         mask = np.isfinite(g) & (g > 0.02) & (g < 0.99); blk = CurveBlock(Z, t, g, np.full(g.shape, 0.01), mask, K, G0, sh)
         r = blk.resid_s(st) * 0.01; print(f'model at the reference - reference: largest {abs(r).max():.1e} over {blk.n} points (g in 0.02..0.99)')
         B = Basis('param', K=4); c = B.project(lambda z: vtrue(z, 'skew0.8'))[0]; J = blk.jac(B, c); Jn = np.empty_like(J)
@@ -162,7 +165,7 @@ if __name__ == '__main__':
     for pr in a.profiles:
         taus, C, Cg = mc_curves(pr, bd, parts); st = shear_coef(lambda z: vprime(z, pr))[0]; ng = Cg.shape[1]
         for specs in shapes:
-            sh, src = make_shape(specs, pr, bd, Z, K, G0, parts, a.out, a.ND)
+            sh, src = make_shape(specs, pr, bd, Z, K, G0, parts, a.out, a.NC)
             for dt in a.dtau:
                 if dt > 0: t = dt * np.arange(1, a.nlag + 1); g = resample(taus, C, t); gg = resample(taus, Cg, t)
                 else: t = taus[1:]; g = C[:, 1:]; gg = Cg[:, :, 1:]
@@ -183,6 +186,6 @@ if __name__ == '__main__':
                     ve = B.phi(zf) @ c; bb = bands(zf, 100 * (ve - vtrue(zf, pr)) / VMAX); nex = int((blk.model(B.P @ c)[2] & mask).sum())
                     L.append(f'| {pr} | {" ".join(specs)} | {1e6 * dt:g} | {B.name} | {n} | {nex} | ' + ' / '.join(f'{x:.2f}' for x in g1) + f' | {f / n:.2f} | {chit / n:.2f} | ' + fmtb(bb) + f' | {ve.max():.0f} |')
                     print(L[-1] + f'   {time.time() - t0:.0f} s', flush=True)
-                    np.savez(f'{od}/fits/fit_{a.tag}_{pr}_{bd}_{"+".join(x.replace(":", "-") for x in specs)}_dt{1e6 * dt:g}_{B.name}.npz', z=zf, v_est=ve, v_true=vtrue(zf, pr), c=c, chi2=f, chi2_true=chit, n=n,
+                    np.savez(f'{od}/fits/fit_{a.tag}_{pr}_{bd}_{"+".join(x.replace(":", "-") for x in specs)}_dt{1e6 * dt:g}_{B.name}.npz', z=zf, v_est=ve, v_true=vtrue(zf, pr), c=c, s=B.P @ c, chi2=f, chi2_true=chit, n=n,
                              bands=np.array(bb), Z=Z, taus=t, g=g, mask=mask, sig=sig, g_fit=blk.model(B.P @ c)[0], g_true=blk.model(st)[0], src=np.array(src))
     open(f'{od}/fits_{a.tag}.md', 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')

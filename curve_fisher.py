@@ -29,7 +29,7 @@ if __name__ == '__main__':
     ap.add_argument('--zmin', type=float, default=100.0); ap.add_argument('--zmax', type=float, nargs='+', default=[2300.0, 5500.0])
     ap.add_argument('--K', type=int, default=4); ap.add_argument('--dknot', type=float, default=200.0); ap.add_argument('--lam', type=float, default=1.0)
     ap.add_argument('--NS', type=int, default=48); ap.add_argument('--ND', type=int, default=32); ap.add_argument('--w', type=float, default=31.5)
-    ap.add_argument('--out', default='results_cte'); ap.add_argument('--tag', default='mc')
+    ap.add_argument('--NC', type=int, default=32); ap.add_argument('--out', default='results_cte'); ap.add_argument('--tag', default='mc')
     a = ap.parse_args(); od = f'{a.out}/curve'; bd = a.backdrop
     from run_cte_beam import vprime
     zf = np.linspace(0.0, DCH, 401); BS = [Basis('param', K=a.K), Basis('spline', dknot=a.dknot, lam=a.lam)]
@@ -40,7 +40,7 @@ if __name__ == '__main__':
     for pr in a.profiles:
         for zmax in a.zmax:
             Z, K, G0, mz, parts = load_gates(a.out, a.NS, a.ND, a.w, bd, zmax); mz &= Z >= a.zmin - 1e-6
-            st = shear_coef(lambda z: vprime(z, pr))[0]; sh, _ = make_shape(a.shape, pr, bd, Z, K, G0, parts, a.out, a.ND)
+            st = shear_coef(lambda z: vprime(z, pr))[0]; sh, _ = make_shape(a.shape, pr, bd, Z, K, G0, parts, a.out, a.NC)
             for snr0 in a.snr0:
                 snr = np.full(len(Z), math.inf) if math.isinf(snr0) else 10 ** (snr0 / 10) * G0 / G0[np.argmax(mz)]; att = snr / (1 + snr) if not math.isinf(snr0) else np.ones(len(Z))
                 L += [f'## {pr}, gates {a.zmin:g}-{zmax:g} um, SNR at the first gate {snr0:g} dB' + ('' if math.isinf(snr0) else f' (SNR = 1 at {Z[np.argmin(abs(np.log(snr)))]:.0f} um)'), '',
