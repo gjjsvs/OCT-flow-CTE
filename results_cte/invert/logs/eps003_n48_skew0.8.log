@@ -1,0 +1,6 @@
+skew0.8  matched mc    cte  K1     chi2/n 4615.23 (true    1.93, n 38)  -12.0 (11.2) | +4.4 (10.7) | +37.7 (36.7) | +33.1 (32.0)  | v_max 5553  start 0 of 1 (1 minima)  0 s
+skew0.8  matched mc    cte  K2     chi2/n    1.55 (true    1.93, n 38)  +0.1 (0.1) | -0.2 (0.2) | -0.6 (0.5) | -0.4 (0.4)  | v_max 4993  start 1 of 6 (1 minima)  0 s
+skew0.8  matched mc    cte  K3     chi2/n    1.00 (true    1.93, n 38)  -0.0 (0.0) | -0.3 (0.4) | -1.0 (1.0) | -1.0 (0.9)  | v_max 4987  start 1 of 6 (2 minima)  0 s
+skew0.8  matched mc    cte  K4     chi2/n    0.99 (true    1.93, n 38)  +0.0 (0.0) | -0.2 (0.3) | -0.8 (0.8) | -1.0 (0.9)  | v_max 4990  start 4 of 6 (2 minima)  0 s
+skew0.8  matched mc    cte  spl200 chi2/n    0.51 (true    1.93, n 38)  +0.2 (0.2) | -0.1 (0.3) | -1.1 (1.4) | +0.5 (1.8)  | v_max 4996  start 3 of 5 (2 minima)  0 s
+no MC data for skew0.8 static

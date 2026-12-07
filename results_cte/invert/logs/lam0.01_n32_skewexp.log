@@ -1,0 +1,2 @@
+skewexp  matched mc    cte  spl200 chi2/n    0.07 (true    0.57, n 38)  +0.9 (1.0) | +1.3 (1.3) | +0.4 (0.4) | +1.0 (2.7)  | v_max 5038  start 3 of 5 (2 minima)  0 s
+skewexp  static  mc    cte  spl200 chi2/n    0.06 (true    0.54, n 38)  +0.9 (1.0) | +1.9 (1.9) | +0.9 (1.0) | +0.7 (2.8)  | v_max 5036  start 1 of 5 (1 minima)  0 s

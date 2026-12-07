@@ -1,0 +1,10 @@
+skewexp  matched mc    ehf  K1     chi2/n  236.55 (true    0.20, n 244)  -41.4 (39.6) | +0.7 (15.0) | +34.8 (33.1) | +23.4 (23.7)  | v_max 4733  start 0 of 1 (1 minima)  1 s
+skewexp  matched mc    ehf  K2     chi2/n   81.03 (true    0.20, n 244)  -27.3 (26.7) | -5.6 (8.4) | -11.8 (12.5) | -17.1 (15.5)  | v_max 4238  start 2 of 6 (1 minima)  6 s
+skewexp  matched mc    ehf  K3     chi2/n    3.26 (true    0.20, n 244)  -4.3 (4.8) | -1.2 (6.6) | +58.3 (63.7) | +101.5 (90.8)  | v_max 6916  start 1 of 6 (2 minima)  3 s
+skewexp  matched mc    ehf  K4     chi2/n    0.54 (true    0.20, n 244)  -2.8 (2.9) | -8.3 (7.9) | -4.7 (5.4) | -8.0 (7.9)  | v_max 4855  start 2 of 6 (2 minima)  2 s
+skewexp  matched mc    ehf  spl200 chi2/n    0.14 (true    0.20, n 244)  +0.2 (0.3) | +0.1 (0.2) | -0.9 (0.9) | +0.5 (0.7)  | v_max 5005  start 3 of 5 (2 minima)  12 s
+skewexp  static  mc    ehf  K1     chi2/n  249.80 (true    0.20, n 244)  -42.6 (40.7) | -1.6 (15.0) | +32.4 (30.8) | +22.3 (22.5)  | v_max 4605  start 0 of 1 (1 minima)  1 s
+skewexp  static  mc    ehf  K2     chi2/n   76.02 (true    0.20, n 244)  -26.8 (26.1) | -6.8 (8.9) | -14.8 (15.4) | -19.6 (17.9)  | v_max 4230  start 1 of 6 (1 minima)  9 s
+skewexp  static  mc    ehf  K3     chi2/n    7.24 (true    0.20, n 244)  -2.9 (3.4) | -21.2 (19.9) | -2.2 (16.4) | +42.5 (40.2)  | v_max 4828  start 1 of 6 (2 minima)  2 s
+skewexp  static  mc    ehf  K4     chi2/n    0.50 (true    0.20, n 244)  -2.7 (2.8) | -7.5 (7.2) | -4.4 (4.8) | -9.2 (9.1)  | v_max 4860  start 5 of 6 (2 minima)  2 s
+skewexp  static  mc    ehf  spl200 chi2/n    0.14 (true    0.20, n 244)  +0.2 (0.2) | +0.5 (0.6) | -0.4 (0.4) | +0.1 (0.1)  | v_max 5002  start 0 of 5 (1 minima)  12 s

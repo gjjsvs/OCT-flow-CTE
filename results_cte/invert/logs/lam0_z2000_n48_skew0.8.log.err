@@ -1,0 +1,2 @@
+D:\users\Gijs\Flow\Split-step OCT decorrelation simulation (GPU)\.claude\worktrees\cte-moments\invert_cte.py:256: RuntimeWarning: invalid value encountered in sqrt
+  cov = np.linalg.inv(J.T @ J); sv = np.sqrt(np.einsum('zi,ij,zj->z', B.phi(zf), cov, B.phi(zf)))

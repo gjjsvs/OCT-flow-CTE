@@ -74,6 +74,7 @@ if __name__ == '__main__':
     ap.add_argument('--batch', type=int, default=3)
     ap.add_argument('--part', default='0/1')
     ap.add_argument('--w', type=float, default=WBEAM)
+    ap.add_argument('--kcut', type=float, default=0.0, help='gates: use the wavenumbers up to this one only (range check; file name with _kc<kcut>)')
     ap.add_argument('--floor', type=float, default=1e-4, help='gates: noise floor of the wavenumber integral, relative to k = 0 (other values: file name with _f<floor>)')
     ap.add_argument('--out', default='results_cte')
     ap.add_argument('--npts', type=int, default=0, help='stop after this many points (timing)')
@@ -141,6 +142,7 @@ if __name__ == '__main__':
                 X[k][np.ix_(ip[m], ik)] = d[k][m]
             have[np.ix_(ip[m], ik)] = True
         assert have.all(), f'{have.sum()} of {have.size} points (p, k)'
+        if a.kcut: mkc = KKa <= a.kcut * 1.001; KKa = KKa[mkc]; nk = len(KKa); X = {k: v[:, mkc] for k, v in X.items()}
         bins = [(l > 2 * (zc - HALF)) & (l <= 2 * (zc + HALF)) for zc in ZZ]
 
         def path(Xk):
@@ -165,6 +167,6 @@ if __name__ == '__main__':
             out[f'{gn}/G0'] = Gb; out[f'{gn}/K'] = Kb
             q = quad(Kb, sp) / Gb
             print(f'{gn}: <Omega^2> of Poiseuille per gate (1/s^2): ' + ' '.join(f'{z:g}: {x:.4e}' for z, x in zip(ZZ[::max(1, len(ZZ) // 8)], q[::max(1, len(ZZ) // 8)])), flush=True)
-        fo = f'{a.out}/kernel/gates_{a.set}_N{a.N}_w{a.w:g}' + (f'_f{a.floor:g}' if a.floor != 1e-4 else '') + '.npz'
+        fo = f'{a.out}/kernel/gates_{a.set}_N{a.N}_w{a.w:g}' + (f'_f{a.floor:g}' if a.floor != 1e-4 else '') + (f'_kc{a.kcut:g}' if a.kcut else '') + '.npz'
         np.savez(fo, Z=ZZ, half=HALF, T=T, S=S, w=a.w, N=a.N, kmax=KKa[-1], knots=KNOTS, groups=np.array([gname(g) for g in groups]), **out)
         print('saved', fo, flush=True)

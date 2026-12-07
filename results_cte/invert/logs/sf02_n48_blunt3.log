@@ -1,0 +1,10 @@
+blunt3   matched mc    ehf  K1     chi2/n   31.40 (true    0.32, n 346)  -14.0 (12.7) | -5.7 (7.3) | -5.7 (7.3) | -14.0 (12.7)  | v_max 4945  start 0 of 1 (1 minima)  3 s
+blunt3   matched mc    ehf  K2     chi2/n    4.29 (true    0.32, n 346)  -3.7 (3.3) | -4.5 (6.0) | -26.4 (27.3) | -34.4 (31.6)  | v_max 4700  start 3 of 6 (1 minima)  16 s
+blunt3   matched mc    ehf  K3     chi2/n    0.37 (true    0.32, n 346)  +0.2 (0.3) | +0.2 (0.3) | -6.0 (6.6) | -8.7 (8.2)  | v_max 5011  start 0 of 6 (1 minima)  8 s
+blunt3   matched mc    ehf  K4     chi2/n    0.28 (true    0.32, n 346)  -0.6 (0.6) | -0.2 (0.5) | -7.8 (8.0) | -8.5 (8.4)  | v_max 4974  start 2 of 6 (1 minima)  8 s
+blunt3   matched mc    ehf  spl200 chi2/n    0.21 (true    0.32, n 346)  -0.1 (0.5) | -0.2 (0.2) | -2.0 (2.3) | -3.4 (3.1)  | v_max 5013  start 4 of 5 (1 minima)  26 s
+blunt3   static  mc    ehf  K1     chi2/n   24.73 (true    0.34, n 346)  -12.8 (11.8) | -3.9 (6.0) | -3.9 (6.0) | -12.8 (11.8)  | v_max 5043  start 0 of 1 (1 minima)  3 s
+blunt3   static  mc    ehf  K2     chi2/n    2.72 (true    0.34, n 346)  -2.2 (2.2) | -1.1 (2.5) | -21.3 (22.6) | -31.3 (28.5)  | v_max 4891  start 1 of 6 (1 minima)  4 s
+blunt3   static  mc    ehf  K3     chi2/n    0.42 (true    0.34, n 346)  +0.3 (0.4) | +1.1 (1.3) | -1.1 (2.1) | -2.7 (2.7)  | v_max 5102  start 2 of 6 (1 minima)  5 s
+blunt3   static  mc    ehf  K4     chi2/n    0.35 (true    0.34, n 346)  -0.4 (0.4) | +0.5 (0.7) | +0.2 (0.5) | +3.5 (3.5)  | v_max 5062  start 2 of 6 (1 minima)  8 s
+blunt3   static  mc    ehf  spl200 chi2/n    0.21 (true    0.34, n 346)  -0.2 (0.5) | -0.2 (0.2) | -0.5 (0.6) | -3.3 (3.2)  | v_max 5002  start 1 of 5 (1 minima)  18 s

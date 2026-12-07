@@ -1,0 +1,2 @@
+pois     matched mc    cte  spl200 chi2/n    0.01 (true    0.10, n 20)  +0.1 (0.2) | +0.2 (0.3) | +0.6 (15.4) | +35.9 (52.6)  | v_max 6088  start 4 of 5 (1 minima)  0 s
+pois     static  mc    cte  spl200 chi2/n    0.01 (true    0.08, n 20)  +0.1 (0.1) | +0.2 (0.4) | +0.4 (15.4) | +42.4 (54.0)  | v_max 5672  start 4 of 5 (1 minima)  0 s

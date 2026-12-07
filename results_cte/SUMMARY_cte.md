@@ -681,17 +681,271 @@ EHF checks:
 - The gamma mixture is a two-parameter shape chosen because it matches the tau^4 term and decays without a plateau;
   it was tested on two profiles only, and against the smoothed MC.
 
+## Sixth step (6-7 Dec 2026, CPU): the kernel of <Omega^2> in the shear rate, and the inversion on both routes
+
+Gijs's answer to item 2 of the previous "Next" (6 Dec): implement both, moments against the CTE at all gates and whole
+curves against the plain EHF at the shallowest gates, and compare; the EHF is also wanted later for geometries with
+less multiple scattering (capillaries, forward-scattering error to deeper static layers; not started here).
+
+Code: `cte_slab.py` / `cte_beam.py` (closing step split into `_hom` / `amps_grid`, results unchanged;
+`BeamCTE.kernel_basis`), `cte_kernel.py` (basis of the shear rate, `--stage solve` and `--stage gates`),
+`test_cte_kernel.py`, `test_cte_kernel_dz.py`, `test_cte_kernel_gates.py` (logs: results_cte/test_cte_kernel*.log),
+`invert_cte.py` (fits and `--report`). Results: results_cte/kernel (per-gate kernels `gates_*.npz`, logs),
+results_cte/invert (fits, tables_n48.md, tables_n32.md, invert_spline_n48.png, invert_param_n48.png, logs).
+The raw solves per Laplace point and wavenumber (`k_*.npz`, 190 MB, 27 files) are not in git; a copy is in
+`D:\users\Gijs\Flow\cte_kernel_solves\`. Everything on the CPU.
+
+### The kernel
+
+With light in along z and detection along -z a uniform velocity gives no Doppler frequency (the phase increments
+K0 ds_x v of the collisions telescope), so Omega = -K0 Int s_x v'(z) dz along the path and <Omega^2> is a quadratic
+form in the shear rate v'(z), not in v. With v' = Sum_l s_l H_l(z):
+
+    G0(Z_g) <Omega^2>(Z_g) = s^T K(Z_g) s
+
+- Basis H_l: 25 clamped cubic B-splines on 0..2000 um, interior knots 50, 100, 200, 300, ..., 1800, 1900, 1950 um.
+  Largest projection error of v' / max |v'|: Poiseuille 1.8e-15, skew0.8 1.2e-15, skewexp 6.7e-5, blunt3 7.8e-4.
+- Per Laplace variable and transverse wavenumber: K_kl = 2 K0^2 Int dz H_k psi^T a C G[H_l a C F0], with F0 the
+  zeroth-order solution, G the solution operator, a = sqrt(1 - mu^2), C = cos phi (flow along k) or sin phi (flow
+  across k; through the odd sector); the kernel is the mean of the two (isotropic lateral weight), symmetrised.
+- The adjoint field psi is a forward solve: the stacked operator X obeys X^T = Lambda X Lambda^-1 with
+  Lambda = diag(n_m w_i), n_0 = 2, n_m = 1, and is unchanged under mu -> -mu (J), so psi = Lambda J G[J Lambda^-1 d]
+  with d the detection (exit along -z, exact backward phase function at the last collision).
+- Cost: H_l is a scalar function of z, so Vinv (a C F0 / mu) and V^T (C^T a psi) are formed once per (p, k) and each
+  basis function costs a recursion in mode amplitudes. Nine single-thread processes: shallow set N = 32 65 min,
+  N = 48 3.0 h; deep set (two backdrops) N = 32 2.1 h.
+- Per gate (`--stage gates`): the same chain as the fourth and fifth steps (integral over k with the weight
+  exp(-rho^2 / w^2), w = 31.5 um, the beam's own; Bromwich inversion; centred bins; noise-floor mask 1e-4).
+  Shallow set: 900 um slab, T = 8000, smoothing s = 50 um (25 um rms in depth), k to 0.16 /um, gates 100..750 um
+  every 50 (bins +-25 um). Deep set: 2 mm slab, matched and static backdrop, T = 32000, s = 200 um, k to 0.08 /um,
+  N = 32, gates 900..5900 um every 200 (bins +-100 um).
+
+### Checks of the kernel
+
+| check | result |
+|---|---|
+| `moments()` after the refactor against the stored run of 5 Dec (single thread) | <= 5.5e-13 (with 6 MKL threads up to 1e-7 at k = 0.016 /um, from rounding in the eigenmodes) |
+| s^T K s against `moments()` per point of the Bromwich line, thin slab | 9e-8 to 1e-3 at the points that carry the result; factors at the high-frequency end of the line (see below) |
+| the same, 2 mm slab, both backdrops, three profiles | <= 4.7e-3 at all tested points |
+| per gate, grid dz = 10 against 2.5 um, k = 0, 0.0101, 0.0403 /um | kernel - moments <= 1.1e-4 of the k = 0 contribution (skewexp at 100 um; Poiseuille 5e-6); kernel dz 10 - 2.5: <= 4.8e-5 |
+| per-gate kernel against the direct runs of the fifth step, shallow, N = 32, w = 31.5 um | Poiseuille <= 2.6e-5; skewexp <= 6e-5 to 500 um, up to 5e-3 at 600-700 um (the direct runs mask the wavenumbers per profile) |
+| the same, deep set | Poiseuille <= 5e-7 (both backdrops); skewexp <= 1.4e-3 |
+| asymmetry of K before symmetrising | 2e-5 to 2e-3 at the points that carry the result |
+
+The high-frequency end of the Bromwich line: there the kernel's pairing quadrature in z and `moments()` differ by
+factors, and `moments()` itself changes by 7-60 % between dz = 10 and 5 um. These points are suppressed by the
+Gaussian window of the inversion, which is why the test was redone per gate (`test_cte_kernel_dz.py`): at gate level
+dz = 10 um is converged to 1e-4. I first read the per-point numbers as a failure of the kernel; they are not.
+
+Sensitivity of the per-gate kernel (model <Omega^2> at the true profiles, N = 32):
+
+| change | shallow set | deep set |
+|---|---|---|
+| noise floor of the wavenumber mask 1e-5 or 3e-4 instead of 1e-4 | 0.1-0.5 % at 550-750 um, less above | <= 0.17 % (1e-5) |
+| floor 1e-3 | +0.3 to +0.8 % from 300 um (cuts signal) | up to 0.8 % |
+| half the range of k (0.08 instead of 0.16 /um; deep 0.04 instead of 0.08) | -0.5 % at 100 um, -1.5 % at 150-200 um, -0.7 % at 250, -0.3 % at 300, <= 0.1 % from 350 um | <= 0.13 % |
+| k to 0.12 instead of 0.16 /um | -0.24 % at 100 um, -0.39 % at 150, -0.26 % at 200, -0.1 % at 250, <= 0.04 % from 300 um | |
+
+So the range k <= 0.16 /um leaves an estimated 0.2 % (model low) at 150-200 um, by the ratio of the two steps; at
+100 um the steps do not shrink (0.29 %, 0.24 %), so that gate is not converged in k either.
+
+### The model at the true profiles against the gated MC (no fit, nothing adjusted)
+
+Model <Omega^2> / MC per gate, means over the gates of each band (results_cte/invert/forward_n48.md per gate;
+MC error 0.04-0.8 % per gate; shallow kernel N = 48, deep kernel N = 32, w = 31.5 um):
+
+| case | 100 um | 150 | 200-400 | 450-750 | 900-1900 | 2100-2900 | 3100-3900 | 4100-5500 | largest deviation from 150 um |
+|---|---|---|---|---|---|---|---|---|---|
+| pois matched | 0.989 | 1.000 | 1.003 | 1.000 | 0.999 | 0.995 | 0.994 | 0.999 | 0.8 % |
+| pois static | 0.992 | 1.001 | 1.003 | 1.000 | 0.999 | 0.994 | 0.991 | 0.994 | 1.3 % |
+| skew0.8 matched | 0.992 | 1.001 | 1.003 | 1.003 | 1.003 | 0.992 | 0.995 | 0.998 | 1.3 % |
+| skewexp matched | 0.988 | 1.000 | 1.005 | 1.008 | 1.001 | 0.992 | 0.998 | 0.996 | 1.4 % |
+| skewexp static | 0.990 | 1.001 | 1.004 | 1.007 | 1.003 | 0.994 | 0.997 | 0.994 | 1.2 % |
+| blunt3 matched | 0.989 | 0.999 | 1.002 | 1.002 | 1.001 | 0.996 | 0.995 | 0.995 | 1.0 % |
+| blunt3 static | 0.990 | 1.001 | 1.004 | 1.003 | 1.001 | 0.992 | 0.989 | 0.998 | 1.4 % |
+
+With the N = 32 shallow kernel the 100 um gate is 2.5-2.8 % low and the rest within 0.2 % of this table
+(forward_n32.md). So the kernel model holds to 1.4 % at every gate from 150 um to 5.5 mm for seven cases, and is about
+1 % low at 100 um (not converged in N and k there).
+
+### Fits (invert_cte.py)
+
+- Data per gate: q = <Omega^2> from the fit (1 - g) / tau^2 = q / 2 - c tau^2 over the lags with 1 - g < 0.08
+  (g = Re G / G(0)), of the MC smoothed in depth as the kernel is and summed over centred bins; error from the eight
+  groups. Gates to 5.5 mm (the smoothing needs MC data 0.35 mm beyond the bin; the run ends at 6 mm): 38 gates.
+- Residuals in the rms frequency, (sqrt(q_model) - sqrt(q)) / sigma, sigma from the MC error and a relative model
+  error eps = 1 % of q. The moment part needs no transport solve (a fit takes less than a second).
+- Routes: `cte` (moments at all gates from 100 um); `ehf` (whole curves |g(tau)| at single MC gates every 25 um
+  from 25 um to z_ehf against the plain EHF, EHFfast with the real phase function, noise = MC groups and a floor
+  sigma_f in quadrature; moments from the gate at z_ehf down); `deep` (moments from 300 um down only).
+- Profile bases: `param` (walls known, v = (1 - u^2)(a0 + a1 u + a2 u^2 + a3 u^3), K = 1..4) and `spline` (v' a
+  clamped cubic B-spline with knots every 200 um, a subspace of the kernel's basis; v by integration from the near
+  wall, v = 0 at the far wall eliminated as a linear constraint; 12 parameters; penalty lam = 1 on the second
+  differences of the coefficients of v' in 1/s, times the knot spacing in mm).
+- Levenberg-Marquardt, analytic Jacobian for the moments. Five starts (skewed parabolas, amplitude by a line
+  search) and the previous K; each start fitted on the moments, the best one on the full objective. The sign of v
+  is free and set to v > 0 below the near wall.
+- Scores: median (rms) of v_est - v_true in % of v_max per band 0-0.5 / 0.5-1 / 1-1.5 / 1.5-2 mm. All tables:
+  results_cte/invert/tables_n48.md (N = 48 shallow kernel; tables_n32.md the same with N = 32).
+
+Gated MC, spline basis, gates to 5.5 mm (chi2 / n of the fit, of the true profile):
+
+| case | cte: moments at all gates | ehf: curves to 300 um, floor 0.005 | ehf: curves to 200 um, floor 0.02 | deep: moments from 300 um |
+|---|---|---|---|---|
+| pois matched | +0.1 (0.1), +0.2 (0.2), +0.2 (0.5), -0.1 (0.9); 0.06, 0.16 | -0.3 (0.7), +0.2 (0.8), -8.3 (8.0), -7.7 (7.5); 3.99, 5.90 | +0.0 (0.1), +0.1 (0.2), -2.2 (2.6), -2.1 (2.6); 0.19, 0.24 | +0.3 (0.3), +0.3 (0.3), +0.2 (0.6), -0.0 (0.8) |
+| skew0.8 matched | +0.1 (0.2), -0.2 (0.4), -2.0 (1.9), +0.1 (1.1); 0.11, 0.27 | -0.4 (0.9), -1.2 (2.8), -6.1 (5.7), -3.6 (3.8); 2.84, 4.96 | +0.0 (0.1), -0.3 (0.9), -2.7 (2.6), -0.8 (1.2); 0.19, 0.25 | +0.7 (0.8), +0.3 (0.4), -1.4 (1.4), +0.6 (1.1) |
+| skewexp matched | +0.3 (0.4), +0.1 (0.1), -0.9 (0.8), +0.6 (0.8); 0.14, 0.40 | +0.6 (0.9), -2.0 (1.8), -1.5 (1.6), -1.4 (1.2); 1.26, 2.44 | +0.2 (0.3), +0.1 (0.2), -0.9 (0.9), +0.5 (0.7); 0.14, 0.20 | -0.4 (0.4), -0.6 (0.6), -1.6 (1.5), -0.0 (0.8) |
+| blunt3 matched | +0.2 (0.2), +0.1 (0.2), -0.8 (1.3), -2.3 (2.1); 0.04, 0.18 | -0.2 (0.8), +0.2 (0.9), -12.3 (11.9), -12.3 (11.7); 3.07, 4.85 | +0.1 (0.1), +0.2 (0.2), -2.8 (3.3), -4.5 (4.3); 0.18, 0.23 | +0.9 (1.0), +0.9 (1.0), -0.1 (1.0), -1.4 (1.4) |
+| pois static | +0.1 (0.1), +0.1 (0.1), +0.1 (0.2), -1.4 (1.3); 0.04, 0.31 | -0.4 (0.7), -0.0 (0.8), -4.4 (4.4), -9.0 (8.8); 3.92, 5.94 | -0.0 (0.1), +0.0 (0.2), -0.5 (0.6), -2.4 (2.4); 0.19, 0.27 | +0.4 (0.4), +0.4 (0.4), +0.1 (0.3), -1.3 (1.2) |
+| skewexp static | +0.3 (0.3), +0.5 (0.5), -0.4 (0.4), +0.2 (0.2); 0.13, 0.37 | +0.6 (0.9), -1.8 (1.6), -1.2 (1.3), -2.2 (2.3); 1.26, 2.44 | +0.2 (0.2), +0.5 (0.6), -0.4 (0.4), +0.1 (0.1); 0.14, 0.20 | -0.1 (0.2), +0.2 (0.3), -0.7 (0.6), -0.4 (0.4) |
+| blunt3 static | +0.1 (0.2), +0.2 (0.2), -0.4 (0.6), -3.2 (3.2); 0.05, 0.34 | -0.3 (0.8), +0.0 (0.4), -2.6 (2.6), -8.1 (8.0); 2.96, 4.98 | +0.1 (0.1), +0.1 (0.1), -0.6 (0.7), -3.6 (3.6); 0.18, 0.26 | +1.0 (1.0), +1.0 (1.0), -0.3 (0.8), -3.1 (3.0) |
+
+Mean |median| (mean rms) per band over the seven cases:
+
+| data | route, variant | basis | gates to | 0-0.5 mm | 0.5-1 | 1-1.5 | 1.5-2 | worst band median |
+|---|---|---|---|---|---|---|---|---|
+| MC | cte | spl200 | 5.5 mm | 0.2 (0.2) | 0.2 (0.3) | 0.7 (0.8) | 1.1 (1.4) | -3.2 (blunt3 static, 1.5-2 mm) |
+| MC | cte, first gate 150 um | spl200 | 5.5 | 0.1 (0.1) | 0.2 (0.2) | 0.7 (0.8) | 1.1 (1.4) | -3.2 |
+| MC | cte, N = 32 shallow kernel | spl200 | 5.5 | 0.5 (0.6) | 0.5 (0.5) | 0.5 (0.7) | 1.2 (1.4) | -3.2 |
+| MC | cte, eps = 0.3 % | spl200 | 5.5 | 0.2 (0.2) | 0.2 (0.3) | 0.6 (0.7) | 1.1 (1.5) | -3.6 |
+| MC | cte, knots every 100 um | spl100 | 5.5 | 0.4 (0.4) | 0.6 (0.7) | 1.1 (1.2) | 1.5 (2.3) | -3.8 |
+| MC | cte | spl200 | 3 mm | 0.2 (0.2) | 0.2 (0.2) | 0.7 (0.7) | 0.9 (1.0) | -2.1 |
+| MC | cte | spl200 | 2 mm | 0.2 (0.2) | 0.2 (0.3) | 0.8 (0.8) | 0.6 (0.9) | -1.8 |
+| MC | cte | spl200 | 0.75 mm | 0.2 (0.2) | 0.2 (0.7) | 5.8 (6.2) | 8.6 (7.9) | -21.6 |
+| MC | deep | spl200 | 5.5 | 0.5 (0.6) | 0.5 (0.6) | 0.6 (0.9) | 1.0 (1.3) | -3.1 |
+| MC | ehf, z_ehf 300 um, floor 0.005 | spl200 | 5.5 | 0.4 (0.8) | 0.8 (1.3) | 5.2 (5.1) | 6.3 (6.2) | -12.3 |
+| MC | ehf, z_ehf 200 um, floor 0.005 | spl200 | 5.5 | 0.3 (0.6) | 0.6 (1.0) | 4.3 (4.1) | 5.3 (5.2) | -10.0 |
+| MC | ehf, z_ehf 150 um, floor 0.005 | spl200 | 5.5 | 0.3 (0.5) | 0.5 (1.1) | 5.3 (5.0) | 5.9 (5.8) | -12.6 |
+| MC | ehf, z_ehf 300 um, floor 0.01 | spl200 | 5.5 | 0.2 (0.7) | 0.6 (0.7) | 1.8 (1.9) | 2.3 (2.5) | -3.4 |
+| MC | ehf, z_ehf 300 um, floor 0.02 | spl200 | 5.5 | 0.1 (0.5) | 0.3 (0.3) | 1.2 (1.3) | 1.5 (1.7) | -3.4 |
+| MC | ehf, z_ehf 200 um, floor 0.01 | spl200 | 5.5 | 0.1 (0.3) | 0.3 (0.6) | 2.4 (2.4) | 3.1 (3.1) | -6.0 |
+| MC | ehf, z_ehf 200 um, floor 0.02 | spl200 | 5.5 | 0.1 (0.2) | 0.2 (0.3) | 1.5 (1.6) | 2.0 (2.1) | -4.5 |
+| exact | cte | spl200 | 5.5 | 0.0 (0.0) | 0.0 (0.1) | 0.3 (0.3) | 0.4 (0.4) | -2.1 (blunt3 matched) |
+| exact | ehf | spl200 | 5.5 | 0.0 (0.0) | 0.0 (0.0) | 0.3 (0.3) | 0.4 (0.4) | -2.1 |
+| exact | deep | spl200 | 5.5 | 0.5 (0.5) | 0.5 (0.5) | 0.3 (0.4) | 0.4 (0.5) | -1.1 |
+| noisy | cte | spl200 | 5.5 | 0.0 (0.0) | 0.0 (0.1) | 0.5 (0.6) | 0.6 (0.6) | -2.7 |
+| MC | cte | K4 | 5.5 | 0.5 (0.6) | 2.6 (2.5) | 2.2 (2.5) | 4.2 (4.2) | -9.3 (skewexp static) |
+| MC | ehf, z_ehf 300 um, floor 0.005 | K4 | 5.5 | 1.7 (1.8) | 3.2 (3.5) | 4.0 (4.4) | 5.9 (5.9) | -11.6 |
+
+Parametric family, profiles inside the family, gated MC (cte / ehf with z_ehf 300 um and floor 0.005 / ehf with
+z_ehf 200 um and floor 0.02):
+
+| case, K | cte | ehf, floor 0.005 | ehf, 200 um, floor 0.02 |
+|---|---|---|---|
+| pois matched, K = 1 | +0.0, +0.1, +0.1, +0.0 | -0.5, -1.1, -1.1, -0.5 | +0.0, +0.0, +0.0, +0.0 |
+| pois static, K = 1 | +0.1, +0.1, +0.1, +0.1 | -0.5, -1.0, -1.0, -0.5 | +0.0, +0.1, +0.1, +0.0 |
+| skew0.8 matched, K = 2 | +0.1, -0.2, -0.6, -0.5 | -1.3, +0.7, +4.7, +4.0 | +0.0, -0.1, -0.2, -0.1 |
+
+Outside the family K = 4 leaves up to 9 % (skewexp) and up to 7 % (blunt3) in every route: the family error, as in
+the kernel_param tests of results_kernel/param. The spline has no such error.
+
+### The smoothness penalty is doing real work: two branches of the shear rate
+
+Without the penalty the spline fits of the moments end, for some cases, at a profile that is wrong by tens of % in
+the far half and fits the data as well as the right one (cte, N = 48, data chi2 of 38 gates; v_est - v_true in % of
+v_max at 1.3 / 1.5 / 1.7 / 1.9 mm):
+
+| case | lam = 0 | lam = 0.01 | lam = 1 | the true profile itself |
+|---|---|---|---|---|
+| skew0.8 matched | chi2 2.27: +58, +96, +144, +114 | 2.55: +56, +103, +137, +106 | 3.96: -2, -2, -0, +1 | 10.3 |
+| skewexp matched | 1.76: +81, +105, +139, +139 | 2.07: +0, -1, -1, +4 | 2.19: -1, -1, +0, +1 | 15.1 |
+| pois matched | 1.93: +8, +11, +1, +11 | 2.01: +4, +2, -0, +4 | 2.16: -0, -1, -1, +1 | 6.1 |
+
+Mean |median| per band over the seven cases against lam (spl200, cte):
+
+| lam | gates to 5.5 mm | gates to 2 mm |
+|---|---|---|
+| 0 | 0.2, 1.3, 20.7, 38.2 | 0.2, 2.0, 27.8, 68.4 |
+| 0.01 | 0.2, 0.3, 7.6, 19.0 | 0.2, 1.2, 11.2, 18.5 |
+| 0.1 | 0.2, 0.3, 0.6, 1.1 | 0.2, 0.3, 0.6, 1.3 |
+| 1 (default) | 0.2, 0.2, 0.7, 1.1 | 0.2, 0.2, 0.8, 0.6 |
+| 10 | 0.2, 0.2, 1.1, 1.3 | 0.2, 0.3, 1.8, 2.9 |
+
+What happens: <Omega^2> is quadratic in v', so going down the gates each new depth interval's shear rate is the
+root of a quadratic, and there are two. The roots meet where v' = 0, at the velocity maximum, and a fit can pass
+onto the other branch there: the profile then keeps rising beyond the maximum (at a lower slope than the mirror
+image, because the cross terms between the near and the far half are not small: flipping the sign of v' beyond the
+maximum at fixed |v'| raises <Omega^2> by 10-14 % for Poiseuille, 3-6 % for blunt3 and 20-40 % for the skewed
+profiles at the gates below the channel) and falls to zero in the last knot interval at the wall. The moments do not tell the two
+apart at the 1 % level of the model error; the wrong branch has a kink of v' at the maximum and a steep fall at the
+wall, which is what the penalty on the second differences of v' rejects. With lam from 0.1 to 10 (two decades) the
+right branch has the lower objective in all 14 fits, and the multi-start finds both (e.g. skew0.8 matched at
+lam = 1: 4.3 against 15.2). The parametric family cannot represent the wrong branch well; its K = 3 fits of skewexp
+are its attempt (+80 to +100 % at the far wall).
+
+This is a property of the moments, not of this code: any fit of |g| at small lag has it, and it needs prior
+knowledge (smooth profile, one maximum, v = 0 at both walls) or a quantity that is odd in v.
+
+### Reading
+
+1. Moments against the CTE kernel recover all seven profiles from the gated MC: mean |median| error 0.2 % of v_max
+   in the first millimetre, 0.7 % at 1-1.5 mm, 1.1 % at 1.5-2 mm; worst band -3.2 % (blunt3, static backdrop, far
+   wall). No chains, no adjusted parameter, a fit in under a second once the kernel exists. The chi2 / n of the true
+   profile is 0.16-0.40 with eps = 1 %, 2.2 with eps = 0.3 %: the model-MC difference is about 0.5 % rms, structured
+   in depth, and larger than the MC's statistical error.
+2. The errors of the MC fits are systematic, not noise: with the model's own data plus the MC's noise the same
+   fits give 0.0, 0.0, 0.5, 0.6 %. The exact-model test itself leaves 0.3-0.4 % in the far half (the penalty, and
+   for blunt3 the 200 um knots: -2.1 % at the far wall with the matched backdrop).
+3. A-line depth: gates to 2 mm do as well as gates to 5.5 mm (0.2, 0.2, 0.8, 0.6) as long as the penalty is on;
+   the formal sigma of the last half millimetre without deep gates is 8-19 % of v_max against 2-7 % with them, so with gates to
+   2 mm the far half rests on the penalty and the wall condition more than on data. Gates to 0.75 mm leave the far
+   half undetermined (6-9 %), the near half within 0.2 %.
+4. What the shallow gates add: little to the errors (deep-only: 0.5, 0.5, 0.6, 1.0 against 0.2, 0.2, 0.7, 1.1), a
+   lot to the formal precision of the first 0.5 mm (sigma 0.2-0.4 % against 1.9-2.7 %). The 100 um gate, 1 % low in
+   the model, costs 0.1 % (first gate at 150 um: 0.1, 0.2, 0.7, 1.1).
+5. The hybrid route (EHF curves at the shallowest gates): with the MC's own noise as weights (floor 0.005) the
+   EHF's model error at 100-300 um (1-6 % high in the 1/e rate, fifth step) dominates the objective (chi2 / n of the
+   true profile 2.4-5.9 with 312 curve points against 34 moments) and is paid for in the far half, which the data
+   determine least: -4 to -12 % at 1-2 mm for Poiseuille and blunt3. The first 0.5 mm is within 0.3-0.6 % in the
+   median but 0.7-0.9 % rms (a ripple of +-1 % over the EHF gates). With a floor that covers the EHF's model error
+   (0.02, chi2 / n of the true profile 0.20-0.27) and curves to 200 um the hybrid gives 0.1, 0.2, 1.5, 2.0: the
+   near half as good as the moments, the far half about twice worse. In the family, K = 1 or 2: 0.0-0.2 % with that
+   floor, 0.5-1.3 % low at 0-1 mm (and +4-5 % in the far half for skew0.8) with the floor 0.005.
+6. So for blood in this geometry the moments against the CTE are the better model at every gate from 150 um, and
+   the EHF is not needed at the shallow gates; what it offers is the gates above 100 um (25-75 um), which the
+   kernel does not reach, and whole curves rather than one number per gate. The route is in place and tested
+   (exact-model test 0.0, 0.0, 0.3, 0.4) for the geometries with less multiple scattering that Gijs has in mind.
+
+### Own errors in this step
+
+- The first spline basis took v as a cubic spline; its derivative (quadratic, C1) is not in the cubic C2 basis of
+  the kernel (projection errors 4-31 %). Fixed by making v' the spline and v its integral.
+- I read the per-point differences between kernel and `moments()` at the high-frequency end of the Bromwich line as
+  a failure (see above); the gate-level test showed they do not matter.
+- The first multi-start-free runs ended on the wrong branch for skewexp matched (+70 to +110 % in the far half,
+  chi2 / n 1.17 against 0.57 for the true profile) and I had the sign convention on the sum of v over the channel,
+  which picked mirrored solutions; the convention is now the mean of v over the first 300 um.
+- My notes of the first runs had the hybrid's moments start at 350 um; they start at the gate at z_ehf (300 um), so
+  that gate enters both blocks.
+
+### Caveats
+
+- The walls (0 and 2 mm) and v = 0 at both are assumed known in both bases; mu_s and the phase function are those
+  of the MC. One medium (blood, GK alpha 0.49, 35 /mm), one beam, one channel.
+- The far half is selected by the smoothness penalty between two branches (previous subsection); lam = 0.1-10 all
+  work here, but the profiles tested are all smooth with one maximum.
+- Neighbouring gate bins overlap through the depth smoothing (25 um rms shallow, 100 um deep) and are treated as
+  independent; chi2 / n is therefore not a calibrated statistic, and eps = 1 % is a chosen model error.
+- Kernel numerics: 100 um gate not converged in N and k (1 % low); noise-floor mask +-0.3 % at 550-750 um; range of
+  k 0.2 % low at 150-200 um; deep set N = 32 only (the fourth step found N = 32, 48, 64 to agree to 6e-5 from
+  0.5 mm for the moments).
+- The beam transit term 2 v^2 / w^2 is not in the model: <= 0.4 % of <Omega^2> at 100-300 um, 0.05 % at 1 mm here;
+  it would matter where the shear is low.
+- Only the second moment is used. The fourth moment's kernel (kurtosis, for whole curves by the gamma-mixture
+  closure) is not built; it is quartic in v'.
+- The EHF block uses nfine = 10 (0.2 s per evaluation); the fifth step found nfine = 80 necessary for small-lag
+  moments of the EHF, not for its curves.
+
 ## Next
 
-1. The kernel of <Omega^2> (and of the fourth moment) per gate in the profile basis with the lateral weight
-   (`kernel_basis` at each k, then the weight integral), for the inversion, now for all gates from 0.1 mm: thin
-   slab and k to 0.16 /um above 0.8 mm depth (w = 31.5 um), the 2 mm slab below (w = 30-60 um, k to 0.04-0.08).
-2. The data side of a moment inversion: the second moment (and kurtosis) per gate from g(tau) with their errors,
-   and a first fit of the profile from the second moments alone with the kernel of item 1; then whole curves with
-   the gamma-mixture closure from about 0.4 mm down. To decide with Gijs: whether the gates above 0.4 mm depth are
-   fitted by moments (CTE), by whole curves with the plain EHF (to 0.25-0.3 mm), or both for comparison.
-3. A better g(tau) at the shallow gates than a two-moment closure: the correlation transfer at finite lag (the
-   phase function kernel times exp(i q . v tau), coupled azimuthal orders as at a transverse wavenumber), or more
-   moments. Not started.
-4. mu_s other than 35/mm and the two-layer case (mu_2 below the channel), which the eigenmode solver takes
-   without change of method.
+1. g(tau) itself, not only its curvature: the fourth moment's kernel (quartic in v') for the gamma-mixture closure,
+   or the correlation transfer at finite lag (the phase function kernel times exp(i q . v tau), coupled azimuthal
+   orders as at a transverse wavenumber). The moments use the lags with 1 - g < 0.08 only; the rest of each curve
+   is unused so far.
+2. A quantity that tells the two branches of the shear rate apart without a prior (odd in v, or the transit term).
+3. mu_s other than 35 /mm and the two-layer case (mu_2 below the channel): the eigenmode solver takes them without
+   change of method, and the kernel then depends on mu_1, mu_2 (to fit them, a small grid of kernels). This is
+   where the paused kernel-mu thread of model C would continue.
+4. Unknown walls (the knots and the wall condition assume 0 and 2 mm).
+5. The EHF route for geometries with less multiple scattering (capillaries, forward-scattering error to deeper
+   static layers), when Gijs gets to them.

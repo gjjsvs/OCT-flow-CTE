@@ -17,7 +17,7 @@ Routes (--routes):
   ehf      the gates up to --zehf (default 300 um) as whole curves |g(tau)| against the plain EHF (ehf_fast.EHFfast, real
            phase function; single MC gates every 25 um from 25 um; sigma from the groups and the floor --sigfloor), the
            gates below by moments
-  deep     moments from the first gate below --zehf only (what the shallow gates add, either way)
+  deep     moments from the gate at --zehf down only (what the shallow gates add, either way)
 Profiles (--basis): param (walls known, v = (1 - u^2)(a0 + a1 u + a2 u^2 + a3 u^3), K = 1..4 in turn, as kernel_param.py)
   or spline (the shear rate v' a clamped cubic B-spline on 0..2 mm with knots every --dknot um, a subspace of the
   kernel's basis; v its integral from the near wall, with the far wall's v = 0 as a linear constraint that is
@@ -29,9 +29,9 @@ Scores: median (rms) of v_est - v_true in % of v_max per depth band 0-0.5 / 0.5-
 fit and of the true profile.
 
 -> results_cte/invert/fit_<profile>_<backdrop>_<data>_<route>_<basis>[_z<zmax>][_<tag>].npz, and with --report
-   results_cte/invert/SUMMARY_invert.md / invert.png from the fits on disk.
+   results_cte/invert/tables_<tag>.md, invert_spline_<tag>.png, invert_param_<tag>.png from the fits on disk with that tag.
 Usage: python invert_cte.py --profiles pois skew0.8 skewexp blunt3 --backdrops matched static --routes cte ehf deep
-       python invert_cte.py --report
+       python invert_cte.py --report --tag n48
 """
 import os, sys, glob, math, argparse, time
 sys.path.insert(0, os.getcwd())
@@ -287,26 +287,28 @@ if __name__ == '__main__':
                 out.append(f"| {variant(f)} | {float(f['zmax']) / 1000:g} | {f['route']} | {f['basis']} | {f['profile']} | {f['backdrop']} | {int(f['nmom'])} + {int(f['ncurve'])} | {float(f['chi2']) / int(f['n']):.2f} | "
                            f"{float(f['chi2_true']) / int(f['n']):.2f} | " + fmtb([tuple(x) for x in f['bands']]) + f" | {sg} |")
             out.append('')
-        # summary over the cases: worst band median and rms per route and basis (MC data, main variant, all gates)
+        # summary over the cases per data kind, variant, gate range, route and basis: mean |median| and mean rms per band, worst band, chi2
         mc = [f for f in fits if str(f['data']) == 'mc' and float(f['zmax']) == 5500 and variant(f) == a.tag]
-        if mc:
-            out += ['## MC data, all cases: mean |median error| and mean rms per band over the cases', '', '| route | basis | cases | 0-0.5 mm | 0.5-1 | 1-1.5 | 1.5-2 | worst band median |', '|---|---|---|---|---|---|---|---|']
-            for r in known:
-                for bname in sorted({str(f['basis']) for f in mc}):
-                    ss = [f for f in mc if str(f['route']) == r and str(f['basis']) == bname]
-                    if not ss: continue
-                    bb = np.array([f['bands'] for f in ss]); wi = np.unravel_index(np.argmax(np.abs(bb[:, :, 0])), bb[:, :, 0].shape); w = ss[wi[0]]
-                    out.append(f'| {r} | {bname} | {len(ss)} | ' + ' | '.join(f'{np.abs(bb[:, i, 0]).mean():.1f} ({bb[:, i, 1].mean():.1f})' for i in range(4))
-                               + f" | {bb[wi[0], wi[1], 0]:+.1f} ({w['profile']}, {w['backdrop']}, band {wi[1] + 1}) |")
-            out.append('')
+        summ = ['## All cases: mean |median error| (mean rms) per band over the cases, in % of v_max', '',
+                '| data | variant | gates to (mm) | route | basis | cases | 0-0.5 mm | 0.5-1 | 1-1.5 | 1.5-2 | worst band median | chi2 / n of the fit, of the true profile (mean) |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
+        grp = {}
+        for f in sorted(fits, key=lambda f: (('mc', 'exact', 'noisy').index(str(f['data'])),) + key(f)[:5]):
+            grp.setdefault((str(f['data']), variant(f), float(f['zmax']), str(f['route']), str(f['basis'])), []).append(f)
+        for (dat, var, zm, r, bname), ss in grp.items():
+            if len(ss) < 2: continue
+            bb = np.array([f['bands'] for f in ss]); wi = np.unravel_index(np.argmax(np.abs(bb[:, :, 0])), bb[:, :, 0].shape); w = ss[wi[0]]
+            summ.append(f'| {dat} | {var} | {zm / 1000:g} | {r} | {bname} | {len(ss)} | ' + ' | '.join(f'{np.abs(bb[:, i, 0]).mean():.1f} ({bb[:, i, 1].mean():.1f})' for i in range(4))
+                        + f" | {bb[wi[0], wi[1], 0]:+.1f} ({w['profile']}, {w['backdrop']}, band {wi[1] + 1}) | "
+                        + f"{np.mean([float(f['chi2']) / int(f['n']) for f in ss]):.2f}, {np.mean([float(f['chi2_true']) / int(f['n']) for f in ss]):.2f} |")
+        out = out[:4] + summ + [''] + out[4:]
         fo = f'{od}/tables' + (f'_{a.tag}' if a.tag else '') + '.md'
-        open(fo, 'w', encoding='utf-8').write('\n'.join(out) + '\n'); print('\n'.join(out[-(len(known) * 6 + 6):]))
+        open(fo, 'w', encoding='utf-8').write('\n'.join(out) + '\n'); print('\n'.join(summ))
         cases = sorted({(str(f['profile']), str(f['backdrop'])) for f in mc}, key=lambda x: (x[1], PO.index(x[0])))
         if cases:
             # the EHF route as first run (curves to 300 um, noise floor 0.005) and with a floor that covers its model error (to 200 um, 0.02)
             alt = [f for f in fits if str(f['data']) == 'mc' and float(f['zmax']) == 5500 and variant(f) == a.tag + 'zehf200sf02']
             ST = {'cte': ('#1b64be', '-', 'moments at all gates (CTE)'), 'ehf': ('#f47230', ':', 'EHF curves to 300 um (floor 0.005), moments below'),
-                  'ehf2': ('#f47230', '-', 'EHF curves to 200 um (floor 0.02), moments below'), 'deep': ('#2a9d5c', '--', 'moments below 300 um only')}
+                  'ehf2': ('#f47230', '-', 'EHF curves to 200 um (floor 0.02), moments below'), 'deep': ('#2a9d5c', '--', 'moments from 300 um down only')}
             PN = {'pois': 'Poiseuille', 'skew0.8': 'skew 0.8', 'skewexp': 'skewexp', 'blunt3': 'blunt3'}
             for bname, fn in (('spl200', 'invert_spline'), (f'K{a.K}', 'invert_param')):
                 fig, ax = plt.subplots(4, 4, figsize=(17, 13.5), squeeze=False, sharex=True, gridspec_kw={'height_ratios': [1.25, 1, 1.25, 1]})

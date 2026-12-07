@@ -1,0 +1,2 @@
+pois     matched mc    cte  spl100 chi2/n    0.05 (true    0.16, n 38)  +0.2 (0.3) | +0.3 (0.2) | +1.5 (1.6) | +0.6 (1.6)  | v_max 5009  start 3 of 5 (1 minima)  0 s
+pois     static  mc    cte  spl100 chi2/n    0.03 (true    0.31, n 38)  +0.2 (0.2) | +0.3 (0.3) | -0.9 (0.9) | -1.7 (1.9)  | v_max 5022  start 0 of 5 (1 minima)  0 s

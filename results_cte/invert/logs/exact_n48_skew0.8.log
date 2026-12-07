@@ -1,0 +1,16 @@
+skew0.8  matched exact cte  K1     chi2/n  459.48 (true    0.00, n 38)  -12.7 (11.8) | +3.1 (10.1) | +36.4 (35.5) | +32.5 (31.3)  | v_max 5485  start 0 of 1 (1 minima)  0 s
+skew0.8  matched exact cte  K2     chi2/n    0.00 (true    0.00, n 38)  -0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0)  | v_max 5000  start 0 of 6 (1 minima)  0 s
+skew0.8  matched exact cte  K3     chi2/n    0.00 (true    0.00, n 38)  +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0)  | v_max 5000  start 0 of 6 (2 minima)  0 s
+skew0.8  matched exact cte  K4     chi2/n    0.00 (true    0.00, n 38)  +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0)  | v_max 5000  start 0 of 6 (2 minima)  0 s
+skew0.8  matched exact cte  spl200 chi2/n    0.01 (true    0.00, n 38)  +0.0 (0.0) | +0.0 (0.0) | -0.0 (0.0) | +0.0 (0.1)  | v_max 5001  start 1 of 5 (2 minima)  0 s
+skew0.8  matched exact ehf  K1     chi2/n  100.07 (true    0.00, n 346)  -10.2 (9.6) | +7.8 (12.8) | +41.0 (39.8) | +34.6 (33.6)  | v_max 5731  start 0 of 1 (1 minima)  4 s
+skew0.8  matched exact ehf  K2     chi2/n    0.00 (true    0.00, n 346)  +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0)  | v_max 5000  start 4 of 6 (1 minima)  2 s
+skew0.8  matched exact ehf  K3     chi2/n    0.00 (true    0.00, n 346)  +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0)  | v_max 5000  start 2 of 6 (2 minima)  5 s
+skew0.8  matched exact ehf  K4     chi2/n    0.00 (true    0.00, n 346)  +0.0 (0.0) | +0.0 (0.0) | -0.0 (0.0) | +0.0 (0.0)  | v_max 5000  start 2 of 6 (2 minima)  5 s
+skew0.8  matched exact ehf  spl200 chi2/n    0.00 (true    0.00, n 346)  +0.0 (0.0) | +0.0 (0.0) | -0.0 (0.0) | +0.0 (0.1)  | v_max 5000  start 1 of 5 (2 minima)  42 s
+skew0.8  matched exact deep K1     chi2/n  229.50 (true    0.00, n 34)  -14.0 (12.9) | +0.9 (9.4) | +34.1 (33.3) | +31.4 (30.2)  | v_max 5364  start 0 of 1 (1 minima)  0 s
+skew0.8  matched exact deep K2     chi2/n    0.00 (true    0.00, n 34)  +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0)  | v_max 5000  start 4 of 6 (1 minima)  0 s
+skew0.8  matched exact deep K3     chi2/n    0.00 (true    0.00, n 34)  +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0)  | v_max 5000  start 2 of 6 (2 minima)  0 s
+skew0.8  matched exact deep K4     chi2/n    0.00 (true    0.00, n 34)  +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0)  | v_max 5000  start 0 of 6 (2 minima)  0 s
+skew0.8  matched exact deep spl200 chi2/n    0.01 (true    0.00, n 34)  +0.9 (0.9) | +0.9 (0.9) | +0.9 (0.9) | +1.0 (0.9)  | v_max 5042  start 1 of 5 (2 minima)  0 s
+no MC data for skew0.8 static

@@ -1,0 +1,9 @@
+kernel, set shallow, N 48, 108 cells, 25 basis functions, 19 of 174 points (from 0), 30 wavenumbers to 0.1613 /um, orders 4..46
+   3 / 19  1852 s  per k: 2.1 4.4 5.2 5.4 5.0 4.8 4.8 5.0 4.7 5.7 4.9 5.1 7.5 7.3 7.7 10.7 11.1 14.7 19.0 26.5 41.5 50.3 77.5 108.5 145.3 153.9 197.6 239.8 298.5 377.7
+   6 / 19  3593 s
+   9 / 19  5170 s
+   12 / 19  6730 s
+   15 / 19  8307 s
+   18 / 19  9876 s
+   19 / 19  10375 s
+saved results_cte/kernel/k_shallow_N48_dz10_k0.16_i0-174_p7of9.npz

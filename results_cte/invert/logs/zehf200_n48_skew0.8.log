@@ -1,0 +1,6 @@
+skew0.8  matched mc    ehf  K1     chi2/n  125.43 (true    3.40, n 244)  -10.8 (10.2) | +6.6 (12.0) | +39.9 (38.8) | +34.1 (33.1)  | v_max 5671  start 0 of 1 (1 minima)  2 s
+skew0.8  matched mc    ehf  K2     chi2/n    3.01 (true    3.40, n 244)  -0.6 (0.6) | +0.5 (0.8) | +2.7 (2.6) | +2.2 (2.2)  | v_max 5018  start 4 of 6 (1 minima)  2 s
+skew0.8  matched mc    ehf  K3     chi2/n    2.79 (true    3.40, n 244)  -0.9 (0.9) | -0.3 (0.4) | -0.1 (0.2) | -0.6 (0.6)  | v_max 4980  start 0 of 6 (2 minima)  2 s
+skew0.8  matched mc    ehf  K4     chi2/n    2.77 (true    3.40, n 244)  -1.0 (0.9) | +0.3 (0.8) | +2.0 (1.9) | -0.1 (0.6)  | v_max 5003  start 2 of 6 (2 minima)  3 s
+skew0.8  matched mc    ehf  spl200 chi2/n    1.91 (true    3.40, n 244)  +0.3 (0.6) | -0.3 (2.0) | -4.5 (4.2) | -2.7 (2.9)  | v_max 5009  start 3 of 5 (2 minima)  7 s
+no MC data for skew0.8 static
