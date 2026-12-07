@@ -1,0 +1,6 @@
+model R like field_cap_rbc: screen rbc, kernel cell, mus 80.6/mm, a 3 um
+xv 0 done (17 orders), 36 s
+xv 4 done (17 orders), 72 s
+xv 8 done (17 orders), 108 s
+xv 12 done (17 orders), 144 s
+done 144 s

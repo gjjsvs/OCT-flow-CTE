@@ -1,0 +1,6 @@
+model R like field_cap_cellkernel: screen gauss, kernel cell, mus 80.6/mm, a 3 um
+xv 0 done (17 orders), 35 s
+xv 4 done (17 orders), 71 s
+xv 8 done (17 orders), 107 s
+xv 12 done (17 orders), 143 s
+done 143 s

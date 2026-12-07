@@ -1,0 +1,6 @@
+model R like field_art30_gauss: screen gauss, kernel gauss, mus 80.0/mm, a 15 um
+xv 0 done (25 orders), 40 s
+xv 8 done (25 orders), 78 s
+xv 15 done (25 orders), 118 s
+xv 22 done (25 orders), 157 s
+done 157 s

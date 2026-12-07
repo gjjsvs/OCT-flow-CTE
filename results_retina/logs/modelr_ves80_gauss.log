@@ -1,0 +1,6 @@
+model R like field_ves80_gauss: screen gauss, kernel gauss, mus 80.0/mm, a 40 um
+xv 0 done (37 orders), 56 s
+xv 20 done (37 orders), 109 s
+xv 40 done (37 orders), 165 s
+xv 55 done (37 orders), 219 s
+done 219 s
