@@ -1,0 +1,14 @@
+﻿N 16, 122 cells, matched, pois; p = 3.75e-04+0.00e+00j 3.75e-04+1.96e-03j 3.75e-04+7.85e-03j 1.00e-03+0.00e+00j 3.00e-04+0.00e+00j
+k = 0 /um (M = 4): 1. M2 along 1.1e-16, across 1.1e-16, M4 3.2e-15; m_1 / sqrt(m_0 m_2) 0.0e+00
+   2. Krylov / series - 1 at 20, 60 us: 5.6e-11, 3.4e-06 (even terms to order 8; tau^2 m_2 / m_0 = 0.12 at 60 us; 16 vectors, residual 2.7e-14)
+   3. vectors: residual, largest |G - G(36)| / G0 over the lags to 0.24 ms: 6: 1.6e-02, 2.5e-02 (1 s); 10: 1.4e-03, 3.0e-03 (1 s); 16: 1.4e-05, 1.5e-05 (2 s); 24: 1.4e-08, 8.0e-09 (3 s)
+      |G / G0| at tau = 0.055, 0.12, 0.24 ms (p = 1e-3 /um): 0.9527 0.8209 0.5240
+   15 s
+k = 0.004 /um (M = 8): 1. M2 along 1.1e-16, across 1.7e-28, M4 5.7e-15; m_1 / sqrt(m_0 m_2) 1.5e-03
+   2. Krylov / series - 1 at 20, 60 us: 5.7e-13, 3.4e-08 (even terms to order 8; tau^2 m_2 / m_0 = 0.03 at 60 us; 14 vectors, residual 4.7e-14)
+   3. vectors: residual, largest |G - G(36)| / G0 over the lags to 0.24 ms: 6: 6.1e-03, 1.6e-02 (1 s); 10: 1.6e-04, 7.3e-04 (2 s); 16: 7.0e-07, 2.6e-06 (3 s); 24: 2.5e-10, 3.1e-10 (5 s)
+      |G / G0| at tau = 0.055, 0.12, 0.24 ms (p = 1e-3 /um): 0.9820 0.9278 0.7654
+   4. mean over the direction, |G(n) - G(6)| / G0: n = 1: 8.9e-04, n = 2: 1.8e-07, n = 3: 1.2e-11, n = 4: 2.0e-14
+   114 s
+k = 0.0403 /um (M = 30): 1. M2 along 1.1e-16, across 1.1e-16, M4 3.2e-14; m_1 / sqrt(m_0 m_2) 1.1e-01
+   13 s
