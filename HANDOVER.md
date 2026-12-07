@@ -218,7 +218,11 @@ The verbatim transcript of session 90d79c33 now exists as a Claude doc (without 
 - Knepp 1983 (phase-screen simulation): https://sites.bc.edu/ies2015/wp-content/uploads/sites/196/2015/05/038-Knepp-Paper.pdf
 - Schmidt, Numerical Simulation of Optical Wave Propagation (2010): https://www.spiedigitallibrary.org/ebooks/PM/Numerical-Simulation-of-Optical-Wave-Propagation-with-Examples-in-MATLAB/eISBN-9780819483270/10.1117/3.866274
 - Sampling limits for split-step: https://arxiv.org/pdf/2208.03831
-- Bosschaart et al., blood optical properties: https://repub.eur.nl/pub/126176/Repub_126176_O-A.pdf
+- Bosschaart et al., blood optical properties (Lasers Med Sci 29:453, 2014): https://doi.org/10.1007/s10103-013-1446-7
+  (appendix table, hct 45 %, 1310 nm: compiled mu_s 44.2 /mm, g 0.978; theory 36.4 /mm, g 0.963; mu_a 0.21 /mm)
+- Gong et al., OCT attenuation review (J Biomed Opt 25:040901, 2020; quotes the blood values 35 /mm, g 0.96 used here;
+  table of arterial attenuation coefficients): https://repub.eur.nl/pub/126176/Repub_126176_O-A.pdf
+  (this link was listed as "Bosschaart et al." until 7 Dec 2026; it is the review)
 - Full list: see session 90d79c33.
 
 ## Update 26 Nov 2026 (Claude): coherence-gated MC, backscatter lobe, spikes, 12 mm run
