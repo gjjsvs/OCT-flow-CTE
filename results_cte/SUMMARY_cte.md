@@ -764,7 +764,7 @@ MC error 0.04-0.8 % per gate; shallow kernel N = 48, deep kernel N = 32, w = 31.
 | blunt3 matched | 0.989 | 0.999 | 1.002 | 1.002 | 1.001 | 0.996 | 0.995 | 0.995 | 1.0 % |
 | blunt3 static | 0.990 | 1.001 | 1.004 | 1.003 | 1.001 | 0.992 | 0.989 | 0.998 | 1.4 % |
 
-With the N = 32 shallow kernel the 100 um gate is 2.5-2.8 % low and the rest within 0.2 % of this table
+With the N = 32 shallow kernel the 100 um gate is 2.5-2.8 % low and the rest within 0.3 % of this table
 (forward_n32.md). So the kernel model holds to 1.4 % at every gate from 150 um to 5.5 mm for seven cases, and is about
 1 % low at 100 um (not converged in N and k there).
 
