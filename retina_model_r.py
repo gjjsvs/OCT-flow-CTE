@@ -14,6 +14,8 @@ the EHF's Markov factor. The static plane's signal follows from the circular Gau
     G(d) = int [ 2 Gamma(rho; d)^2 - |c(rho)|^4 ] d^2rho           (shared paths)
     G_EHF(d) = int Gamma(rho; d)^2 d^2rho                           (independent legs)
 
+Kernel gk (Gegenbauer phase function cut at theta_c, retina_kernel.py): the screen has phase variance f_in sigma^2
+and the radial b of retina_kernel; the scattering beyond theta_c is loss, in exp(-sigma^2 / 2) with the full sigma^2.
 Discrete cells (retina_field.py --screen rbc) enter as the continuum with the cells' own kernel and the same scattering
 per um of vessel: mus = lam sigma_s / (pi a^2).
 
@@ -27,6 +29,7 @@ p = argparse.ArgumentParser()
 p.add_argument('--like', required=True, help='retina_field.py output (without .npz): take its parameters, compare with it')
 p.add_argument('--out', required=True)
 p.add_argument('--workers', type=int, default=2)
+p.add_argument('--dmin', type=float, default=12.0, help='P = mean of 1 - |g| over d >= dmin (um)')
 a = p.parse_args()
 R = np.load(a.like + '.npz', allow_pickle=True)
 A = json.loads(str(R['args']))
@@ -52,11 +55,20 @@ Ui /= math.sqrt((np.abs(Ui) ** 2).sum() * dA)
 fcell = np.exp(1j * A['phi0'] * np.exp(-(np.sqrt(X ** 2 + Y ** 2) / A['s']) ** A['m'])) - 1
 sig_s = float((np.abs(fcell) ** 2).sum() * dA)
 use_cell = A['screen'] == 'rbc' or A['kernel'] == 'cell'
+use_gk = A['screen'] == 'gauss' and A['kernel'] == 'gk'
+fin = 1.0                    # gk: fraction of mus within theta_c (the screen); the rest is loss (retina_kernel.py)
 if use_cell:
     Bt = np.real(np.fft.fftshift(np.fft.ifft2(np.abs(np.fft.fft2(fcell)) ** 2))); Bt /= Bt.max()   # centred at index N/2
+if use_gk:
+    from retina_kernel import gk_screen
+    GKs = gk_screen(A['alpha'], A['g'], k, A['thc'])
+    fin = GKs['fin']
+    print(f"{GKs['pf'].name}, cut {A['thc']:g} deg: f_in {fin:.4f}", flush=True)
 
 
 def bfun(vx, vy):
+    if use_gk:
+        return np.interp(np.sqrt(vx ** 2 + vy ** 2), GKs['rho'], GKs['b'], right=0.0)
     if not use_cell:
         return np.exp(-(vx ** 2 + vy ** 2) / rho0 ** 2)
     fx = vx / dx + N / 2; fy = vy / dx + N / 2
@@ -77,8 +89,9 @@ nh, nd = len(H), len(D)
 Gc = np.zeros((len(XV), nh, nd), complex); Gi = np.zeros((len(XV), nh, nd), complex); Gb = np.zeros((len(XV), nh))
 for iv, xv in enumerate(XV):
     ell = 2 * np.sqrt(np.clip(A['a'] ** 2 - (X - xv) ** 2, 0, None)); s2 = mus * 1e-3 * ell
+    An = Ui * np.exp(-s2 / 2)                       # extinction by all of mus (screen and loss beyond theta_c)
+    s2 = fin * s2                                   # phase variance of the screen (fin = 1 except for gk)
     s2max = float(s2.max()); nmax = int(math.ceil(s2max + 8 * math.sqrt(s2max) + 10))
-    An = Ui * np.exp(-s2 / 2)
     for ih, h in enumerate(H):
         Bd = np.array([bfun(-h * QX / k, d - h * QY / k) for d in D])          # b(d y - h kappa / k) on the kappa grid
         Bp = np.ones_like(Bd)
@@ -99,10 +112,10 @@ for iv, xv in enumerate(XV):
 
 np.savez(a.out + '.npz', d=D, h=H, xv=XV, G_rule=Gc, G_ind=Gi, G_bal=Gb, mus=mus, like=a.like, args=json.dumps(A))
 # comparison with the field simulation
-big = D >= 12
+big = D >= a.dmin
 o = open(a.out + '.md', 'w', encoding='utf-8')
 o.write(f"# Model R against the field simulation: {os.path.basename(a.like)}\n\nProduced by retina_model_r.py. "
-        f"P = 1 - |g| averaged over d >= 12 um; model R = deterministic c and Gamma with the circular double-passage rule; "
+        f"P = 1 - |g| averaged over d >= {a.dmin:g} um; model R = deterministic c and Gamma with the circular double-passage rule; "
         f"EHF = independent legs. Field: exact shared-path signal from {A['nreal']} realisations. Max |dg| = largest "
         f"difference in |g| over all displacements, model R against the field.\n\n"
         '| x_v (um) | h (um) | P field (exact) | P model R | P EHF (model) | max abs dg, model R - field |\n|---|---|---|---|---|---|\n')

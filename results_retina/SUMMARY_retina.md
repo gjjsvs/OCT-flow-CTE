@@ -79,6 +79,65 @@ Figure: projection.png (plot_projection.py).
 - Not included: static tissue scattering, the vessel's own signal, the coherence gate, axial flow, lensing, Poiseuille
   flow, propagation inside thick vessels (thin screen).
 
+## Step 2: kernel shape and wavelength (7 Dec 2026)
+
+Question: how much does the shape of blood's phase function matter, at fixed mus and mean cosine? Gijs agreed to compare
+the Gegenbauer kernel (GK) with alpha = 1.7 (Friebel et al. 2006, best fit for whole blood at 250-1100 nm) with the
+alpha = 0.49 of the tube work (attributed to Hammer et al. 2001, 514 nm), and asked for 1060 nm (swept-source OCTA)
+next to 840 nm (spectral-domain).
+
+Files: `retina_kernel.py` (GK screen kernel: the phase function within theta_c = 30 deg forms the screen, the rest,
+2-3 % of mus at g = 0.98, is loss); `retina_field.py` and `retina_model_r.py` with `--kernel gk --alpha --thc` (model R
+also `--dmin`); `results_retina/run_field_gk.sh` (840 nm, mus 80/mm, g 0.98, as the Gaussian-Born runs),
+`run_field_gk1060.sh` (1060 nm with the 1050 nm blood optics of Bosschaart et al. 2014: mus 60.15/mm, g 0.980; both GK
+kernels and the Gaussian-Born kernel); `kernel_compare.py` -> `kernel_compare.md/.png` (840 nm),
+`kernel_compare1060.md/.png`. Grid N = 1024, dx = 0.25 um (spectrum up to sin theta = 1.22 at 840 nm), u T up to 64 um,
+400 realisations, w0 = 8 um at both wavelengths.
+
+Checks: the grid's b(d) and the radial (continuum) b agree within 1e-4; at h = 0 the simulated |g| matches the analytic
+value within the Monte Carlo noise in all 10 new runs (logs); the old code path is unchanged (model R on field_cap_gauss
+reproduces modelr_cap_gauss.npz bit for bit); window edge band holds at most 6 % of the power (arteriole, deepest plane).
+
+Kernels at g = 0.98, 840 nm: share of the scattering within 10 deg 0.90 (alpha 0.49) and 0.70 (alpha 1.7); b(rho) falls
+to 1/2 at about 3.7 um (alpha 0.49), 1.05 um (alpha 1.7); Gaussian-Born b = exp(-rho^2 / rho0^2), rho0 = 0.97 um.
+
+Capillary 6 um, beam centred. P = 1 - |g| on the plateau (mean over the two largest u T), field simulation; d_half =
+u T at half of P; share = fraction of P reached at u T = 6 um (mean capillary speed 1.3 mm/s, inter-scan 4.5 ms).
+
+| kernel | 840 nm: P at h = 25 / 75 / 150 / 250 um | d_half (um) | share at 6 um | 1060 nm: P | d_half (um) | share at 6 um |
+|---|---|---|---|---|---|---|
+| Gaussian-Born | 0.42 / 0.16 / 0.058 / 0.027 | 0.9 / 1.7 / 2.9 / 4.4 | 1.00 / 1.00 / 0.96 / 0.77 | 0.35 / 0.13 / 0.044 / 0.023 | 1.2 / 2.1 / 4.0 / 7.0 | 1.00 / 0.96 / 0.74 / 0.42 |
+| GK alpha 1.7 | 0.45 / 0.23 / 0.098 / 0.050 | 1.2 / 1.9 / 3.2 / 5.2 | 1.00 / 0.98 / 0.87 / 0.60 | 0.38 / 0.18 / 0.076 / 0.043 | 1.5 / 2.5 / 4.1 / 6.3 | 1.00 / 0.96 / 0.75 / 0.48 |
+| GK alpha 0.49 | 0.52 / 0.41 / 0.28 / 0.20 | 2.9 / 4.2 / 5.8 / 7.3 | 0.78 / 0.67 / 0.52 / 0.39 | 0.44 / 0.32 / 0.22 / 0.16 | 3.9 / 5.7 / 7.6 / 9.3 | 0.66 / 0.53 / 0.39 / 0.29 |
+
+Arteriole 30 um, beam centred, P at h = 250 um: 840 nm 0.71 / 0.79 / 0.985 (Gaussian-Born / GK 1.7 / GK 0.49);
+1060 nm 0.53 / 0.66 / 0.98.
+
+6. Kernel shape matters as much as mus: at the same mus and mean cosine, the capillary's projection at 150-250 um is 3-4
+   times stronger with alpha = 0.49 than with alpha = 1.7 (Gaussian-Born weaker still). The depth reach is set by the
+   light scattered within a few degrees, which stays inside the beam; the HG-like kernel puts more of its scattering
+   there.
+7. It also sets the displacement scale: d_half is 2-2.5 times longer with alpha = 0.49 at 25-75 um. At a clinical
+   4.5 ms and the mean capillary speed (u T ~ 6 um), the projection is saturated to 75 um with alpha = 1.7, but only
+   at 2/3 with alpha = 0.49. Where it is not saturated, the projected decorrelation depends on speed and inter-scan
+   time, which is the handle a flow model (unlike local variance) can use.
+8. 840 -> 1060 nm (mus 80 -> 60/mm; the 840 nm runs use the 80/mm placeholder, Bosschaart gives 74.7/mm): P lower by
+   14-24 % in the capillary, d_half longer by 1.2-1.4 times (1.6 for Gaussian-Born at 250 um, where P = 0.02 and noisy).
+   The spot was kept at 8 um; with the same pupil it is larger at 1060 nm (not computed).
+9. Model R: Gaussian-Born and GK 1.7 within 0.017 in |g| from h = 10 um (capillary; arteriole within 0.033 at 10 um and
+   0.027 from 25 um), P within 0.01. With alpha = 0.49: capillary within 0.046 (P within 0.01); arteriole up to 0.15-0.18
+   at h = 10-25 um and 0.05-0.07 at 250 um, and P too low by up to 0.06 (1060 nm, 250 um). Cause: the double-passage
+   rule, not Gamma. The circular rule built from the field's own Gamma and c gives model R's curves; adding Pi = <U^2>
+   from the field's samples (Gaussian, non-circular rule) closes half to two-thirds of the arteriole gap (P over
+   u T >= 12 um at 250 um: 840 nm circular 0.942, with Pi 0.964, exact 0.965; 1060 nm 0.882, 0.924, 0.938); the rest is
+   non-Gaussian statistics. With alpha = 0.49 the vessel's phase stays correlated over several um (b(8 um) = 0.21), on
+   the beam's scale, so a thick vessel steers and focuses the beam as a whole instead of randomising it, and the rule's
+   condition h >~ k rho_c^2 (over 100 um here) is not met in the layers of interest.
+
+Caveats of step 2: cut angle 30 deg not varied yet (2-3 % of mus treated as loss); 'sat' in kernel_compare*.md is noisy
+where P < 0.05; whole blood at 42-45 % haematocrit, while capillary blood carries fewer cells (single file; the
+discrete-cell runs of step 1 cover that case with a smooth cell profile, not with a measured kernel).
+
 ## Reproduce
 
     python results_retina/dp_rule_splitstep.py results_retina/dp_rule_splitstep.md
@@ -87,3 +146,7 @@ Figure: projection.png (plot_projection.py).
     python results_retina/summarise_field.py results_retina/SUMMARY_field_tables.md results_retina/field_cap_gauss \
         results_retina/field_cap_cellkernel results_retina/field_cap_rbc results_retina/field_art30_gauss results_retina/field_ves80_gauss
     python results_retina/plot_projection.py results_retina/projection.png
+    sh results_retina/run_field_gk.sh; sh results_retina/run_field_gk1060.sh            (GPU, about 3 min per run)
+    python retina_model_r.py --like results_retina/field<1060>_<case> --out results_retina/modelr<1060>_<case> --dmin 32
+    python results_retina/kernel_compare.py results_retina/kernel_compare
+    python results_retina/kernel_compare.py results_retina/kernel_compare1060 1060

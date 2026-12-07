@@ -20,7 +20,9 @@ and forms
 Vessel screens:
   gauss  phi = sigma(x) psi(r), psi a unit Gaussian random field with correlation b(rho): exp(-rho^2/rho0^2),
          rho0 = 2 / (k sqrt(2 (1 - g))) (Gaussian-Born kernel, --kernel gauss) or the normalised autocorrelation of one
-         cell's scattered field (--kernel cell); sigma(x)^2 = mus l(x), l(x) the chord of the vessel
+         cell's scattered field (--kernel cell), or the small-angle part (theta < --thc) of a Gegenbauer-kernel phase
+         function with mean cosine --g (--kernel gk, --alpha; retina_kernel.py: the part beyond theta_c is loss);
+         sigma(x)^2 = mus l(x), l(x) the chord of the vessel
   rbc    discrete red cells, single file along the vessel axis: Poisson positions with line density lam (1/um), each a
          phase profile phi0 exp(-(|r - p| / s)^m); phases of overlapping cells add (thin object)
 
@@ -42,9 +44,12 @@ p.add_argument('--zf', type=float, default=0.0, help='focus depth below the vess
 p.add_argument('--a', type=float, default=3.0, help='vessel radius (um)')
 p.add_argument('--mus', type=float, default=80.0, help='gauss: scattering coefficient of the blood (1/mm)')
 p.add_argument('--g', type=float, default=0.98, help='gauss: anisotropy of the Gaussian-Born kernel')
-p.add_argument('--kernel', choices=['gauss', 'cell'], default='gauss',
+p.add_argument('--kernel', choices=['gauss', 'cell', 'gk'], default='gauss',
                help="gauss screen: correlation exp(-rho^2/rho0^2) from --g, or 'cell': the normalised autocorrelation of "
-                    "one cell's scattered field exp(i phi_cell) - 1 (--phi0, --s, --m), i.e. the continuum with the cells' kernel")
+                    "one cell's scattered field exp(i phi_cell) - 1 (--phi0, --s, --m), i.e. the continuum with the cells' kernel, "
+                    "or 'gk': Gegenbauer-kernel phase function (--alpha, mean cosine --g) cut at --thc (retina_kernel.py)")
+p.add_argument('--alpha', type=float, default=1.7, help='gk: Gegenbauer alpha (1.7 Friebel et al. 2006; 0.49 Hammer et al. 2001)')
+p.add_argument('--thc', type=float, default=30.0, help='gk: cut angle (deg); scattering beyond it is loss')
 p.add_argument('--lam', type=float, default=1 / 12, help='rbc: cells per um along the vessel')
 p.add_argument('--phi0', type=float, default=1.0, help='rbc: peak phase of a cell (rad)')
 p.add_argument('--s', type=float, default=3.5, help='rbc: radius scale of the cell phase profile (um)')
@@ -99,9 +104,21 @@ sig_s = float((np.abs(fcell) ** 2).sum() * dA)                         # cross-s
 g_cell = float((Scell * (1 - Q2 / (2 * k ** 2))).sum() / Scell.sum())
 print(f'k {k:.3f}/um, rho0 {rho0:.3f} um; cell: sigma_s {sig_s:.2f} um^2, g {g_cell:.4f}, lam sigma_s {a.lam * sig_s:.3f} um; '
       f'continuum mus with the same scattering per um of vessel: {a.lam * sig_s / (math.pi * a.a ** 2) * 1e3:.1f} /mm', flush=True)
-S = np.exp(-Q2 * rho0 ** 2 / 4) if a.kernel == 'gauss' else Scell
+fin = 1.0                                                              # fraction of mus within the screen (gk)
+if a.kernel == 'gk':
+    from retina_kernel import gk_screen
+    GKs = gk_screen(a.alpha, a.g, k, a.thc)
+    fin, S = GKs['fin'], GKs['S'](Q2)
+    brad = lambda d: float(np.interp(abs(d), GKs['rho'], GKs['b'], right=0.0))
+    print(f"{GKs['pf'].name}: fraction within {a.thc:g} deg {fin:.4f}; spectrum on the grid up to sin(theta) = "
+          f"{math.pi / dx / k:.2f}", flush=True)
+else:
+    S = np.exp(-Q2 * rho0 ** 2 / 4) if a.kernel == 'gauss' else Scell
 bfun = lambda d: float((S * np.cos(QY * d)).sum() / S.sum())           # correlation b(d y-hat) of the unit field
 edge = (np.abs(X) > 0.4 * L) | (np.abs(Y) > 0.4 * L)
+if a.kernel == 'gk':
+    print('b(d) grid    ', ' '.join(f'{bfun(d):.4f}' for d in D))
+    print('b(d) radial  ', ' '.join(f'{brad(d):.4f}' for d in D), flush=True)
 
 # device arrays
 Ui_d = xp.asarray(Ui.astype(cplx))
@@ -115,7 +132,7 @@ def screens(rng, xv):
     """Phase screens phi(r; d) for all displacements, shape (nd, N, N)."""
     if a.screen == 'gauss':
         ell = 2 * np.sqrt(np.clip(a.a ** 2 - (x - xv) ** 2, 0, None))
-        sig = xp.asarray(np.sqrt(a.mus * 1e-3 * ell))[None, :, None]
+        sig = xp.asarray(np.sqrt(a.mus * 1e-3 * ell * fin))[None, :, None]
         w = xp.asarray(rng.standard_normal((N, N)))
         psi = xp.real(ifft2((fft2(w) * Hf)[None] * SH))
         return sig * psi
@@ -135,9 +152,14 @@ for xv in a.xv:
     S1 = xp.zeros((nh, N, N), np.complex128); S2 = xp.zeros((nh, N, N), np.complex128)
     SG = xp.zeros((nh, nd, N, N), np.complex128); GX = xp.zeros((nh, nd), np.complex128)
     edge_frac = np.zeros(nh)
+    if a.kernel == 'gk' and a.screen == 'gauss':                       # loss by scattering beyond theta_c
+        ellx = 2 * np.sqrt(np.clip(a.a ** 2 - (x - xv) ** 2, 0, None))
+        UiA = Ui_d * xp.asarray(np.exp(-(1 - fin) * a.mus * 1e-3 * ellx / 2)[:, None].astype(np.float32 if a.gpu else float))
+    else:
+        UiA = Ui_d
     for r in range(a.nreal):
         phi = screens(rng, xv)
-        F = fft2(Ui_d[None] * xp.exp(1j * phi).astype(cplx))
+        F = fft2(UiA[None] * xp.exp(1j * phi).astype(cplx))
         for ih in range(nh):
             U = ifft2(F * Ph[ih][None])                                 # (nd, N, N)
             U0 = U[0]
@@ -158,8 +180,11 @@ for xv in a.xv:
     ihz = np.nonzero(H == 0)[0]
     if len(ihz) and a.screen == 'gauss':
         ell = 2 * np.sqrt(np.clip(a.a ** 2 - (X - xv) ** 2, 0, None)); s2 = a.mus * 1e-3 * ell
-        I4 = np.abs(Ui) ** 4
+        I4 = np.abs(Ui) ** 4 * np.exp(-2 * (1 - fin) * s2); s2 = fin * s2       # fin = 1 except for gk
         Gan = np.array([(I4 * np.exp(-4 * s2 * (1 - bfun(d)))).sum() * dA for d in D])
+        if a.kernel == 'gk':
+            Gar = np.array([(I4 * np.exp(-4 * s2 * (1 - brad(d)))).sum() * dA for d in D])
+            print(f'check h = 0, xv {xv:g}: |g| analytic with the continuum (radial) b', np.round(Gar / Gar[0], 4))
         gs = np.abs(G_ex[ihz[0]]) / abs(G_ex[ihz[0], 0])
         print(f'check h = 0, xv {xv:g}: |g| sim', np.round(gs, 4), '\n                analytic', np.round(Gan / Gan[0], 4), flush=True)
     for ih, h in enumerate(H):
@@ -167,7 +192,7 @@ for xv in a.xv:
         print(f'xv {xv:g} h {h:g}: P_ind/P_ex {abs(G_ind[ih, 0] / G_ex[ih, 0]):.3f}  P_rule/P_ex {abs(G_rule[ih, 0] / G_ex[ih, 0]):.3f}'
               f'  P_bal/P_ex {abs(G_bal[ih] / G_ex[ih, 0]):.3f}  edge {edge_frac[ih]:.1e}\n   |g| ex   ' + ' '.join(f'{v:.3f}' for v in gx)
               + '\n   |g| ind  ' + ' '.join(f'{v:.3f}' for v in gi) + '\n   |g| rule ' + ' '.join(f'{v:.3f}' for v in gr), flush=True)
-np.savez(a.out + '.npz', d=D, h=H, xv=np.array(a.xv), rho0=rho0, k=k, sig_s=sig_s, g_cell=g_cell,
+np.savez(a.out + '.npz', d=D, h=H, xv=np.array(a.xv), rho0=rho0, k=k, sig_s=sig_s, g_cell=g_cell, fin=fin,
          G_ex=np.array([res[v]['G_ex'] for v in a.xv]), G_ind=np.array([res[v]['G_ind'] for v in a.xv]),
          G_rule=np.array([res[v]['G_rule'] for v in a.xv]), G_bal=np.array([res[v]['G_bal'] for v in a.xv]),
          edge_frac=np.array([res[v]['edge_frac'] for v in a.xv]), args=json.dumps(vars(a)))

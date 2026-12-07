@@ -1,0 +1,6 @@
+model R like field1060_cap_gauss: screen gauss, kernel gauss, mus 60.1/mm, a 3 um
+xv 0 done (16 orders), 202 s
+xv 4 done (16 orders), 406 s
+xv 8 done (16 orders), 613 s
+xv 12 done (16 orders), 816 s
+done 816 s

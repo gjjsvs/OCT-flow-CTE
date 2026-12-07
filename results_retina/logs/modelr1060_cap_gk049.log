@@ -1,0 +1,7 @@
+GK(alpha=0.49, gGK=0.9811; g=0.9800), cut 30 deg: f_in 0.9708
+model R like field1060_cap_gk049: screen gauss, kernel gauss, mus 60.1/mm, a 3 um
+xv 0 done (16 orders), 203 s
+xv 4 done (16 orders), 403 s
+xv 8 done (16 orders), 608 s
+xv 12 done (16 orders), 813 s
+done 813 s
