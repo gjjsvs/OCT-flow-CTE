@@ -1,0 +1,47 @@
+﻿D1000v10: D 1000 um, v_max 10000 um/s, gates 100..750 um (14), kernel N = 48; true profile in the basis: rms 0.000 % of v_max, projection of v' onto the kernel basis 1.3e-15, knots on the kernel grid: True
+   model at the true profile / MC per gate: 0.988 1.000 1.002 1.004 1.004 1.004 1.003 1.004 1.003 1.005 1.004 1.009 1.010 1.008
+   errors: median (rms) of v_est - v_true in % of v_max per quarter of the channel
+   mc     D_fit   1000 lam   0.1: chi2/n   0.00 (true   0.34, n 14, 12 par)  +0.3 (0.3) | +0.2 (0.2) | -1.0 (1.6) | -3.4 (3.0)  | v_max 10017  start 1, minima 1
+   mc     D_fit   1000 lam     1: chi2/n   0.01 (true   0.34, n 14, 12 par)  +0.3 (0.3) | +0.2 (0.2) | -0.6 (0.8) | -1.5 (1.3)  | v_max 10007  start 3, minima 1
+   mc     D_fit   1000 lam    10: chi2/n   0.02 (true   0.34, n 14, 12 par)  +0.2 (0.2) | +0.1 (0.1) | -0.5 (0.6) | -0.8 (0.7)  | v_max 9997  start 3, minima 1
+   exact  D_fit   1000 lam   0.1: chi2/n   0.00 (true   0.00, n 14, 12 par)  +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0)  | v_max 10000  start 4, minima 1
+   exact  D_fit   1000 lam     1: chi2/n   0.00 (true   0.00, n 14, 12 par)  +0.0 (0.0) | +0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0)  | v_max 10000  start 0, minima 1
+   exact  D_fit   1000 lam    10: chi2/n   0.00 (true   0.00, n 14, 12 par)  -0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0) | +0.0 (0.0)  | v_max 10000  start 2, minima 1
+   noisy  D_fit   1000 lam   0.1: mean error +0.0 (0.0) | +0.0 (0.0) | -0.2 (0.5) | -1.4 (1.3); rms over 20 seeds per quarter 0.0 / 0.0 / 0.9 / 2.4
+   noisy  D_fit   1000 lam     1: mean error +0.0 (0.0) | +0.0 (0.0) | -0.0 (0.0) | -0.1 (0.1); rms over 20 seeds per quarter 0.0 / 0.0 / 0.2 / 0.4
+   noisy  D_fit   1000 lam    10: mean error -0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0) | -0.0 (0.0); rms over 20 seeds per quarter 0.0 / 0.0 / 0.1 / 0.2
+D1000v10: D 1000 um, v_max 10000 um/s, gates 100..750 um (14), kernel N = 48; true profile in the basis: rms 0.000 % of v_max, projection of v' onto the kernel basis 1.8e-15, knots on the kernel grid: True
+   model at the true profile / MC per gate: 0.988 1.000 1.002 1.004 1.004 1.004 1.003 1.004 1.003 1.005 1.004 1.009 1.010 1.008
+   errors: median (rms) of v_est - v_true in % of v_max per quarter of the channel
+   mc     D_fit    950 lam     1: chi2/n   0.01 (true   0.34, n 14, 12 par)  +0.3 (0.3) | +0.2 (0.2) | -1.2 (2.2) | -10.7 (11.8)  | v_max 10011  start 0, minima 1
+   mc     D_fit    975 lam     1: chi2/n   0.01 (true   0.34, n 14, 12 par)  +0.3 (0.3) | +0.2 (0.2) | -0.9 (1.4) | -6.0 (6.4)  | v_max 10009  start 2, minima 1
+   mc     D_fit   1025 lam     1: chi2/n   0.01 (true   0.34, n 14, 12 par)  +0.2 (0.3) | +0.2 (0.2) | -0.4 (0.4) | +2.6 (4.0)  | v_max 10004  start 3, minima 1
+   mc     D_fit   1050 lam     1: chi2/n   0.02 (true   0.34, n 14, 12 par)  +0.2 (0.3) | +0.2 (0.1) | -0.2 (0.3) | +5.8 (7.9)  | v_max 10003  start 0, minima 1
+   exact  D_fit    950 lam     1: chi2/n   0.00 (true   0.00, n 14, 12 par)  +0.0 (0.0) | +0.0 (0.0) | -0.5 (1.4) | -9.8 (11.2)  | v_max 10004  start 0, minima 1
+   exact  D_fit    975 lam     1: chi2/n   0.00 (true   0.00, n 14, 12 par)  +0.0 (0.0) | +0.0 (0.0) | -0.2 (0.6) | -4.8 (5.6)  | v_max 10002  start 1, minima 1
+   exact  D_fit   1025 lam     1: chi2/n   0.00 (true   0.00, n 14, 12 par)  -0.0 (0.0) | -0.0 (0.0) | +0.2 (0.5) | +4.2 (5.0)  | v_max 9998  start 1, minima 1
+   exact  D_fit   1050 lam     1: chi2/n   0.00 (true   0.00, n 14, 12 par)  -0.0 (0.0) | -0.0 (0.0) | +0.3 (0.9) | +7.5 (9.0)  | v_max 9997  start 1, minima 1
+pois: D 500 um, v_max 5000 um/s, gates 100..450 um (8), kernel N = 48; true profile in the basis: rms 0.000 % of v_max, projection of v' onto the kernel basis 1.2e-15, knots on the kernel grid: True
+   errors: median (rms) of v_est - v_true in % of v_max per quarter of the channel
+   exact  D_fit    500 lam   0.1: chi2/n   0.00 (true   0.00, n 8, 7 par)  -0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0)  | v_max 5000  start 1, minima 1
+   exact  D_fit    500 lam     1: chi2/n   0.00 (true   0.00, n 8, 7 par)  -0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0)  | v_max 5000  start 3, minima 1
+   exact  D_fit    500 lam    10: chi2/n   0.00 (true   0.00, n 8, 7 par)  -0.0 (0.0) | +0.0 (0.0) | -0.0 (0.0) | -0.0 (0.0)  | v_max 5000  start 2, minima 1
+   noisy  D_fit    500 lam   0.1: mean error +0.0 (0.0) | -0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0); rms over 20 seeds per quarter 0.1 / 0.1 / 0.1 / 0.1
+   noisy  D_fit    500 lam     1: mean error +0.0 (0.0) | -0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0); rms over 20 seeds per quarter 0.1 / 0.0 / 0.1 / 0.1
+   noisy  D_fit    500 lam    10: mean error +0.0 (0.0) | -0.0 (0.0) | +0.0 (0.0) | +0.0 (0.0); rms over 20 seeds per quarter 0.0 / 0.0 / 0.1 / 0.0
+skew0.5: D 500 um, v_max 5000 um/s, gates 100..450 um (8), kernel N = 48; true profile in the basis: rms 0.000 % of v_max, projection of v' onto the kernel basis 7.9e-16, knots on the kernel grid: True
+   errors: median (rms) of v_est - v_true in % of v_max per quarter of the channel
+   exact  D_fit    500 lam   0.1: chi2/n   0.06 (true   0.00, n 8, 7 par)  -0.2 (0.2) | -0.2 (0.2) | -0.1 (0.1) | -0.1 (0.1)  | v_max 4991  start 1, minima 2
+   exact  D_fit    500 lam     1: chi2/n   0.55 (true   0.00, n 8, 7 par)  -0.3 (0.3) | -0.3 (0.3) | -0.5 (0.4) | -0.1 (0.2)  | v_max 4986  start 1, minima 2
+   exact  D_fit    500 lam    10: chi2/n   4.70 (true   0.00, n 8, 7 par)  -0.8 (0.8) | -0.6 (0.7) | -1.5 (1.5) | -0.2 (0.6)  | v_max 4968  start 4, minima 1
+   noisy  D_fit    500 lam   0.1: mean error -0.2 (0.2) | -0.2 (0.2) | -0.1 (0.1) | -0.1 (0.1); rms over 20 seeds per quarter 0.2 / 0.2 / 0.2 / 0.1
+   noisy  D_fit    500 lam     1: mean error -0.3 (0.3) | -0.3 (0.3) | -0.4 (0.4) | -0.1 (0.2); rms over 20 seeds per quarter 0.3 / 0.3 / 0.4 / 0.2
+   noisy  D_fit    500 lam    10: mean error -0.8 (0.8) | -0.6 (0.7) | -1.5 (1.5) | -0.2 (0.6); rms over 20 seeds per quarter 0.8 / 0.7 / 1.5 / 0.6
+blunt3: D 500 um, v_max 5000 um/s, gates 100..450 um (8), kernel N = 48; true profile in the basis: rms 0.035 % of v_max, projection of v' onto the kernel basis 7.9e-16, knots on the kernel grid: True
+   errors: median (rms) of v_est - v_true in % of v_max per quarter of the channel
+   exact  D_fit    500 lam   0.1: chi2/n   0.26 (true   0.00, n 8, 7 par)  -0.6 (0.6) | -0.6 (0.6) | -0.6 (0.6) | -0.6 (0.6)  | v_max 4978  start 1, minima 1
+   exact  D_fit    500 lam     1: chi2/n   2.54 (true   0.00, n 8, 7 par)  -0.9 (0.9) | -0.7 (0.7) | -1.1 (1.0) | -1.3 (1.2)  | v_max 4967  start 0, minima 1
+   exact  D_fit    500 lam    10: chi2/n  20.21 (true   0.00, n 8, 7 par)  -2.6 (2.4) | -1.7 (1.8) | -4.3 (4.4) | -5.7 (5.2)  | v_max 4916  start 2, minima 1
+   noisy  D_fit    500 lam   0.1: mean error -0.6 (0.6) | -0.6 (0.6) | -0.6 (0.6) | -0.6 (0.6); rms over 20 seeds per quarter 0.6 / 0.6 / 0.6 / 0.6
+   noisy  D_fit    500 lam     1: mean error -0.9 (0.9) | -0.7 (0.7) | -1.1 (1.0) | -1.3 (1.2); rms over 20 seeds per quarter 0.9 / 0.7 / 1.0 / 1.2
+   noisy  D_fit    500 lam    10: mean error -2.6 (2.4) | -1.7 (1.8) | -4.3 (4.4) | -5.7 (5.2); rms over 20 seeds per quarter 2.4 / 1.8 / 4.4 / 5.2

@@ -1,0 +1,92 @@
+﻿
+(a) q = <Omega^2> per gate, Poiseuille 2 mm: ratio to the matched backdrop (MC error in % of each)
+     100  st35/m 0.9970 (0.11)  st17.5/m 0.9973 (0.14)  st17.5/st35 1.0003   matched err 0.12
+     150  st35/m 0.9985 (0.12)  st17.5/m 0.9990 (0.13)  st17.5/st35 1.0005   matched err 0.08
+     200  st35/m 0.9997 (0.12)  st17.5/m 1.0003 (0.10)  st17.5/st35 1.0007   matched err 0.04
+     250  st35/m 0.9997 (0.11)  st17.5/m 1.0010 (0.08)  st17.5/st35 1.0013   matched err 0.05
+     300  st35/m 0.9998 (0.09)  st17.5/m 1.0002 (0.06)  st17.5/st35 1.0004   matched err 0.06
+     350  st35/m 0.9993 (0.08)  st17.5/m 0.9990 (0.07)  st17.5/st35 0.9997   matched err 0.08
+     400  st35/m 0.9983 (0.08)  st17.5/m 0.9985 (0.09)  st17.5/st35 1.0002   matched err 0.08
+     450  st35/m 0.9994 (0.07)  st17.5/m 0.9995 (0.09)  st17.5/st35 1.0001   matched err 0.06
+     500  st35/m 1.0005 (0.06)  st17.5/m 1.0009 (0.11)  st17.5/st35 1.0004   matched err 0.07
+     550  st35/m 0.9992 (0.07)  st17.5/m 0.9993 (0.09)  st17.5/st35 1.0001   matched err 0.10
+     600  st35/m 0.9991 (0.06)  st17.5/m 0.9976 (0.10)  st17.5/st35 0.9985   matched err 0.11
+     650  st35/m 1.0016 (0.07)  st17.5/m 1.0003 (0.14)  st17.5/st35 0.9988   matched err 0.09
+     700  st35/m 1.0003 (0.11)  st17.5/m 1.0007 (0.13)  st17.5/st35 1.0004   matched err 0.10
+     750  st35/m 1.0001 (0.11)  st17.5/m 1.0004 (0.12)  st17.5/st35 1.0003   matched err 0.05
+     900  st35/m 1.0005 (0.07)  st17.5/m 1.0006 (0.06)  st17.5/st35 1.0001   matched err 0.09
+    1100  st35/m 1.0005 (0.11)  st17.5/m 1.0013 (0.11)  st17.5/st35 1.0007   matched err 0.09
+    1300  st35/m 1.0007 (0.14)  st17.5/m 1.0013 (0.14)  st17.5/st35 1.0006   matched err 0.09
+    1500  st35/m 0.9996 (0.15)  st17.5/m 0.9971 (0.15)  st17.5/st35 0.9975   matched err 0.08
+    1700  st35/m 0.9996 (0.18)  st17.5/m 0.9955 (0.14)  st17.5/st35 0.9959   matched err 0.24
+    1900  st35/m 0.9997 (0.26)  st17.5/m 0.9985 (0.13)  st17.5/st35 0.9988   matched err 0.30
+    2100  st35/m 0.9986 (0.21)  st17.5/m 1.0002 (0.18)  st17.5/st35 1.0016   matched err 0.09
+    2300  st35/m 1.0004 (0.21)  st17.5/m 1.0014 (0.18)  st17.5/st35 1.0010   matched err 0.16
+    2500  st35/m 1.0159 (0.13)  st17.5/m 1.0086 (0.18)  st17.5/st35 0.9928   matched err 0.21
+    2700  st35/m 1.0363 (0.16)  st17.5/m 1.0193 (0.21)  st17.5/st35 0.9836   matched err 0.16
+    2900  st35/m 1.0629 (0.18)  st17.5/m 1.0307 (0.28)  st17.5/st35 0.9697   matched err 0.22
+    3100  st35/m 1.0937 (0.36)  st17.5/m 1.0480 (0.31)  st17.5/st35 0.9582   matched err 0.26
+    3300  st35/m 1.1134 (0.29)  st17.5/m 1.0640 (0.22)  st17.5/st35 0.9556   matched err 0.34
+    3500  st35/m 1.1340 (0.24)  st17.5/m 1.0802 (0.45)  st17.5/st35 0.9526   matched err 0.34
+    3700  st35/m 1.1502 (0.19)  st17.5/m 1.0879 (0.36)  st17.5/st35 0.9458   matched err 0.41
+    3900  st35/m 1.1758 (0.22)  st17.5/m 1.1064 (0.27)  st17.5/st35 0.9410   matched err 0.30
+    4100  st35/m 1.1897 (0.29)  st17.5/m 1.1239 (0.17)  st17.5/st35 0.9446   matched err 0.49
+    4300  st35/m 1.1980 (0.24)  st17.5/m 1.1365 (0.42)  st17.5/st35 0.9487   matched err 0.54
+    4500  st35/m 1.2112 (0.30)  st17.5/m 1.1473 (0.51)  st17.5/st35 0.9473   matched err 0.57
+    4700  st35/m 1.2158 (0.30)  st17.5/m 1.1527 (0.32)  st17.5/st35 0.9481   matched err 0.55
+    4900  st35/m 1.2347 (0.31)  st17.5/m 1.1597 (0.38)  st17.5/st35 0.9393   matched err 0.33
+    5100  st35/m 1.2483 (0.44)  st17.5/m 1.1629 (0.33)  st17.5/st35 0.9316   matched err 0.47
+    5300  st35/m 1.2418 (0.33)  st17.5/m 1.1634 (0.46)  st17.5/st35 0.9369   matched err 0.75
+    5500  st35/m 1.2511 (0.29)  st17.5/m 1.1758 (0.26)  st17.5/st35 0.9398   matched err 0.66
+    5700  st35/m 1.2421 (0.27)  st17.5/m 1.1728 (0.49)  st17.5/st35 0.9441   matched err 0.79
+    5900  st35/m 1.2389 (0.38)  st17.5/m 1.1697 (0.67)  st17.5/st35 0.9441   matched err 0.54
+
+(b) 900 um slab kernel (N = 48) at the 1 mm channel, Poiseuille 10 mm/s: model / MC (MC error %); and the 2 mm channel for reference
+   projection error 1.6579330501069005e-15
+     100  D1000 0.9885 (0.10)   D2000 0.9885 (0.12)
+     150  D1000 0.9997 (0.12)   D2000 0.9999 (0.08)
+     200  D1000 1.0023 (0.10)   D2000 1.0021 (0.04)
+     250  D1000 1.0038 (0.07)   D2000 1.0036 (0.05)
+     300  D1000 1.0037 (0.05)   D2000 1.0035 (0.06)
+     350  D1000 1.0039 (0.04)   D2000 1.0030 (0.08)
+     400  D1000 1.0034 (0.05)   D2000 1.0014 (0.08)
+     450  D1000 1.0039 (0.06)   D2000 1.0020 (0.06)
+     500  D1000 1.0030 (0.08)   D2000 1.0014 (0.07)
+     550  D1000 1.0046 (0.07)   D2000 1.0009 (0.10)
+     600  D1000 1.0044 (0.08)   D2000 0.9975 (0.11)
+     650  D1000 1.0086 (0.14)   D2000 0.9996 (0.09)
+     700  D1000 1.0097 (0.16)   D2000 1.0011 (0.10)
+     750  D1000 1.0077 (0.20)   D2000 0.9988 (0.05)
+
+(c) G(0) below the channel: rate of ln G(0) against Z (per mm, divided by 2), raw and with the confocal factor removed
+  matched    2200-3000 um: mu_OCT = 0.50 /mm raw, 0.35 /mm confocal-corrected
+  matched    3000-4000 um: mu_OCT = 0.45 /mm raw, 0.28 /mm confocal-corrected
+  matched    4000-5500 um: mu_OCT = 0.40 /mm raw, 0.23 /mm confocal-corrected
+  static35   2200-3000 um: mu_OCT = 0.42 /mm raw, 0.27 /mm confocal-corrected
+  static35   3000-4000 um: mu_OCT = 0.32 /mm raw, 0.15 /mm confocal-corrected
+  static35   4000-5500 um: mu_OCT = 0.25 /mm raw, 0.08 /mm confocal-corrected
+  static17.5 2200-3000 um: mu_OCT = 0.46 /mm raw, 0.32 /mm confocal-corrected
+  static17.5 3000-4000 um: mu_OCT = 0.37 /mm raw, 0.20 /mm confocal-corrected
+  static17.5 4000-5500 um: mu_OCT = 0.28 /mm raw, 0.12 /mm confocal-corrected
+  G0 static35 / matched at 1500: 0.998 1900: 0.995 2100: 0.993 2500: 1.025 3000: 1.148 4000: 1.405 5000: 1.926
+  G0 static17.5 / matched at 1500: 1.000 1900: 1.004 2100: 1.006 2500: 1.012 3000: 1.073 4000: 1.160 5000: 1.573
+
+(d) part of the signal that visited the backdrop (gates of the deep set): f_b, and q_b / q_matched
+    2500   static35: f_b 0.027, q_b / q_m 1.596   static17.5: f_b 0.011, q_b / q_m 1.782
+    2700   static35: f_b 0.062, q_b / q_m 1.587   static17.5: f_b 0.029, q_b / q_m 1.670
+    2900   static35: f_b 0.093, q_b / q_m 1.673   static17.5: f_b 0.046, q_b / q_m 1.671
+    3100   static35: f_b 0.131, q_b / q_m 1.717   static17.5: f_b 0.065, q_b / q_m 1.737
+    3300   static35: f_b 0.174, q_b / q_m 1.653   static17.5: f_b 0.091, q_b / q_m 1.700
+    3500   static35: f_b 0.213, q_b / q_m 1.630   static17.5: f_b 0.114, q_b / q_m 1.704
+    3700   static35: f_b 0.254, q_b / q_m 1.591   static17.5: f_b 0.149, q_b / q_m 1.591
+    3900   static35: f_b 0.292, q_b / q_m 1.602   static17.5: f_b 0.176, q_b / q_m 1.603
+    4100   static35: f_b 0.326, q_b / q_m 1.582   static17.5: f_b 0.200, q_b / q_m 1.619
+    4300   static35: f_b 0.366, q_b / q_m 1.541   static17.5: f_b 0.227, q_b / q_m 1.602
+    4500   static35: f_b 0.401, q_b / q_m 1.526   static17.5: f_b 0.264, q_b / q_m 1.558
+    4700   static35: f_b 0.438, q_b / q_m 1.493   static17.5: f_b 0.297, q_b / q_m 1.513
+    4900   static35: f_b 0.468, q_b / q_m 1.502   static17.5: f_b 0.330, q_b / q_m 1.483
+    5100   static35: f_b 0.499, q_b / q_m 1.497   static17.5: f_b 0.364, q_b / q_m 1.447
+    5300   static35: f_b 0.527, q_b / q_m 1.459   static17.5: f_b 0.382, q_b / q_m 1.427
+    5500   static35: f_b 0.560, q_b / q_m 1.449   static17.5: f_b 0.420, q_b / q_m 1.419
+    5700   static35: f_b 0.586, q_b / q_m 1.413   static17.5: f_b 0.444, q_b / q_m 1.389
+    5900   static35: f_b 0.616, q_b / q_m 1.388   static17.5: f_b 0.482, q_b / q_m 1.352
