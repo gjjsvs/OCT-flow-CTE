@@ -66,7 +66,14 @@ Figure: projection.png (plot_projection.py).
 ## Caveats
 
 - Placeholder optics: blood mus = 80/mm, Gaussian-Born kernel g = 0.98 or a smooth cell phase profile (g = 0.998); the
-  real blood kernel at 840 / 1060 nm is the next input and decides the depth reach.
+  real blood kernel at 840 / 1060 nm is the next input and decides the depth reach. Literature (checked 7 Dec 2026,
+  full table and DOIs in the retina tab of the models doc): whole blood at 840 nm, haematocrit 45 %, mus = 74.7/mm,
+  g = 0.983 (Bosschaart et al. 2014, doi:10.1007/s10103-013-1446-7); at 850 nm, 42 %, mus about 80/mm, g <= 0.97, best
+  phase function Gegenbauer kernel with alpha = 1.7 (Friebel et al. 2006, doi:10.1117/1.2203659). So mus and g of the
+  placeholder are close; the kernel shape is not. Note: the tube work uses alpha = 0.49, which Friebel attributes to
+  Hammer et al. 2001 at 514 nm (not checked).
+- Retinal capillaries 3.5-6 um, 0.3-3.3 mm/s (mean 1.3); with clinical inter-scan times of 4-5 ms, uT ~ 6 um, beyond the
+  projection's half-saturation scale at every depth computed here; at 1.5 ms (research systems) uT ~ 2 um.
 - Window 256 um: for a >= 15 um at h >= 150 um, 11-36 % of the power reaches the outer 10 % band (art30, ves80); those
   numbers are indicative until rerun on a larger grid.
 - Not included: static tissue scattering, the vessel's own signal, the coherence gate, axial flow, lensing, Poiseuille
