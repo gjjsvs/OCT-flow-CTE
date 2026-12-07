@@ -32,17 +32,28 @@ class CurveCTE:
         """beam: a BeamCTE (matched or static backdrop)."""
         self.bc = beam
 
+    def cmul(self, F, C):
+        """BeamCTE.cmul with the few non-zero diagonals of the couplings only (the dense product costs O(M^2))."""
+        N0 = self.bc.b.N; B = F.shape[0]; nz1 = F.shape[-1]; no, ni = C.shape; Fr = F.reshape(B, 2, ni, N0, nz1)
+        out = np.zeros((B, 2, no, N0, nz1), complex)
+        for dg in range(-(no - 1), ni):
+            v = np.diagonal(C, dg)
+            if not v.any(): continue
+            a0 = max(0, -dg); b0 = max(0, dg); n = len(v)
+            out[:, :, a0:a0 + n] += v[None, None, :, None, None] * Fr[:, :, b0:b0 + n]
+        return out
+
     def apply(self, sE, sO, Fe, Fo, s4, cs, need_odd=True):
         """A (Fe, Fo) = G R (Fe, Fo) for flow at the angle with cos, sin = cs from k (as BeamCTE._hier without the factor
         n). Returns the even field, its amplitudes at D, and the odd field (None where it vanishes)."""
         bm = self.bc; bigE = bm.sec['e'][0]; bigO = bm.sec['o'][0]; cphi, sphi = cs
         ref = Fe if Fe is not None else Fo; B = ref.shape[0]; nz1 = ref.shape[-1]
         qe = qo = None
-        if Fe is not None and cphi != 0.0: qe = cphi * bm.cmul(Fe, bm.Cc)
-        if Fo is not None and sphi != 0.0: qe = sphi * bm.cmul(Fo, bm.Ssc) + (0 if qe is None else qe)
+        if Fe is not None and cphi != 0.0: qe = cphi * self.cmul(Fe, bm.Cc)
+        if Fo is not None and sphi != 0.0: qe = sphi * self.cmul(Fo, bm.Ssc) + (0 if qe is None else qe)
         if need_odd:
-            if Fo is not None and cphi != 0.0: qo = cphi * bm.cmul(Fo, bm.Cs)
-            if Fe is not None and sphi != 0.0: qo = sphi * bm.cmul(Fe, bm.Sce) + (0 if qo is None else qo)
+            if Fo is not None and cphi != 0.0: qo = cphi * self.cmul(Fo, bm.Cs)
+            if Fe is not None and sphi != 0.0: qo = sphi * self.cmul(Fe, bm.Sce) + (0 if qo is None else qo)
         We = yD = Wo = None
         if qe is not None: We, yD = bigE.solve_grid(sE, (qe * s4).reshape(B, 2 * bigE.N, nz1))
         if qo is not None: Wo, _ = bigO.solve_grid(sO, (qo * s4).reshape(B, 2 * bigO.N, nz1))
@@ -73,7 +84,7 @@ class CurveCTE:
         per = alphas is not None
         al = np.asarray(alphas, float) if per else (np.arange(nalpha) + 0.5) * (0.5 * math.pi / nalpha)
         if kq == 0.0 and not per: al = al[:1]                      # no direction at k = 0
-        Gt = np.zeros((B, len(al), nt), complex); res = np.zeros((B, len(al), nt)); nv = []
+        Gt = np.zeros((B, len(al), nt), complex); res = np.zeros((B, len(al), nt)); nv = []; m2 = np.zeros((B, len(al)), complex)
         beta = np.sqrt((abs(F0) ** 2).sum((1, 2)))
         for ia, alpha in enumerate(al):
             cs = (math.cos(alpha), math.sin(alpha)); cs = tuple(0.0 if abs(x) < 1e-14 else x for x in cs)
@@ -101,8 +112,10 @@ class CurveCTE:
                 r = np.linalg.norm(rhs - (Mx @ y[..., None])[..., 0], axis=-1) / beta[:, None]
                 if r.max() < tol or n == nmax: break
             Gt[:, ia] = gb[:, None] - g0[:, None] + np.einsum('btj,jb->bt', y, np.array(d[:n])); res[:, ia] = r; nv.append(n)
+            w2 = np.einsum('bij,bj->bi', H[:, :3, :2], H[:, :2, 0])           # A^2 F0 = beta Sum_i w2_i q_i: the second moment, exactly
+            m2[:, ia] = beta * sum(d[i] * w2[:, i] for i in range(3))
         if nt > nt0: Gt = 0.5 * (Gt[:, :, :nt0] + Gt[:, :, nt0:]); res = np.maximum(res[:, :, :nt0], res[:, :, nt0:])
-        out = {'G0': gb, 'nvec': np.array(nv)}
+        out = {'G0': gb, 'nvec': np.array(nv), 'M2': 2 * m2.mean(1)}          # M2 = G0 <Omega^2>, mean over the direction of k
         if per or raw: out['G'] = Gt; out['res'] = res
         else: out['G'] = Gt.mean(1); out['res'] = res.max(1)
         return out

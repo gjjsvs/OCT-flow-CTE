@@ -25,8 +25,12 @@ if __name__ == '__main__':
     ap.add_argument('--kmax', type=float, default=0.0); ap.add_argument('--batch', type=int, default=9); ap.add_argument('--part', default='0/1')
     ap.add_argument('--w', type=float, default=31.5); ap.add_argument('--floor', type=float, default=1e-4)
     ap.add_argument('--out', default='results_cte'); ap.add_argument('--npts', type=int, default=0); ap.add_argument('--tag', default='')
+    ap.add_argument('--T', type=float, default=0.0, help='Bromwich period (um) instead of the set's; with --tag')
+    ap.add_argument('--s', type=float, default=0.0, help='smoothing in path length (um) instead of the set's; with --tag')
+    ap.add_argument('--zmax', type=float, default=0.0, help='report: deepest gate (um)')
     a = ap.parse_args(); os.makedirs(f'{a.out}/curve', exist_ok=True)
-    shallow = a.set == 'shallow'; T = 8000.0 if shallow else 32000.0; S = 50.0 if shallow else 200.0
+    shallow = a.set == 'shallow'; T = a.T or (8000.0 if shallow else 32000.0); S = a.s or (50.0 if shallow else 200.0)
+    assert not (a.T or a.s) or a.tag, 'another period or smoothing needs a tag'
     kmax = a.kmax or (0.16 if shallow else 0.08); taumax = a.taumax or (7.5e-4 if shallow else 2.5e-4); nmax = a.nmax or (52 if shallow else 24)
     from cte_slab import pgrid
     from run_cte_beam import kgrid, Mk, MUS, vprime
@@ -61,7 +65,7 @@ if __name__ == '__main__':
                     md = (sE, sO) if (first and bd == bds[0]) else (fresh(sE), fresh(sO)); first = False
                     o = CurveCTE(BM[M][bd]).curve(pb, kq, vprime(SL[bd].z, pr), taus, nalpha=a.nalpha, nmax=nmax, tol=a.tol, pdf=pdf, modes=md)
                     key = f'{pr}_{bd}'; nv = max(nv, int(o['nvec'].max()))
-                    row.setdefault(key + '/G', []).append(o['G']); row.setdefault(key + '/G0', []).append(o['G0'])
+                    row.setdefault(key + '/G', []).append(o['G']); row.setdefault(key + '/G0', []).append(o['G0']); row.setdefault(key + '/M2', []).append(o['M2'])
                     row.setdefault(key + '/res', []).append(o['res'].max(1)); row.setdefault(key + '/nvec', []).append(np.full(len(pb), o['nvec'].max()))
                 tk.append(time.time() - t1); nvk.append(nv)
             for k, v in row.items(): acc.setdefault(k, []).append(np.stack(v, 1))          # (B, nk, ..)
@@ -79,7 +83,7 @@ if __name__ == '__main__':
         from curve_shape_mc import MCF, LEV, curves, tau_at
         NF = 16384 if T <= 8000.0 else 65536; LL = np.arange(NF) * T / NF
         if shallow: ZZ = np.arange(100.0, 751.0, 50.0); HALF = 25.0
-        else: ZZ = np.arange(900.0, 5901.0, S); HALF = S / 2
+        else: ZZ = np.arange(900.0, (a.zmax or (5900.0 if T >= 32000.0 else 0.3 * T - 100.0)) + 1.0, 200.0); HALF = 100.0
         KEEP = LL <= 2 * (ZZ[-1] + HALF) + 1.0; l = LL[KEEP]
         fs = sorted(glob.glob(base + '_p*of*.npz')) or sorted(glob.glob(base + '.npz')); assert fs, base
         d0 = np.load(fs[0]); KKa = d0['KK']; taus = d0['taus']; nk = len(KKa); X = {}; have = np.zeros(len(p), bool)
@@ -111,6 +115,7 @@ if __name__ == '__main__':
             Gb0 = lateral_weight(KKa, binned(G0).T, a.w)[0]
             g = np.stack([lateral_weight(KKa, binned(Gt[:, :, it]).T, a.w)[0] for it in range(len(taus))], 1) / Gb0[:, None]
             out[cs + '/g'] = g; out[cs + '/G0'] = Gb0
+            if cs + '/M2' in X: out[cs + '/q'] = lateral_weight(KKa, binned(path(X[cs + '/M2'])).T, a.w)[0] / Gb0      # <Omega^2> of the same solve
             res = X[cs + '/res']; nv = X[cs + '/nvec']
             Ltx += [f'## {pr}, {bd} backdrop', '', f'Residual of the Krylov solution: largest {res.max():.1e}, median {np.median(res):.1e}; vectors: {int(nv.min())}..{int(nv.max())}, '
                     f'{100 * np.mean(res > 10 * float(d0["tol"])):.1f} % of the points (p, k) above 10 tol.', '']

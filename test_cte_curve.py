@@ -54,6 +54,8 @@ for kq in (0.0, 0.004, 0.0403):
           '; '.join(f'{nm}: {r:.1e}, {abs(G - ref).max() / abs(ref[:, :1]).max():.1e} ({t:.0f} s)' for nm, r, G, t in line[:-1]), flush=True)
     print('      |G / G0| at tau = 0.055, 0.12, 0.24 ms (p = 1e-3 /um): ' + ' '.join(f'{abs(ref[3, i] / mo["G0d"][3, 0]):.4f}' for i in (np.argmin(abs(tm - 5.5e-5)), np.argmin(abs(tm - 1.2e-4)), np.argmin(abs(tm - 2.4e-4)))), flush=True)
     # 4. quadrature over the direction of k
+    o2 = cv.curve(P, kq, vp, tm[:3], nalpha=2, nmax=6, tol=1e-3, pdf=pdf, modes=md); m2r = mo['M2dpar'][:, 0] if kq == 0 else 0.5 * (mo['M2dpar'][:, 0] + mo['M2dperp'][:, 0])
+    print(f'   second moment from the Krylov matrix (two directions) / BeamCTE.moments - 1: {abs(o2["M2"] / m2r - 1).max():.1e}', flush=True)
     if kq > 0:
         gs = [cv.curve(P, kq, vp, tm, nalpha=na, nmax=36, tol=1e-9, pdf=pdf, modes=md)['G'] for na in (1, 2, 3, 4, 6)]
         print('   4. mean over the direction, |G(n) - G(6)| / G0: ' + ', '.join(f'n = {na}: {abs(g - gs[-1]).max() / abs(gs[-1][:, :1]).max():.1e}' for na, g in zip((1, 2, 3, 4), gs)), flush=True)
