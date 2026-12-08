@@ -138,6 +138,95 @@ Caveats of step 2: cut angle 30 deg not varied yet (2-3 % of mus treated as loss
 where P < 0.05; whole blood at 42-45 % haematocrit, while capillary blood carries fewer cells (single file; the
 discrete-cell runs of step 1 cover that case with a smooth cell profile, not with a measured kernel).
 
+## Step 3: single red cell, orientation and the choice of alpha (8 Dec 2026)
+
+Gijs asked two questions:
+- Does an exact single-cell phase function look more like GK alpha 0.49 or 1.7?
+- Does orientation matter when cells pass in single file?
+
+Models doc, retina tab: "Single red cell, orientation and the choice of alpha" and Figure R.4. The same section
+spells out step 2's finding 9 (why the rule fails for alpha 0.49) step by step.
+
+Files:
+- `rbc_single_cell.py` writes `rbc_single_cell.md` (all tables, GK fits) and `rbc_single_cell.png`.
+- Log: `logs/rbc_single_cell.log`.
+- CPU only, about 25 min at Idle priority.
+
+Method:
+- The Evans-Fung cell of Karlsson et al. 2005 (doi 10.1109/TBME.2004.839634): n_cell 1.406 in plasma 1.345.
+- Thin screen (Rytov / anomalous diffraction): far field |FT[exp(i phi) - 1]|^2 of the path length through the
+  rotated cell.
+- Four orientations: face-on; edge-on with the symmetry axis along the flow (disc across the vessel); edge-on with the
+  disc plane along the flow; random (axis tilt weighted by sin, +-10 % Gaussian size spread).
+- GK fits over 0.75-15 deg (Hammer et al. 1998's range), alpha on a grid, on log or on linear intensity.
+- The GK comparison rows are the kernels of the step-2 runs (g 0.98, cut 30 deg, tissue index 1.38).
+
+Checks:
+- Cell volume 94.1 um^3 (Karlsson et al.: 94).
+- Face-on at 632.8 nm, power per 1-deg bin: main lobe at 1-3 deg, minimum at 4-5 deg, second lobe at 5-7 deg, little
+  beyond 10 deg. This is Karlsson et al.'s FDTD/DDA structure (their Fig. 5); the thin screen's minimum and second
+  lobe sit up to about 0.5 deg closer in.
+- Karlsson et al. report the Rytov pattern accurate to about 30 deg against FDTD (face-on).
+
+Sources read in full:
+- Hammer et al. 1998, Appl Opt 37:7410.
+- Hammer et al. 2001, Phys Med Biol 46:N65.
+- Friebel et al. 2006, J Biomed Opt 11:034021.
+- Karlsson et al. 2005.
+- Abstracts only: Skalak & Branemark 1969 (Science 164:717, doi 10.1126/science.164.3880.717) and Fedosov et al.
+  2014 (Soft Matter 10:4258, doi 10.1039/C4SM00248B).
+- Not opened: the T-matrix, DDA and FDTD papers of Nilsson 1998, Bi & Yang 2013, Yurkin 2005 and Lu 2005.
+
+| 840 nm | g | within 5 deg | b_half along the flow (um) | b_half across (um) |
+|---|---|---|---|---|
+| cell, face-on | 0.9928 | 0.763 | 2.59 | 2.59 |
+| cell, edge-on, axis along the flow | 0.9755 | 0.461 | 1.06 | 3.26 |
+| cell, edge-on, disc plane along the flow | 0.9755 | 0.461 | 3.26 | 1.06 |
+| cell, random orientation, size +-10 % | 0.9874 | 0.665 | 2.00 | 2.00 |
+| GK alpha 0.49 (runs) | 0.9800 | 0.788 | 3.64 | 3.64 |
+| GK alpha 1.7 (runs) | 0.9800 | 0.322 | 1.04 | 1.04 |
+
+At 1060 nm:
+- The cell's b_half hardly changes (1.09 / 3.32 / 2.59 / 2.01 um), because it is set by the cell's geometry.
+- The GK kernels' b_half scales with lambda, to 4.60 and 1.32 um.
+- The cell's share within 5 deg falls (random 0.570).
+
+Findings:
+10. A single cell is not GK-shaped. It has a flat-topped diffraction core about lambda/D wide, side lobes and a slowly
+    falling tail. A GK fit matches either the core or the tail:
+    - on linear intensity, the best alpha is 3 or more (5, the edge of the grid, for single orientations);
+    - on log intensity, it is 0.49-0.75 for random orientation;
+    - under Hammer's 1998 conditions (577 nm, buffer 1.33) the split is the same: 0.49 on log, 5 or more on linear.
+    Their measured alpha = 1.5, and the alpha-g correlation they report, fit this picture. A single cell's alpha depends
+    on the fit, not on the cell.
+11. Random orientation lies between the two kernels of the runs, in forward share (0.67 within 5 deg against 0.79 and
+    0.32) and in correlation length (2.0 um against 3.6 and 1.0).
+12. Orientation spans the same range as alpha: b_half along the flow is 1.06 um with the disc across the vessel and
+    3.26 um with the disc plane along the flow.
+13. Orientation in vessels:
+    - In single file, cells are ordered by the flow, not randomly oriented. Skalak & Branemark: the capillary
+      "parachute" is the biconcave disc with its upstream end flattened. Fedosov et al.: parachutes mainly in narrow
+      channels, slippers in wider ones.
+    - The speed and diameter thresholds for retinal capillaries are not checked.
+    - In arterioles, alignment and deformation grow with shear (Friebel et al., discussion).
+14. Whole blood:
+    - Friebel et al. found alpha 1.7 for flowing blood: Hct 42.1 %, wall shear 600 /s in a 116 um layer chosen to mimic
+      arterioles, 250-1100 nm, no wavelength dependence. A Henyey-Greenstein function gave no successful fit.
+    - Hammer et al. 2001 found alpha 0.49 for static washed cells at 514 nm.
+    - So for arterioles, alpha 1.7 is the better-founded kernel, and with it model R holds (step 2).
+    - For capillaries, the cells' own kernel, with the flow-set orientation and deformed shape, is the right input.
+      Step 1's discrete cells were round (face-on-like).
+
+Caveats of step 3:
+- Undeformed discs; parachute and slipper shapes are cupped and folded.
+- Karlsson's 633 nm refractive indices are used at 840 and 1060 nm. The haemoglobin index in the near infrared is not
+  checked.
+- The thin screen is approximate beyond about 15-30 deg; 0.8-4.5 % of the scattered power lies beyond 30 deg.
+- No dependent scattering between cells.
+- The cell is in plasma (n 1.345), while the GK rows use the runs' tissue index 1.38.
+- The tube work (gated MC, model C, CTE) uses alpha 0.49 in both model and MC, so its validation cannot test the
+  value. A note with an estimate went to the CTE thread on 8 Dec; nothing was run here.
+
 ## Reproduce
 
     python results_retina/dp_rule_splitstep.py results_retina/dp_rule_splitstep.md
@@ -150,3 +239,4 @@ discrete-cell runs of step 1 cover that case with a smooth cell profile, not wit
     python retina_model_r.py --like results_retina/field<1060>_<case> --out results_retina/modelr<1060>_<case> --dmin 32
     python results_retina/kernel_compare.py results_retina/kernel_compare
     python results_retina/kernel_compare.py results_retina/kernel_compare1060 1060
+    python results_retina/rbc_single_cell.py results_retina/rbc_single_cell            (CPU, about 25 min at Idle priority)
