@@ -13,12 +13,12 @@ Fits (gated MC as data): lags of the MC (--dtau 0) or the lags n dtau, n = 1..nl
 dtau at the MC's v_max = 5 mm/s (the MC curve interpolated in ln(-ln g) against ln tau). A flow F times faster measured
 with A-line rate f_A has the same curves at dtau = F / f_A: 0.5 m/s at 1.5 MHz is dtau = 67 us (v_max / f_A = 0.33 um).
 Weights: MC noise (eight groups) and a relative model error eps of y, sigma^2 = sigma_MC^2 + (eps g |ln g|)^2 + floor^2;
-points with g_data in [gmin, gmax].
+points with g_data in [gmin, gmax] and not below the last g of the gate's shape table (--beyond: those too).
 
     python curve_model.py --profiles pois skewexp --shape mc:own --dtau 0 5e-5 1e-4 2e-4 [--basis spline] [--tag ..]
     python curve_model.py --check          (Jacobian against finite differences; the model at the reference = the reference)
 -> results_cte/curve/fits_<tag>.md, fits/fit_<tag>_*.npz"""
-import os, sys, math, argparse, time
+import os, sys, glob, math, argparse, time
 sys.path.insert(0, os.getcwd())
 import numpy as np
 from scipy.interpolate import PchipInterpolator
@@ -40,6 +40,7 @@ class Shape:
             assert i1 - i0 >= 2, 'reference curve: fewer than three usable lags'
             u = np.log(q * taus[i0:i1 + 1] ** 2 / 2); f = np.log(-np.log(g[i0:i1 + 1])); P = PchipInterpolator(u, f)
             self.tab.append((u, f, P, P.derivative()))
+        self.glow = np.array([math.exp(-math.exp(t[1][-1])) for t in self.tab])        # g at the end of each table
 
     def __call__(self, y):
         """g, dg / dy and the flag 'outside the table on the high side' at y (ngate, nt)."""
@@ -95,7 +96,7 @@ def mc_curves(pr, bd, parts):
 
 def make_shape(specs, pr, bd, Z, K, G0, parts, out, NC=32, gmin_tab=0.02):
     """Per gate the first source of specs that has it: 'mc:<profile|own>', 'cte:<case|own>[:<tag>]' (the files
-    curve_<set>_N<NC>[_<tag>].npz of run_cte_curve.py --stage report, sets shallow, mid, deep; the second moment of the same
+    curve_<set>_N<NC>.npz, or curve_<set>_N*_<tag>.npz, of run_cte_curve.py --stage report, sets shallow, slean, mid, deep in that order; the second moment of the same
     solve if the file has it, else the kernel's at that profile), 'gauss'. Returns the Shape and the source per gate."""
     from run_cte_beam import vprime
     rows = [None] * len(Z); src = [''] * len(Z)
@@ -111,9 +112,10 @@ def make_shape(specs, pr, bd, Z, K, G0, parts, out, NC=32, gmin_tab=0.02):
             for i in range(len(Z)):
                 if rows[i] is None: rows[i] = (taus, C[i], qr[i]); src[i] = sp
         elif kind == 'cte':
-            for st in ('shallow', 'mid', 'deep'):
-                f = f'{out}/curve/curve_{st}_N{NC}' + (f'_{t[2]}' if len(t) > 2 else '') + '.npz'
-                if not os.path.exists(f): continue
+            for st in ('shallow', 'slean', 'mid', 'deep'):
+                fs = sorted(glob.glob(f'{out}/curve/curve_{st}_N*_{t[2]}.npz')) if len(t) > 2 else [f'{out}/curve/curve_{st}_N{NC}.npz']
+                if not fs or not os.path.exists(fs[0]): continue
+                f = fs[0]
                 d = np.load(f); key = f'{rp}_{bd}'
                 if key + '/g' not in d.files: continue
                 qr = d[key + '/q'] if key + '/q' in d.files else None
@@ -139,6 +141,7 @@ if __name__ == '__main__':
     ap.add_argument('--NS', type=int, default=48); ap.add_argument('--ND', type=int, default=32); ap.add_argument('--w', type=float, default=31.5)
     ap.add_argument('--NC', type=int, default=32, help='ordinates of the curve files (cte shapes)')
     ap.add_argument('--out', default='results_cte'); ap.add_argument('--tag', default='mc'); ap.add_argument('--check', action='store_true')
+    ap.add_argument('--beyond', action='store_true', help='also use data below the last g of the shape table (extrapolated shape)')
     a = ap.parse_args(); od = f'{a.out}/curve'; os.makedirs(od + '/fits', exist_ok=True)
     from run_cte_beam import vprime
     shapes = a.shape or [['mc:own']]; zf = np.linspace(0.0, DCH, 401); bd = a.backdrop
@@ -171,6 +174,7 @@ if __name__ == '__main__':
                 else: t = taus[1:]; g = C[:, 1:]; gg = Cg[:, :, 1:]
                 with np.errstate(invalid='ignore', divide='ignore'):
                     mask = np.isfinite(g) & (g >= a.gmin) & (g <= a.gmax) & np.isfinite(gg).all(1) & mz[:, None]
+                    if not a.beyond: mask &= g >= sh.glow[:, None]              # only the part of the curve that the shape's table covers
                     gs_ = np.where(mask, g, 0.5); sig = np.sqrt(np.where(mask, gg.std(1, ddof=1), 0.0) ** 2 / ng + (a.eps * gs_ * np.abs(np.log(gs_))) ** 2 + a.floor ** 2)
                 blk = CurveBlock(Z, t, np.where(mask, g, 0.5), sig, mask, K, G0, sh); n = blk.n
                 rt = blk.resid_s(st); chit = float(rt @ rt)
