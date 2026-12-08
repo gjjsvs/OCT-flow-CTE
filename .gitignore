@@ -11,6 +11,7 @@ results_modelC/forced/forced_s*.npz
 
 # raw kernel solves of cte_kernel.py (about 200 MB; the per-gate kernels gates_*.npz are tracked)
 results_cte/kernel/k_*.npz
+results_cte/kernel/unitest_*.npz
 results_cte/kernel/*.partial
 
 # finite-lag solves in progress and their logs (run_cte_curve.py)
