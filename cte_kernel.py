@@ -26,7 +26,7 @@ width D is a profile with v' = 0 beyond D (its jump at the wall is projected on 
 `shear_coef(.., basis='uni')`); the gates above D do not see what lies below D, the gates below it are those of blood at
 rest below the channel. Knot spacing: test_cte_kernel_uni.py (laterally integrated problem, per gate: uniform knots of
 50 um against 25 um differ by at most 0.11 % for D = 0.5 mm, 0.02 % for 1 mm, nothing from 2 mm; 100 um: 1.6 % and 0.1 %).
-  wshallow  900 um slab, T = 8000, s = 50, k to 0.16 /um, gates 100..750 um every 50 (use N = 48)
+  wshallow  900 um slab, T = 8000, s = 50, k to 0.16 /um, gates 100..850 um every 50 (use N = 48)
   wide      3500 um slab, T = 16000, s = 50, k to 0.08 /um, gates 800..3300 um every 50 (N = 32)
 """
 import os, sys, glob, math, argparse, time
@@ -41,7 +41,7 @@ SETS = {'shallow': (('matched', 900.0),), 'deep': (('matched', 2000.0), ('static
 BASES = {'ch2': (DCH, KNOTS), 'uni': (3500.0, np.r_[np.arange(25.0, 1000.1, 25.0), np.arange(1050.0, 3451.0, 50.0)])}      # name: (upper end of the basis, interior knots), um
 CFG = {'shallow': dict(T=8000.0, S=50.0, kmax=0.16, gates=(100.0, 750.0, 50.0, 25.0), basis='ch2'),      # gates: first, last, step, half bin (um)
        'deep': dict(T=32000.0, S=200.0, kmax=0.08, gates=(900.0, 5900.0, 200.0, 100.0), basis='ch2'),
-       'wshallow': dict(T=8000.0, S=50.0, kmax=0.16, gates=(100.0, 750.0, 50.0, 25.0), basis='uni'),
+       'wshallow': dict(T=8000.0, S=50.0, kmax=0.16, gates=(100.0, 850.0, 50.0, 25.0), basis='uni'),      # 800, 850: overlap with wide (check of its k range)
        'wide': dict(T=16000.0, S=50.0, kmax=0.08, gates=(800.0, 3300.0, 50.0, 25.0), basis='uni')}
 
 

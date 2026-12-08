@@ -1,0 +1,7 @@
+kernel, set wshallow, N 48, 108 cells, 39 basis functions, 15 of 174 points (from 0), 30 wavenumbers to 0.1613 /um, orders 4..46
+   3 / 15  1890 s  per k: 4.8 8.4 8.4 8.0 8.4 8.2 8.5 8.3 8.4 8.3 8.2 8.1 11.6 11.5 11.8 15.1 15.8 19.9 25.4 31.7 46.4 56.4 78.4 108.3 129.3 142.8 233.0 246.5 275.8 334.3
+   6 / 15  3849 s
+   9 / 15  5699 s
+   12 / 15  7598 s
+   15 / 15  9352 s
+saved results_cte/kernel/k_wshallow_N48_dz10_k0.16_i0-174_p9of11.npz
