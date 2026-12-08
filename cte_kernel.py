@@ -28,6 +28,13 @@ rest below the channel. Knot spacing: test_cte_kernel_uni.py (laterally integrat
 50 um against 25 um differ by at most 0.11 % for D = 0.5 mm, 0.02 % for 1 mm, nothing from 2 mm; 100 um: 1.6 % and 0.1 %).
   wshallow  900 um slab, T = 8000, s = 50, k to 0.16 /um, gates 100..850 um every 50 (use N = 48)
   wide      3500 um slab, T = 16000, s = 50, k to 0.08 /um, gates 800..3300 um every 50 (N = 32)
+
+Other media (8 Dec 2026): --pf gk:<alpha> (Gegenbauer kernel with g = 0.96) or mie:<d> (PS spheres of d um, as
+run_mc_gated.py --ps-d) and --mus (1/mm); file names carry _<pf>_mu<mus> when not the blood of the runs (gk:0.49, 35).
+Forward checks at low cost: the basis 'prof' holds the shear rates of two profiles of the 2 mm channel (Poiseuille and
+skewexp, 5 mm/s) instead of splines, so K is 2 x 2 and K[0, 0] / G0 is Poiseuille's <Omega^2>:
+  pshallow  as wshallow (900 um slab, gates 100..850 um)
+  pdeep     2 mm slab, matched and static backdrop, T = 16000, s = 50, k to 0.08 /um, gates 800..2300 um every 50
 """
 import os, sys, glob, math, argparse, time
 sys.path.insert(0, os.getcwd())
@@ -37,12 +44,18 @@ DCH = 2000.0
 KNOTS = np.r_[50.0, 100.0, np.arange(200.0, 1801.0, 100.0), 1900.0, 1950.0]      # interior knots of the shear-rate basis (um)
 WBEAM = 31.5        # the beam's own lateral weight (um): w^2 = (w_1^2 + w_2^2) / 2 of the mode radius at entry and last collision
 SETS = {'shallow': (('matched', 900.0),), 'deep': (('matched', 2000.0), ('static', 2000.0)),
-        'wshallow': (('matched', 900.0),), 'wide': (('matched', 3500.0),)}
-BASES = {'ch2': (DCH, KNOTS), 'uni': (3500.0, np.r_[np.arange(25.0, 1000.1, 25.0), np.arange(1050.0, 3451.0, 50.0)])}      # name: (upper end of the basis, interior knots), um
+        'wshallow': (('matched', 900.0),), 'wide': (('matched', 3500.0),),
+        'pshallow': (('matched', 900.0),), 'pdeep': (('matched', 2000.0), ('static', 2000.0))}
+PROFS = ('pois', 'skewexp')                                           # the functions of the basis 'prof'
+
+BASES = {'ch2': (DCH, KNOTS), 'uni': (3500.0, np.r_[np.arange(25.0, 1000.1, 25.0), np.arange(1050.0, 3451.0, 50.0)]),      # name: (upper end of the basis, interior knots), um
+         'prof': (DCH, np.zeros(0))}
 CFG = {'shallow': dict(T=8000.0, S=50.0, kmax=0.16, gates=(100.0, 750.0, 50.0, 25.0), basis='ch2'),      # gates: first, last, step, half bin (um)
        'deep': dict(T=32000.0, S=200.0, kmax=0.08, gates=(900.0, 5900.0, 200.0, 100.0), basis='ch2'),
        'wshallow': dict(T=8000.0, S=50.0, kmax=0.16, gates=(100.0, 850.0, 50.0, 25.0), basis='uni'),      # 800, 850: overlap with wide (check of its k range)
-       'wide': dict(T=16000.0, S=50.0, kmax=0.08, gates=(800.0, 3300.0, 50.0, 25.0), basis='uni')}
+       'wide': dict(T=16000.0, S=50.0, kmax=0.08, gates=(800.0, 3300.0, 50.0, 25.0), basis='uni'),
+       'pshallow': dict(T=8000.0, S=50.0, kmax=0.16, gates=(100.0, 850.0, 50.0, 25.0), basis='prof'),
+       'pdeep': dict(T=16000.0, S=50.0, kmax=0.08, gates=(800.0, 2300.0, 50.0, 25.0), basis='prof')}
 
 
 def bspl(x, knots_inner, lo, hi, deriv=0):
@@ -59,8 +72,28 @@ def bspl(x, knots_inner, lo, hi, deriv=0):
 
 def shear_basis(z, basis='ch2'):
     """H_l(z), (nh, len(z)); zero outside 0..hi of the basis (BASES; default the 2 mm channel's)."""
-    hi, kn = BASES[basis]; z = np.asarray(z, float); H = bspl(z, kn, 0.0, hi)
+    hi, kn = BASES[basis]; z = np.asarray(z, float)
+    if basis == 'prof':
+        from run_cte_beam import vprime
+        H = np.stack([vprime(z, pr) for pr in PROFS])
+    else: H = bspl(z, kn, 0.0, hi)
     return H * ((z >= 0) & (z <= hi))[None, :]
+
+
+def nbasis(basis):
+    return len(PROFS) if basis == 'prof' else len(BASES[basis][1]) + 4
+
+
+def phase_pdf(spec):
+    """Phase function per unit solid angle on phasefn._TH: 'gk:<alpha>' (g = 0.96) or 'mie:<d um>' (PS spheres as in
+    run_mc_gated.py: n_PS of Ma et al., n_m = 1.326, size spread 2 %)."""
+    from phasefn import GK, _TH, mie_table
+    kind, x = spec.split(':')
+    if kind == 'gk': return GK.matched(float(x), 0.96).pdf(_TH)
+    from mc_core import LAM0, NIDX
+    n_ps = 1.5725 + 0.0031080 / LAM0 ** 2 + 0.00034779 / LAM0 ** 4
+    t = mie_table(float(x), n_ps, NIDX, LAM0, cv=0.02); assert np.array_equal(t.theta, _TH)
+    return t.p
 
 
 def shear_coef(vp, nfine=8001, basis='ch2'):
@@ -94,28 +127,31 @@ if __name__ == '__main__':
     ap.add_argument('--floor', type=float, default=1e-4, help='gates: noise floor of the wavenumber integral, relative to k = 0 (other values: file name with _f<floor>)')
     ap.add_argument('--out', default='results_cte')
     ap.add_argument('--npts', type=int, default=0, help='stop after this many points (timing)')
+    ap.add_argument('--pf', default='gk:0.49', help='phase function: gk:<alpha> (g = 0.96) or mie:<d um> (PS spheres)')
+    ap.add_argument('--mus', type=float, default=35.0, help='scattering coefficient (1/mm)')
     a = ap.parse_args()
+    MTAG = '' if (a.pf, a.mus) == ('gk:0.49', 35.0) else f"_{a.pf.replace(':', '')}_mu{a.mus:g}"
     os.makedirs(f'{a.out}/kernel', exist_ok=True)
     cfg = CFG[a.set]; BN = cfg['basis']; BKN = BASES[BN][1]
     T = a.T or cfg['T']; S = a.s or cfg['S']; kmax = a.kmax or cfg['kmax']
     from cte_slab import pgrid
-    from run_cte_beam import kgrid, Mk, gname, MUS
+    from run_cte_beam import kgrid, Mk, gname
+    MUS = a.mus * 1e-3
     p, win = pgrid(T, S); KK = kgrid(kmax); groups = SETS[a.set]
-    base = f'{a.out}/kernel/k_{a.set}_N{a.N}_dz{a.dz:g}_k{kmax:g}'
+    base = f'{a.out}/kernel/k_{a.set}{MTAG}_N{a.N}_dz{a.dz:g}_k{kmax:g}'
 
     if a.stage == 'solve':
-        from phasefn import GK, _TH
         from cte_slab import SlabCTE, legendre_moments
         from cte_beam import BeamCTE, fresh
         i0, npart = (int(x) for x in a.part.split('/'))
-        pdf = GK.matched(0.49, 0.96).pdf(_TH); gl = legendre_moments(pdf, 2 * a.N + 2)
+        pdf = phase_pdf(a.pf); gl = legendre_moments(pdf, 2 * a.N + 2)
         SL = [SlabCTE(MUS, gl, N=a.N, D=g[1], dz=a.dz, bottom=g[0]) for g in groups]; HB = [shear_basis(S_.z, BN) for S_ in SL]
         HSEL = np.arange(len(HB[0]))
         if BN != 'ch2':                                                # only the functions that reach into the slab (the others are zero rows)
             HSEL = np.where(np.any([np.abs(h).max(1) > 0 for h in HB], axis=0))[0]; HB = [h[HSEL] for h in HB]
         sel = np.arange(a.pmin, len(p))[i0::npart]; t0 = time.time(); done = 0; acc = {}; BM = {}
         f = base + f'_i{a.pmin}-{len(p)}' + (f'_p{i0}of{npart}' if npart > 1 else '') + '.npz'; fpart = f[:-4] + '.partial'
-        print(f'kernel, set {a.set}, N {a.N}, {SL[0].nz} cells, {len(HB[0])} basis functions, {len(sel)} of {len(p)} points (from {a.pmin}), '
+        print(f'kernel, set {a.set}, {a.pf}, mu_s {a.mus:g} /mm, delta-M fraction {SL[0].fdm:.2e}, N {a.N}, {SL[0].nz} cells, {len(HB[0])} basis functions, {len(sel)} of {len(p)} points (from {a.pmin}), '
               f'{len(KK)} wavenumbers to {KK[-1]:.4f} /um, orders {Mk(KK[0])}..{Mk(KK[-1])}', flush=True)
         if os.path.exists(fpart):
             with open(fpart, 'rb') as fh:
@@ -149,7 +185,7 @@ if __name__ == '__main__':
         from run_cte_beam import vprime
         NF = 16384 if T <= 8000.0 else 65536; FLOOR = a.floor; LL = np.arange(NF) * T / NF
         z0, z1, dzg, HALF = cfg['gates']; ZZ = np.arange(z0, z1 + 1.0, dzg)
-        NH = len(BKN) + 4
+        NH = nbasis(BN)
         lmax = 2 * (ZZ[-1] + HALF) + 1.0; KEEP = LL <= lmax; l = LL[KEEP]
         fs = sorted(glob.glob(base + '_i*.npz')); assert fs, base
         KKa = np.unique(np.concatenate([np.load(f)['KK'] for f in fs])); nk = len(KKa); have = np.zeros((len(p), nk), bool); X = {}
@@ -191,6 +227,6 @@ if __name__ == '__main__':
             out[f'{gn}/G0'] = Gb; out[f'{gn}/K'] = Kb
             q = quad(Kb, sp) / Gb
             print(f'{gn}: <Omega^2> of Poiseuille per gate (1/s^2): ' + ' '.join(f'{z:g}: {x:.4e}' for z, x in zip(ZZ[::max(1, len(ZZ) // 8)], q[::max(1, len(ZZ) // 8)])), flush=True)
-        fo = f'{a.out}/kernel/gates_{a.set}_N{a.N}_w{a.w:g}' + (f'_f{a.floor:g}' if a.floor != 1e-4 else '') + (f'_kc{a.kcut:g}' if a.kcut else '') + '.npz'
-        np.savez(fo, Z=ZZ, half=HALF, T=T, S=S, w=a.w, N=a.N, kmax=KKa[-1], knots=BKN, basis=BN, groups=np.array([gname(g) for g in groups]), **out)
+        fo = f'{a.out}/kernel/gates_{a.set}{MTAG}_N{a.N}_w{a.w:g}' + (f'_f{a.floor:g}' if a.floor != 1e-4 else '') + (f'_kc{a.kcut:g}' if a.kcut else '') + '.npz'
+        np.savez(fo, Z=ZZ, half=HALF, T=T, S=S, w=a.w, N=a.N, kmax=KKa[-1], knots=BKN, basis=BN, pf=a.pf, mus=a.mus, groups=np.array([gname(g) for g in groups]), **out)
         print('saved', fo, flush=True)

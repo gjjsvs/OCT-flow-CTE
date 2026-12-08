@@ -10,6 +10,11 @@ only (a quarter of the Laplace points) and lags to 0.5 ms; slean = the shallow s
 (p, k, direction) grows until the residual at every lag is below --tol or --nmax vectors; the largest residual per
 point is stored and reported. Profiles: those of run_cte_beam.vprime, or --prof name=fit.npz (the shear-rate
 coefficients `s` of a fit of curve_model.py in the kernel's basis), for the outer iteration of the whole-curve fits.
+Any channel width (8 Dec 2026; curve_wide.py): a profile file may name its basis (`basis` = 'uni', the depth basis of
+cte_kernel.py, where a channel of width D is a profile with v' = 0 beyond D); the set wmid has the gates of the
+width-independent kernel, 800..2300 um every 50 um (bins +-25 um, smoothing 50 um), and with --zmax z it stops at the
+gate z on a slab of z + 100 um with a Bromwich period of about 3.4 (z + 25) um (file names with _z<z>). Use the static
+backdrop with it: the slab then continues as medium at rest, as the kernel's.
 CPU; run the parts as separate processes with MKL_NUM_THREADS=1."""
 import os, sys, glob, math, time, argparse
 import numpy as np
@@ -18,7 +23,8 @@ TAUS = 2e-6 * 10.0 ** (4 * np.arange(26) / 25)                      # the lags o
 SETS = {'shallow': dict(slab=900.0, T=8000.0, S=50.0, kmax=0.16, taumax=7.5e-4, nmax=36, gates=(100.0, 750.0, 50.0, 25.0)),      # gates: first, last, step, half bin
         'deep': dict(slab=2000.0, T=32000.0, S=200.0, kmax=0.08, taumax=2.5e-4, nmax=24, gates=(900.0, 5900.0, 200.0, 100.0)),
         'mid': dict(slab=2000.0, T=8000.0, S=200.0, kmax=0.08, taumax=5.0e-4, nmax=36, gates=(900.0, 2300.0, 200.0, 100.0)),
-        'slean': dict(slab=900.0, T=3200.0, S=50.0, kmax=0.16, taumax=3.5e-4, nmax=24, gates=(100.0, 750.0, 50.0, 25.0))}
+        'slean': dict(slab=900.0, T=3200.0, S=50.0, kmax=0.16, taumax=3.5e-4, nmax=24, gates=(100.0, 750.0, 50.0, 25.0)),
+        'wmid': dict(slab=2400.0, T=8000.0, S=50.0, kmax=0.08, taumax=5.0e-4, nmax=36, gates=(800.0, 2300.0, 50.0, 25.0))}
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
@@ -31,20 +37,28 @@ if __name__ == '__main__':
     ap.add_argument('--kmax', type=float, default=0.0); ap.add_argument('--batch', type=int, default=9); ap.add_argument('--part', default='0/1')
     ap.add_argument('--w', type=float, default=31.5); ap.add_argument('--floor', type=float, default=1e-4)
     ap.add_argument('--out', default='results_cte'); ap.add_argument('--npts', type=int, default=0); ap.add_argument('--tag', default='')
-    ap.add_argument('--prof', nargs='*', default=[], help='name=file.npz: profiles from the shear-rate coefficients s of a fit')
+    ap.add_argument('--prof', nargs='*', default=[], help='name=file.npz: profiles from the shear-rate coefficients s of a fit (and its basis, default ch2)')
+    ap.add_argument('--zmax', type=float, default=0.0, help='set wmid: deepest gate (um); slab zmax + 100 um, period 800 ceil(3.4 (zmax + 25) / 800) um')
     a = ap.parse_args(); os.makedirs(f'{a.out}/curve', exist_ok=True)
-    st = SETS[a.set]; T, S, D = st['T'], st['S'], st['slab']
+    st = dict(SETS[a.set])
+    if a.zmax:
+        assert a.set == 'wmid'; g = st['gates']
+        st.update(slab=a.zmax + 100.0, T=800.0 * math.ceil(3.4 * (a.zmax + 25.0) / 800.0), gates=(g[0], a.zmax, g[2], g[3]))
+    T, S, D = st['T'], st['S'], st['slab']
     kmax = a.kmax or st['kmax']; taumax = a.taumax or st['taumax']; nmax = a.nmax or st['nmax']
     from cte_slab import pgrid
     from run_cte_beam import kgrid, Mk, MUS, vprime
     p, win = pgrid(T, S); KK = kgrid(kmax); taus = TAUS[TAUS <= taumax]
-    PROF = {x.split('=', 1)[0]: np.load(x.split('=', 1)[1])['s'] for x in a.prof}
+    PROF = {}
+    for x in a.prof:
+        d_ = np.load(x.split('=', 1)[1]); PROF[x.split('=', 1)[0]] = (d_['s'], str(d_['basis']) if 'basis' in d_.files else 'ch2')
 
     def shear(z, pr):
         if pr not in PROF: return vprime(z, pr)
         from cte_kernel import shear_basis
-        return shear_basis(z).T @ PROF[pr]
-    base = f'{a.out}/curve/c_{a.set}_N{a.N}' + (f'_{a.tag}' if a.tag else '')
+        return shear_basis(z, PROF[pr][1]).T @ PROF[pr][0]
+    ZT = f'_z{a.zmax:g}' if a.zmax else ''
+    base = f'{a.out}/curve/c_{a.set}{ZT}_N{a.N}' + (f'_{a.tag}' if a.tag else '')
 
     if a.stage == 'solve':
         from phasefn import GK, _TH
@@ -140,5 +154,5 @@ if __name__ == '__main__':
                 tg = np.array([tau_at(tmc, x, LEV) for x in Cg[i]]); sd = 100 * np.nanstd(tg[:, 2], ddof=1) / math.sqrt(len(tg)) / tm_[2]
                 Ltx.append(f'| {z:.0f} | {abs(g[i, j] - gm[j]):.4f} ({se[j]:.4f}) | {taus[j]:.1e} | ' + ' / '.join(f'{100 * (x / y - 1):+.2f}' for x, y in zip(tc, tm_)) + f' | {sd:.2f} | {g[i, -1]:.3f} |')
             Ltx.append('')
-        fo = f'{a.out}/curve/curve_{a.set}_N{a.N}' + (f'_{a.tag}' if a.tag else '')
+        fo = f'{a.out}/curve/curve_{a.set}{ZT}_N{a.N}' + (f'_{a.tag}' if a.tag else '')
         np.savez(fo + '.npz', **out); open(fo + '.md', 'w', encoding='utf-8', newline='\n').write('\n'.join(Ltx) + '\n'); print('\n'.join(Ltx))

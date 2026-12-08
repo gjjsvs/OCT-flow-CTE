@@ -10,6 +10,7 @@ Channel: --dch (depth, um), --vmax (um/s), --skew (asymmetric profile, invert_gl
 _skew<s> when not the defaults (2000 um, 5 mm/s, 0).
 --profile skewexp | blunt3: out-of-family test profiles (kernel_closure.xprofile), tag _<profile>; --mus-bottom (1/mm,
 with --bottom static): static bottom with another scattering coefficient, tag _musb<x> (3 Dec 2026, asked by Gijs).
+--ps-d: diameter of the PS spheres (um; default 4), tag _d<d> after the medium (8 Dec 2026, asked by Gijs: 5 um).
 
 --check: single-scattering limit (PS, mus = 0.05/mm): G(Z,0) against the analytic confocal result and g(tau)
          against the EHF transit decay. Run this first on a new machine/library version.
@@ -39,6 +40,7 @@ p.add_argument('--skew', type=float, default=0.0, help='profile (1 - u^2)(1 - sk
 p.add_argument('--profile', default='poly', choices=['poly', 'skewexp', 'blunt3'],
                help='poly: (1 - u^2)(1 - skew u); skewexp, blunt3: kernel_closure.xprofile; all with maximum vmax')
 p.add_argument('--mus-bottom', type=float, default=None, help='scattering coefficient below the channel (1/mm), --bottom static only')
+p.add_argument('--ps-d', type=float, default=4.0, help='diameter of the PS spheres of the media ps<mus> (um); tag _d<d> when not 4')
 p.add_argument('--dzj', type=float, default=5.0)
 p.add_argument('--cap-deg', type=float, default=0.0, help='cap the junction phase function at p(cap_deg) for turns below cap_deg (removes spikes; 0 = off)')
 p.add_argument('--zgmax', type=float, default=2000.0, help='deepest gate depth tallied (um); paths up to ~2*zgmax')
@@ -53,7 +55,7 @@ xp = get_xp(a.cpu)
 os.makedirs(a.out, exist_ok=True)
 TAUS = np.concatenate([[0], np.logspace(np.log10(2e-6), np.log10(2e-2), 26)])
 n_ps = 1.5725 + 0.0031080 / LAM0 ** 2 + 0.00034779 / LAM0 ** 4
-PF_MIE = mie_table(4.0, n_ps, NIDX, LAM0, cv=0.02)
+PF_MIE = mie_table(a.ps_d, n_ps, NIDX, LAM0, cv=0.02)
 log = open(os.path.join(a.out, 'run_mc_gated.log'), 'a', encoding='utf-8')
 
 
@@ -92,7 +94,7 @@ for name in a.media:
     else:
         pf = PF_MIE; mus = float(name[2:]); dz = 10.0
     Zp = np.arange(dz, a.zgmax + 1e-6, dz)
-    tag = name + ('_static' if a.bottom == 'static' else '') + ('_pconst' if a.pconst else '')         + (f'_D{a.dch:g}' if a.dch != 2000.0 else '') + (f'_v{a.vmax / 1000:g}' if a.vmax != 5000.0 else '')         + (f'_skew{a.skew:g}' if a.skew != 0.0 else '')         + (f'_{a.profile}' if a.profile != 'poly' else '')         + (f'_musb{a.mus_bottom:g}' if a.mus_bottom is not None else '')         + (f'_zg{a.zgmax:g}' if a.zgmax != 2000.0 else '') + (f'_cap{a.cap_deg:g}' if a.cap_deg > 0 else '')
+    tag = name + (f'_d{a.ps_d:g}' if name != 'blood' and a.ps_d != 4.0 else '') + ('_static' if a.bottom == 'static' else '') + ('_pconst' if a.pconst else '')         + (f'_D{a.dch:g}' if a.dch != 2000.0 else '') + (f'_v{a.vmax / 1000:g}' if a.vmax != 5000.0 else '')         + (f'_skew{a.skew:g}' if a.skew != 0.0 else '')         + (f'_{a.profile}' if a.profile != 'poly' else '')         + (f'_musb{a.mus_bottom:g}' if a.mus_bottom is not None else '')         + (f'_zg{a.zgmax:g}' if a.zgmax != 2000.0 else '') + (f'_cap{a.cap_deg:g}' if a.cap_deg > 0 else '')
     M = MCG(mus, Zp, pf, Dch=a.dch, vmax=a.vmax, skew=a.skew, bottom=a.bottom, dlam=a.dlam, xp=xp, wide=tuple(a.wide),
             profile=a.profile, mus_bottom=a.mus_bottom)
     if a.pconst:

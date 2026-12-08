@@ -1,0 +1,4 @@
+ps5_d5_zg6000_cap15: Mie(5 um, n=1.5744/1.3260, cv=0.02), mus 5.0/mm, bottom matched, profile poly, gate FWHM 4.04 um, 10000000 walk pairs, batch 16384
+  done in 1059 s -> results_mcG12_d5\mcC_GX_ps5_d5_zg6000_cap15.npz; first crossings per walk 927, pairs per walk 1756; rel. error of G(Z,0) at 0.5/1/1.5/2 mm: 0.002 0.002 0.002 0.004; at 3/4/6 mm: 0.017 0.034 0.037
+ps10_d5_zg6000_cap15: Mie(5 um, n=1.5744/1.3260, cv=0.02), mus 10.0/mm, bottom matched, profile poly, gate FWHM 4.04 um, 10000000 walk pairs, batch 16384
+  done in 1702 s -> results_mcG12_d5\mcC_GX_ps10_d5_zg6000_cap15.npz; first crossings per walk 834, pairs per walk 1563; rel. error of G(Z,0) at 0.5/1/1.5/2 mm: 0.001 0.005 0.004 0.007; at 3/4/6 mm: 0.013 0.024 0.026
