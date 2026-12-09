@@ -16,11 +16,12 @@ from invert_cte_wide import uni_coef, profile
 PROFS = ('pois', 'skewexp')
 
 
-def load(out, tag, NS=48, ND=32, w=31.5):
-    """Per-gate results of the two-profile sets: list of (Z, G0, q (ng, nprof), par) for pshallow, pdeep matched, pdeep static."""
+def load(out, tag, NS=48, ND=32, w=31.5, kxs='', kxd=''):
+    """Per-gate results of the two-profile sets: dict of Z, G0, q (ng, nprof), par for pshallow, pdeep matched, pdeep static.
+    kxs, kxd: extra wavenumber sets of the shallow and deep solves (cte_kernel.py --kuse), '' for the standard grid."""
     res = {}
-    for st, N, grps in (('pshallow', NS, ('matched900',)), ('pdeep', ND, ('matched2000', 'static2000'))):
-        f = f'{out}/kernel/gates_{st}{tag}_N{N}_w{w:g}.npz'
+    for st, N, grps, kx in (('pshallow', NS, ('matched900',), kxs), ('pdeep', ND, ('matched2000', 'static2000'), kxd)):
+        f = f'{out}/kernel/gates_{st}{tag}_N{N}_w{w:g}' + (f'_kx{kx}' if kx else '') + '.npz'
         if not os.path.exists(f): print('(missing', f, ')'); continue
         g = np.load(f)
         for gr in grps:
@@ -39,22 +40,36 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--stage', default='alpha'); ap.add_argument('--out', default='results_cte'); ap.add_argument('--NS', type=int, default=48); ap.add_argument('--ND', type=int, default=32)
     ap.add_argument('--NS2', type=int, default=0, help='second number of ordinates of the shallow set, for the convergence column')
-    a = ap.parse_args(); od = f'{a.out}/pf'; os.makedirs(od, exist_ok=True); L = []; sv = {}
+    ap.add_argument('--kxs', nargs='*', default=[''], help="extra wavenumber sets of the shallow solves, coarse to fine (std = standard grid); the last one gives the table")
+    ap.add_argument('--kxd', nargs='*', default=[''], help='the same for the deep solves')
+    ap.add_argument('--tag', default='')
+    a = ap.parse_args(); a.kxs = ['' if x == 'std' else x for x in a.kxs]; a.kxd = ['' if x == 'std' else x for x in a.kxd]; od = f'{a.out}/pf'; os.makedirs(od, exist_ok=True); L = []; sv = {}
     def say(x=''): L.append(x); print(x, flush=True)
 
+    if a.stage == 'project':                                              # raw uni-basis solves of alpha 0.49 -> two-profile basis, standard wavenumbers
+        import glob
+        sp = np.stack([uni_coef(profile(2000.0, 5000.0, pr)[1]) for pr in PROFS])
+        for src, dst, grp in (('k_wshallow_N48_dz10_k0.16', 'k_pshallow_N48_dz10_k0.16', {'matched900': ('matched900',)}),
+                              ('k_wide_N32_dz10_k0.08', 'k_pdeep_N32_dz10_k0.08', {'matched3500': ('matched2000', 'static2000')})):
+            for f in sorted(glob.glob(f'{a.out}/kernel/{src}_i*.npz')):
+                d = np.load(f); s = sp[:, d['hsel']]; o = {}
+                for g0, gn in grp.items():
+                    Kp = np.einsum('ai,pkij,bj->pkab', s, d[g0 + '/K'], s)
+                    for g in gn: o[g + '/K'] = Kp; o[g + '/G0d'] = d[g0 + '/G0d']
+                fo = f.replace(src, dst); np.savez(fo, ip=d['ip'], T=d['T'], KK=d['KK'], N=d['N'], dz=d['dz'], knots=np.zeros(0), hsel=np.arange(len(PROFS)),
+                                                   groups=np.array(sorted(o_.split('/')[0] for o_ in o if o_.endswith('/K'))), **o)
+                print('saved', fo, Kp.shape, flush=True)
+        sys.exit()
+
     if a.stage == 'alpha':
-        R = load(a.out, '_gk1.7_mu35', a.NS, a.ND)
-        ref = {}                                                         # alpha 0.49: the width-independent kernels (same settings; 3.5 mm slab = blood at rest below 2 mm)
-        gs = np.load(f'{a.out}/kernel/gates_wshallow_N48_w31.5.npz'); gw = np.load(f'{a.out}/kernel/gates_wide_N32_w31.5.npz')
-        sp = [uni_coef(profile(2000.0, 5000.0, pr)[1]) for pr in PROFS]
-        for key, g, gr in (('matched900', gs, 'matched900'), ('static2000', gw, 'matched3500')):
-            ref[key] = dict(Z=g['Z'], G0=g[gr + '/G0'], q=np.stack([quad(g[gr + '/K'], s) for s in sp], 1) / g[gr + '/G0'][:, None])
-        ref['matched2000'] = ref['static2000']                           # gates above the wall only
+        R = load(a.out, '_gk1.7_mu35', a.NS, a.ND, kxs=a.kxs[-1], kxd=a.kxd[-1])
+        ref = load(a.out, '', a.NS, a.ND, kxs=a.kxs[-1], kxd=a.kxd[-1])   # alpha 0.49: the raw solves of results_cte/wide projected on the two profiles (--stage project), same settings
         (g1, g21, pb1), (g0, g20, pb0) = moments2('gk:1.7'), moments2('gk:0.49')
         say('# Blood phase function: Gegenbauer kernel alpha = 1.7 against alpha = 0.49 in the correlation transfer (compare_cte_pf.py --stage alpha)\n')
         say(f'Both with g = 0.96 and mu_s = 35 /mm; 2 mm channel, 5 mm/s, beam weight w = 31.5 um. alpha 0.49: g2 = {g20:.4f}, 4 pi p(180 deg) = {pb0:.4f}; alpha 1.7: g2 = {g21:.4f}, 4 pi p(180 deg) = {pb1:.4f}.')
         say(f'Diffusive scaling <Omega^2> ~ 1 / (1 - g2) would give a ratio {(1 - g20) / (1 - g21):.3f} at all gates. Backscatter ratio p(180 deg): {pb1 / pb0:.3f}.')
-        say('Gates to 850 um: 900 um slab, N = 48, k to 0.16 /um; from 900 um: 2 mm slab, N = 32, k to 0.08 /um (alpha 0.49: the kernels of results_cte/wide, same settings).')
+        say('Gates to 850 um: 900 um slab, N = 48, k to 0.16 /um; from 900 um: 2 mm slab, N = 32, k to 0.08 /um (alpha 0.49: the solves of results_cte/wide, same settings; 3.5 mm slab, which is blood at rest below 2 mm for these gates).')
+        say(f"Wavenumber grids: shallow {a.kxs[-1] or 'standard'}, deep {a.kxd[-1] or 'standard'} (standard: 3 per octave; extra sets: uniform steps, cte_kernel.py --kadd).")
         say('Below the wall (2000 um) the rows are the static backdrop (blood at rest); the matched backdrop is the same above the wall.\n')
         say('| gate (um) | <Omega^2> ratio 1.7 / 0.49, Poiseuille | skewexp | signal G0 ratio | sqrt of the Poiseuille ratio (velocity scale) |'); say('|---|---|---|---|---|')
         rows = []
@@ -76,6 +91,17 @@ if __name__ == '__main__':
             if za:
                 ia = [int(np.argmin(abs(R['matched900']['Z'] - z))) for z in za]; ib = [int(np.argmin(abs(R['static2000']['Z'] - z))) for z in za]
                 say(f'Check: gates held by both sets ({", ".join(f"{z:g}" for z in za)} um), 2 mm slab over thin slab - 1: ' + ', '.join(f'{100 * x:+.2f} %' for x in (R['static2000']['q'][ib, 0] / R['matched900']['q'][ia, 0] - 1)) + ' (Poiseuille).')
+        for nm, tg in (('alpha 1.7', '_gk1.7_mu35'), ('alpha 0.49', '')):                       # convergence in the wavenumber grid
+            for which, kxl in (('shallow', a.kxs), ('deep', a.kxd)):
+                if len(kxl) < 2: continue
+                key = 'matched900' if which == 'shallow' else 'static2000'
+                Rl = [load(a.out, tg, a.NS, a.ND, **({'kxs': kx} if which == 'shallow' else {'kxd': kx})) for kx in kxl]
+                if any(key not in r for r in Rl): continue
+                say(f"\nWavenumber grid, {nm}, {which} set: <Omega^2> of Poiseuille (signal G0 in brackets) against the grid '{kxl[-1]}', in % per gate.\n")
+                say('| grid | ' + ' | '.join(f'{z:g}' for z in Rl[-1][key]['Z']) + ' |'); say('|---|' + '---|' * len(Rl[-1][key]['Z']))
+                for kx, r in zip(kxl[:-1], Rl[:-1]):
+                    say(f"| {kx or 'standard'} | " + ' | '.join(f'{100 * (x / y - 1):+.1f} ({100 * (g / h - 1):+.1f})' for x, y, g, h in
+                                                               zip(r[key]['q'][:, 0], Rl[-1][key]['q'][:, 0], r[key]['G0'], Rl[-1][key]['G0'])) + ' |')
         if a.NS2:
             R2 = load(a.out, '_gk1.7_mu35', a.NS2, a.ND)
             if 'matched900' in R2:
@@ -83,8 +109,8 @@ if __name__ == '__main__':
 
     if a.stage == 'ps':
         say('# PS spheres of 5 um (Mie, g = 0.889): correlation transfer against the gated MC (compare_cte_pf.py --stage ps)\n')
-        say('2 mm channel, Poiseuille, 5 mm/s, no backdrop (MC: results_mcG12_d5, 10^7 walk pairs, cap 15 deg, gates every 10 um). Transfer: gates to 850 um from the 900 um slab (N = 48, k to 0.16 /um),')
-        say('from 900 um from the 2 mm slab (N = 32, k to 0.08 /um), beam weight w = 31.5 um. Entries: <Omega^2> model / MC - 1 in % (MC standard error in %); signal: G0 model / MC normalised at 500 um.\n')
+        say('2 mm channel, Poiseuille, 5 mm/s, no backdrop (MC: results_mcG12_d5, 10^7 walk pairs, cap 15 deg, gates every 10 um). Transfer: gates to 800 um from the 900 um slab (N = ' + str(a.NS) + ', k to 0.16 /um),')
+        say('from 850 um from the 2 mm slab (N = ' + str(a.ND) + ', k to 0.08 /um), beam weight w = 31.5 um. Entries: <Omega^2> model / MC - 1 in % (MC standard error in %); signal: G0 model / MC normalised at 500 um.\n')
         for mu in (10, 5):
             f = f'results_mcG12_d5/mcC_GX_ps{mu}_d5_zg6000_cap15.npz'
             if not os.path.exists(f): say(f'(no MC file {f})'); continue
@@ -93,7 +119,7 @@ if __name__ == '__main__':
             say(f'## mu_s = {mu} /mm (optical thickness of the channel {2 * mu:g}, transport mean free path {1e3 / (mu * (1 - float(moments2("mie:5")[0]))):.0f} um)\n')
             say('| gate (um) | <Omega^2> MC (1/s^2) | model / MC - 1 (%) | MC s.e. (%) | G0 model / MC (norm.) |'); say('|---|---|---|---|---|')
             Zs, es, qs, gsr = [], [], [], []
-            for key, zlo, zhi in (('matched900', 0.0, 875.0), ('matched2000', 875.0, 1975.0)):
+            for key, zlo, zhi in (('matched900', 0.0, 825.0 if 'matched2000' in R else 875.0), ('matched2000', 825.0, 1975.0)):   # thin slab: exact to 800 um
                 if key not in R: continue
                 r = R[key]; m = (r['Z'] > zlo) & (r['Z'] <= zhi); Z = r['Z'][m]; q, eq = mc_moments(d, Z, *r['par'])
                 Zm = d['Z']; P0 = d['G'].real[:, 0]; half, T, S = r['par']
@@ -104,5 +130,5 @@ if __name__ == '__main__':
             for z, e, (q, se), gr in zip(Zs, es, qs, gsr): say(f'| {z:g} | {q:.3e} | {e:+.2f} | {se:.2f} | {gr:.3f} |')
             say(f'\nMean abs deviation of <Omega^2>: {np.abs(es).mean():.2f} % (150-1950 um: {np.abs(es[Zs >= 150]).mean():.2f} %), largest {np.abs(es).max():.2f} % at {Zs[int(np.argmax(np.abs(es)))]:g} um.\n')
             sv[f'mu{mu}/Z'] = Zs; sv[f'mu{mu}/err'] = es; sv[f'mu{mu}/G0ratio'] = gsr; sv[f'mu{mu}/q_mc'] = np.array([x[0] for x in qs]); sv[f'mu{mu}/se'] = np.array([x[1] for x in qs])
-    np.savez(f'{od}/pf_{a.stage}.npz', **sv)
-    open(f'{od}/{a.stage}.md', 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
+    np.savez(f'{od}/pf_{a.stage}{a.tag}.npz', **sv)
+    open(f'{od}/{a.stage}{a.tag}.md', 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')

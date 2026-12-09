@@ -129,6 +129,9 @@ if __name__ == '__main__':
     ap.add_argument('--npts', type=int, default=0, help='stop after this many points (timing)')
     ap.add_argument('--pf', default='gk:0.49', help='phase function: gk:<alpha> (g = 0.96) or mie:<d um> (PS spheres)')
     ap.add_argument('--mus', type=float, default=35.0, help='scattering coefficient (1/mm)')
+    ap.add_argument('--kadd', default='', help='solve: extra wavenumbers name:klo:khi:dk (uniform; points within 0.15 dk of the standard grid left out) or name:klo:khi:g<n> (geometric refinement), '
+                                               'files with _kx<name>; the standard grid is not solved in that call')
+    ap.add_argument('--kuse', nargs='*', default=[], help='gates: names of the extra wavenumber sets to include (file name with _kx<names>)')
     a = ap.parse_args()
     MTAG = '' if (a.pf, a.mus) == ('gk:0.49', 35.0) else f"_{a.pf.replace(':', '')}_mu{a.mus:g}"
     os.makedirs(f'{a.out}/kernel', exist_ok=True)
@@ -137,7 +140,13 @@ if __name__ == '__main__':
     from cte_slab import pgrid
     from run_cte_beam import kgrid, Mk, gname
     MUS = a.mus * 1e-3
-    p, win = pgrid(T, S); KK = kgrid(kmax); groups = SETS[a.set]
+    p, win = pgrid(T, S); KK = kgrid(kmax); groups = SETS[a.set]; KXT = ''
+    if a.kadd and a.stage == 'solve':                                  # the lateral transform oscillates in k (period about 2 pi / (0.5 l)); the standard grid has a fixed ratio
+        nm, klo, khi, dk = a.kadd.split(':'); KXT = f'_kx{nm}'
+        if dk[0] == 'g':                                               # g<n>: the new points of the grid with 3 n per octave against the one with 3 n / 2 (g2: midpoints of the standard grid; g4: quarter points)
+            n3 = 3 * int(dk[1:]); j = np.arange(1, 2 * n3 * 12, 2); kx = 2.5e-4 * 2.0 ** (j / n3); KK = kx[(kx >= float(klo)) & (kx <= float(khi))]
+        else:
+            kx = np.arange(float(klo), float(khi) + 1e-12, float(dk)); KK = kx[np.abs(kx[:, None] - KK[None, :]).min(1) > 0.15 * float(dk)]
     base = f'{a.out}/kernel/k_{a.set}{MTAG}_N{a.N}_dz{a.dz:g}_k{kmax:g}'
 
     if a.stage == 'solve':
@@ -150,12 +159,12 @@ if __name__ == '__main__':
         if BN != 'ch2':                                                # only the functions that reach into the slab (the others are zero rows)
             HSEL = np.where(np.any([np.abs(h).max(1) > 0 for h in HB], axis=0))[0]; HB = [h[HSEL] for h in HB]
         sel = np.arange(a.pmin, len(p))[i0::npart]; t0 = time.time(); done = 0; acc = {}; BM = {}
-        f = base + f'_i{a.pmin}-{len(p)}' + (f'_p{i0}of{npart}' if npart > 1 else '') + '.npz'; fpart = f[:-4] + '.partial'
+        f = base + f'_i{a.pmin}-{len(p)}' + KXT + (f'_p{i0}of{npart}' if npart > 1 else '') + '.npz'; fpart = f[:-4] + '.partial'
         print(f'kernel, set {a.set}, {a.pf}, mu_s {a.mus:g} /mm, delta-M fraction {SL[0].fdm:.2e}, N {a.N}, {SL[0].nz} cells, {len(HB[0])} basis functions, {len(sel)} of {len(p)} points (from {a.pmin}), '
               f'{len(KK)} wavenumbers to {KK[-1]:.4f} /um, orders {Mk(KK[0])}..{Mk(KK[-1])}', flush=True)
         if os.path.exists(fpart):
             with open(fpart, 'rb') as fh:
-                d = np.load(fh); ok = float(d['T']) == T and np.array_equal(d['sel'], sel) and len(d['KK']) == len(KK)
+                d = np.load(fh); ok = float(d['T']) == T and np.array_equal(d['sel'], sel) and np.array_equal(d['KK'], KK)
                 if ok: acc = {k: [d[k]] for k in d.files if '/' in k}; done = int(d['done'])
             print(f'   continuing after {done} points' if ok else '   partial file of another grid: ignored', flush=True)
         for b0 in range(done, len(sel), a.batch):
@@ -187,7 +196,7 @@ if __name__ == '__main__':
         z0, z1, dzg, HALF = cfg['gates']; ZZ = np.arange(z0, z1 + 1.0, dzg)
         NH = nbasis(BN)
         lmax = 2 * (ZZ[-1] + HALF) + 1.0; KEEP = LL <= lmax; l = LL[KEEP]
-        fs = sorted(glob.glob(base + '_i*.npz')); assert fs, base
+        fs = sorted(f for f in glob.glob(base + '_i*.npz') if '_kx' not in f or any(f'_kx{x}_' in f or f'_kx{x}.' in f for x in a.kuse)); assert fs, base
         KKa = np.unique(np.concatenate([np.load(f)['KK'] for f in fs])); nk = len(KKa); have = np.zeros((len(p), nk), bool); X = {}
         for f in fs:
             d = np.load(f); ip = d['ip']; m = ip < len(p); ik = np.array([int(np.argmin(abs(KKa - x))) for x in d['KK']])
@@ -227,6 +236,6 @@ if __name__ == '__main__':
             out[f'{gn}/G0'] = Gb; out[f'{gn}/K'] = Kb
             q = quad(Kb, sp) / Gb
             print(f'{gn}: <Omega^2> of Poiseuille per gate (1/s^2): ' + ' '.join(f'{z:g}: {x:.4e}' for z, x in zip(ZZ[::max(1, len(ZZ) // 8)], q[::max(1, len(ZZ) // 8)])), flush=True)
-        fo = f'{a.out}/kernel/gates_{a.set}{MTAG}_N{a.N}_w{a.w:g}' + (f'_f{a.floor:g}' if a.floor != 1e-4 else '') + (f'_kc{a.kcut:g}' if a.kcut else '') + '.npz'
-        np.savez(fo, Z=ZZ, half=HALF, T=T, S=S, w=a.w, N=a.N, kmax=KKa[-1], knots=BKN, basis=BN, pf=a.pf, mus=a.mus, groups=np.array([gname(g) for g in groups]), **out)
+        fo = f'{a.out}/kernel/gates_{a.set}{MTAG}_N{a.N}_w{a.w:g}' + (f'_f{a.floor:g}' if a.floor != 1e-4 else '') + (f'_kc{a.kcut:g}' if a.kcut else '') + ('_kx' + ''.join(a.kuse) if a.kuse else '') + '.npz'
+        np.savez(fo, KK=KKa, Z=ZZ, half=HALF, T=T, S=S, w=a.w, N=a.N, kmax=KKa[-1], knots=BKN, basis=BN, pf=a.pf, mus=a.mus, groups=np.array([gname(g) for g in groups]), **out)
         print('saved', fo, flush=True)
