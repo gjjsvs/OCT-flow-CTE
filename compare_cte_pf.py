@@ -69,7 +69,7 @@ if __name__ == '__main__':
         say(f'Both with g = 0.96 and mu_s = 35 /mm; 2 mm channel, 5 mm/s, beam weight w = 31.5 um. alpha 0.49: g2 = {g20:.4f}, 4 pi p(180 deg) = {pb0:.4f}; alpha 1.7: g2 = {g21:.4f}, 4 pi p(180 deg) = {pb1:.4f}.')
         say(f'Diffusive scaling <Omega^2> ~ 1 / (1 - g2) would give a ratio {(1 - g20) / (1 - g21):.3f} at all gates. Backscatter ratio p(180 deg): {pb1 / pb0:.3f}.')
         say('Gates to 850 um: 900 um slab, N = 48, k to 0.16 /um; from 900 um: 2 mm slab, N = 32, k to 0.08 /um (alpha 0.49: the solves of results_cte/wide, same settings; 3.5 mm slab, which is blood at rest below 2 mm for these gates).')
-        say(f"Wavenumber grids: shallow {a.kxs[-1] or 'standard'}, deep {a.kxd[-1] or 'standard'} (standard: 3 per octave; extra sets: uniform steps, cte_kernel.py --kadd).")
+        say(f"Wavenumber grids: shallow {a.kxs[-1] or 'standard'}, deep {a.kxd[-1] or 'standard'} (standard: 3 per octave; A, B: uniform steps down to 0.001 /um between 0.006 and 0.031 /um; M, Q: 6 and 12 per octave between 0.001 and 0.032 /um; cte_kernel.py --kadd).")
         say('Below the wall (2000 um) the rows are the static backdrop (blood at rest); the matched backdrop is the same above the wall.\n')
         say('| gate (um) | <Omega^2> ratio 1.7 / 0.49, Poiseuille | skewexp | signal G0 ratio | sqrt of the Poiseuille ratio (velocity scale) |'); say('|---|---|---|---|---|')
         rows = []
@@ -129,6 +129,9 @@ if __name__ == '__main__':
             Zs = np.array(Zs); es = np.array(es); gsr = np.array(gsr); gsr /= gsr[int(np.argmin(abs(Zs - 500.0)))]
             for z, e, (q, se), gr in zip(Zs, es, qs, gsr): say(f'| {z:g} | {q:.3e} | {e:+.2f} | {se:.2f} | {gr:.3f} |')
             say(f'\nMean abs deviation of <Omega^2>: {np.abs(es).mean():.2f} % (150-1950 um: {np.abs(es[Zs >= 150]).mean():.2f} %), largest {np.abs(es).max():.2f} % at {Zs[int(np.argmax(np.abs(es)))]:g} um.\n')
+            if a.NS2 and os.path.exists(f'{a.out}/kernel/gates_pshallow_mie5_mu{mu:g}_N{a.NS2}_w31.5.npz'):
+                R2 = load(a.out, f'_mie5_mu{mu:g}', a.NS2, a.ND); r1, r2 = R['matched900'], R2['matched900']
+                say(f'Ordinates, thin slab: N = {a.NS2} over N = {a.NS}, minus 1, in % per gate, <Omega^2> (signal): ' + ' '.join(f'{z:g}: {100 * (x / y - 1):+.2f} ({100 * (g / h - 1):+.2f})' for z, x, y, g, h in zip(r1['Z'], r2['q'][:, 0], r1['q'][:, 0], r2['G0'], r1['G0'])) + '\n')
             sv[f'mu{mu}/Z'] = Zs; sv[f'mu{mu}/err'] = es; sv[f'mu{mu}/G0ratio'] = gsr; sv[f'mu{mu}/q_mc'] = np.array([x[0] for x in qs]); sv[f'mu{mu}/se'] = np.array([x[1] for x in qs])
     np.savez(f'{od}/pf_{a.stage}{a.tag}.npz', **sv)
     open(f'{od}/{a.stage}{a.tag}.md', 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
