@@ -85,18 +85,20 @@ S = [
          notes='Rate at 1/e over the gated MC. EHF: gates 100 to 800 um (results_cte/compare_shallow.md). Model D: means per depth band (results_modelD/compare_d.md). With blood at rest below, model D is within 3 to 5 % '
                'from 3 mm, but its phase variance is 1.6 times too large and its path share in the channel too small: a cancellation, not a validation. Hence a model at transport level: the transfer equation.'),
     dict(title='Correlation transfer 1: radiative transfer for the field correlation',
-         imgs=[('eq_field', 0.5, 1.4, 6.9, 0.7), ('eq_wigner', 0.5, 2.15, 6.0, 0.75), ('eq_event', 0.5, 3.0, 9.0, 0.7), ('eq_cte', 0.5, 3.8, 12.3, 0.85), ('cte_terms', 0.5, 4.75, 12.3, 1.8),
+         imgs=[('eq_field', 0.5, 1.4, 7.9, 0.7), ('eq_wigner', 0.5, 2.15, 7.9, 0.75), ('eq_event', 0.5, 3.0, 9.0, 0.7), ('eq_cte', 0.5, 3.8, 12.3, 0.85), ('cte_terms', 0.5, 4.75, 12.3, 1.8),
                ('eq_detect', 0.5, 6.65, 6.3, 0.6)],
-         texts=[T(7.7, 1.4, 5.2, 1.6, 'Second order in the field, at two points and two times. OCT detects the field itself, so G is a projection of C: no intensity (fourth-order) correlation, no Siegert relation.', 14),
+         texts=[T(8.6, 1.35, 4.4, 1.7, ['Two points give the direction, two optical frequencies the path length L (the coherence gate), two times the lag τ', 'Second order in the field: OCT detects the field itself'], 13, bullets=True),
                 T(7.2, 6.7, 5.7, 0.5, 'Dougherty, Ackerson, Reguigui, Dorri-Nowkoorani, JQSRT 1994', 12, GREY)],
-         notes='C: mutual coherence of the scattered field at mid-point r, separation rho, lag tau. Its transform over the separation, I, is a radiance: at tau = 0 the ordinary specific intensity. '
+         notes='C: mutual coherence of the scattered field at mid-point r, separation rho, between two optical frequencies (wavenumbers k plus and minus half Delta k) and two times. Transform over the separation: direction s; transform over the frequency difference: path length L (time of flight; the OCT source is broadband and the reference arm selects L = 2 n Z_g within the coherence length). I is the radiance per unit path length of the correlation; at tau = 0 the ordinary time-resolved specific intensity. Two time scales: time of flight (picoseconds, L) and flow (lag tau, micro- to milliseconds); the medium is frozen during a flight. No intensity (fourth-order) correlation and no Siegert relation are needed. '
                'Ladder approximation (scatterers far apart compared with the wavelength): both fields visit the same scatterers in the same order, so I obeys radiative transfer, and each event multiplies '
                'by the phase the scatterer displacement v tau puts between the two fields. s_i: direction before the event, s: after. L: path length, kept as a variable because the coherence gate selects it. '
                'M: the confocal detection mode. Reference: J. Quant. Spectrosc. Radiat. Transfer (1994), doi 10.1016/0022-4073(94)90037-X.'),
     dict(title='Correlation transfer 2: only the shear enters; solved without sampling',
-         imgs=[('eq_subst', 0.5, 1.5, 12.3, 0.8), ('eq_trans', 0.5, 2.5, 11.6, 0.75), ('cte_solve', 0.5, 3.5, 12.3, 2.3), ('eq_omega', 0.5, 6.05, 4.9, 0.8), ('eq_moments', 5.9, 6.05, 7.0, 0.8)],
+         imgs=[('eq_subst', 0.5, 1.35, 12.3, 0.7), ('eq_laplace', 0.5, 2.1, 9.0, 0.75), ('eq_trans', 0.5, 2.95, 11.6, 0.65), ('cte_solve', 0.5, 3.7, 12.3, 1.95), ('eq_omega', 0.5, 5.75, 4.4, 0.65),
+               ('eq_moments', 5.3, 5.75, 7.5, 0.65), ('eq_brom', 0.5, 6.5, 7.0, 0.8)],
+         texts=[T(7.9, 6.6, 5.0, 0.6, 'Bromwich line: FFT over the imaginary part of u', 14, GREY)],
          notes='The substitution moves the Doppler phase from the scattering kernel to the flight between events: along a ray the phase changes only through v prime (z). '
-               'Then Laplace transform in path length (variable u) and Fourier transform in the lateral position (wavenumber kappa, which carries the beam and the confocal weight). '
+               'Then Laplace transform in path length (variable u: the equation becomes stationary, u acts as an extra absorption) and Fourier transform in the lateral position (wavenumber kappa, which carries the beam and the confocal weight). The gate is recovered by the inverse Laplace transform along the line u = sigma + i omega (Bromwich), an FFT in practice: period T in path length, sigma = 12 / T, Gaussian window (smoothing of 50 to 200 um in path length). '
                'omega: Doppler frequency gained per unit path; Omega: its integral along the path. Small lags: moments of Omega by repeated solves of the tau = 0 problem.'),
     dict(title='Correlation transfer 3: whole curves from a Krylov space in the lag',
          imgs=[('eq_kry1', 0.5, 1.4, 8.0, 0.65), ('eq_kry2', 0.5, 2.2, 12.3, 0.75), ('eq_kry3', 0.5, 3.1, 12.3, 0.7), ('series', 8.2, 3.95, 4.7, 3.2)],
