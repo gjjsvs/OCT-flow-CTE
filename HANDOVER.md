@@ -6,9 +6,9 @@ Written 20 Oct 2026 at the end of Perplexity Computer session 90d79c33-835a-48bb
 
 ## Working arrangement (updated 24 Nov 2026)
 
-- Machine, from Dec 2026: verasonics3 again (Windows 11, Xeon W-2275 with 14 cores / 28 threads, RTX A4500 20 GB); the project
+- Machine, from about 3 Dec 2026: verasonics3 again (Windows 11, Xeon W-2275 with 14 cores / 28 threads, RTX A4500 20 GB); the project
   was moved back from HPZ4Calculator with the same paths (`D:\Users\Gijs\Flow`, environment `flowenv` verified there on
-  10 Dec 2026: NumPy 2.5.5, SciPy 1.17.1, CuPy 14.2.0, GPU visible). From 24 Nov to early Dec 2026 the machine was
+  10 Dec 2026: NumPy 2.5.5, SciPy 1.17.1, CuPy 14.2.0, GPU visible). The move was around 3 Dec 2026 and GPU jobs have run here since (Gijs, 10 Dec). From 24 Nov to then the machine was
   HPZ4Calculator (RTX 3090 24 GB, 12 CPU cores); "HPZ4Calculator", run times and GPU batch sizes in the sections below refer
   to that machine.
 - Python: Miniforge environment `D:\Users\Gijs\Flow\flowenv` (Python 3.12, NumPy 2.5, SciPy 1.17, Matplotlib 3.11, CuPy 14.2,
