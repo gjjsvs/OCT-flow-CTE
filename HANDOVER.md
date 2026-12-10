@@ -6,12 +6,15 @@ Written 20 Oct 2026 at the end of Perplexity Computer session 90d79c33-835a-48bb
 
 ## Working arrangement (updated 24 Nov 2026)
 
-- Machine: HPZ4Calculator (Windows 11, RTX 3090 24 GB, 12 CPU cores). verasonics3 is retired; its data and code were copied to
-  `D:\Users\Gijs\Flow`.
+- Machine, from Dec 2026: verasonics3 again (Windows 11, Xeon W-2275 with 14 cores / 28 threads, RTX A4500 20 GB); the project
+  was moved back from HPZ4Calculator with the same paths (`D:\Users\Gijs\Flow`, environment `flowenv` verified there on
+  10 Dec 2026: NumPy 2.5.5, SciPy 1.17.1, CuPy 14.2.0, GPU visible). From 24 Nov to early Dec 2026 the machine was
+  HPZ4Calculator (RTX 3090 24 GB, 12 CPU cores); "HPZ4Calculator", run times and GPU batch sizes in the sections below refer
+  to that machine.
 - Python: Miniforge environment `D:\Users\Gijs\Flow\flowenv` (Python 3.12, NumPy 2.5, SciPy 1.17, Matplotlib 3.11, CuPy 14.2,
   CUDA runtime 13.2), created by `D:\Users\Gijs\Flow\setup_env.bat`. Every run_*.bat starts with
   `call D:\users\Gijs\Flow\env.bat`, which activates it. The old `octsim` venv is unused (it pointed to Anaconda on verasonics3).
-- Checks: `check_env.bat` (writes env_report.txt), `run_bench.bat` (GPU smoke test; nk=96 bench about 8 s vs 10 s on the A4500).
+- Checks: `check_env.bat` (writes env_report.txt), `run_bench.bat` (GPU smoke test; nk=96 bench about 8 s on the 3090 vs 10 s on the A4500 of verasonics3).
 - Assistant: Claude (claude.ai project "Flow"), since 24 Nov 2026. It can read and write this folder but cannot run anything on
   HPZ4Calculator; Gijs runs the .bat files. Claude runs Python (CPU) in its own workspace on staged copies of the data.
 - Batch files: CRLF, `@echo off`, `call D:\users\Gijs\Flow\env.bat || (pause & exit /b 1)`, `cd /d "%~dp0"`, end with `pause`.

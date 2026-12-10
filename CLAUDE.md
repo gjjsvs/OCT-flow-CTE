@@ -8,7 +8,11 @@ inversion model; large-angle models (candidates A-D in HANDOVER.md) are to be be
 Read HANDOVER.md first (history, results, open choices). The full discussion is in the Claude artifact
 https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 
-## Environment (HPZ4Calculator, Windows 11, RTX 3090 24 GB, 12 cores)
+## Environment (verasonics3, Windows 11, Xeon W-2275 14 cores / 28 threads, RTX A4500 20 GB)
+- The project moved from HPZ4Calculator (RTX 3090 24 GB, 12 cores) to verasonics3 in Dec 2026, same paths. Run times and
+  GPU batch sizes quoted in this file, in HANDOVER.md and in the summaries up to 10 Dec 2026 are those of HPZ4Calculator;
+  the A4500 has 4 GB less memory and was the slower card in run_bench.bat (10 s against 8 s), and no GPU job has been run
+  here yet since the move: check memory with a short run before a long one.
 - Activate: `call D:\users\Gijs\Flow\env.bat` (Miniforge env `D:\Users\Gijs\Flow\flowenv`: Python 3.12, NumPy 2.5,
   SciPy 1.17, Matplotlib 3.11, CuPy 14.2, CUDA runtime 13.2). `check_env.bat` writes env_report.txt.
   Always run Python through env.bat (`cmd /c "call D:\users\Gijs\Flow\env.bat && python ..."`): the bare
@@ -17,7 +21,7 @@ https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
   below does), otherwise relative paths fail. A helper .bat that forwards arguments must use `%*`, not `%1`.
 - No fork on Windows: parallel fits run as separate processes (see run_mcG12.py, `--jobs`), not multiprocessing pools
   that rely on fork.
-- GPU memory: gated MC batch 16384 is safe; 32768 was used for the plane-crossing estimator. Lean dtypes in
+- GPU memory (on the 24 GB RTX 3090; not yet rechecked on the 20 GB A4500): gated MC batch 16384 is safe; 32768 was used for the plane-crossing estimator. Lean dtypes in
   `_walks_track` (float32/int16/uint8) are deliberate.
 - Batch files: CRLF, `@echo off`, `call D:\users\Gijs\Flow\env.bat || (pause & exit /b 1)`, `cd /d "%~dp0"`, end with `pause`.
 - Long runs: write logs to `results_*/logs`, check progress there; do not start a second GPU job while one is running.
