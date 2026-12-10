@@ -102,3 +102,13 @@ beam weight w = 31.5 um; MC moments in bins of +-25 um smoothed in depth as the 
 - Other media: `cte_kernel.py --stage solve --set pshallow|pdeep --N .. --pf .. --mus .. --part i/n`, then `--stage gates`
   with the same `--pf --mus`; add `--kadd` runs and `--kuse` for weak backscatter. Check the grid by comparing two levels.
 - Raw solves `k_p*` are not in git (copy in `D:\users\Gijs\Flow\cte_kernel_solves`); the per-gate files are.
+
+## Update 10 Dec 2026: PS deep gates on the refined wavenumber grid (`ps_kxM.md`, `pf_ps_kxM.npz`)
+
+`cte_kernel.py --set pdeep --pf mie:5 --mus 5|10 --kadd M:0.001:0.032:g2` (42 wavenumbers against 27), then
+`compare_cte_pf.py --stage ps --NS 32 --NS2 48 --kxd M --tag _kxM`. Standard against refined grid, gates 800-2300 um:
+<Omega^2> of Poiseuille within 0.42 % (one gate 0.67 %, 2300 um at 5 /mm), skewexp within 1.0 %, signal within 0.5 %.
+Against the gated MC with the refined deep gates: 10 /mm mean abs 0.30 % (was 0.35), largest +0.97 % at 300 um;
+5 /mm mean abs 0.92 % (was 0.95), largest +1.81 % at 550 um. So the wavenumber grid is not the cause of the 1-2 %
+excess at 5 /mm around 450-550 um (those gates are from the thin slab, whose grid was not refined here), and the
+numbers quoted above stand. `ps.md` and `pf_ps.npz` (standard grid) are unchanged.

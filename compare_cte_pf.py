@@ -114,7 +114,7 @@ if __name__ == '__main__':
         for mu in (10, 5):
             f = f'results_mcG12_d5/mcC_GX_ps{mu}_d5_zg6000_cap15.npz'
             if not os.path.exists(f): say(f'(no MC file {f})'); continue
-            d = np.load(f, allow_pickle=True); R = load(a.out, f'_mie5_mu{mu:g}', a.NS, a.ND)
+            d = np.load(f, allow_pickle=True); R = load(a.out, f'_mie5_mu{mu:g}', a.NS, a.ND, kxd=a.kxd[-1])      # --kxd M: deep gates on the refined wavenumber grid
             if not R: continue
             say(f'## mu_s = {mu} /mm (optical thickness of the channel {2 * mu:g}, transport mean free path {1e3 / (mu * (1 - float(moments2("mie:5")[0]))):.0f} um)\n')
             say('| gate (um) | <Omega^2> MC (1/s^2) | model / MC - 1 (%) | MC s.e. (%) | G0 model / MC (norm.) |'); say('|---|---|---|---|---|')
