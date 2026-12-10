@@ -4,10 +4,11 @@ Written 20 Oct 2026 at the end of Perplexity Computer session 90d79c33-835a-48bb
 (load that session in a new task for the full discussion). The session sandbox has been unavailable since
 19 Oct; everything below lives on verasonics3 in this folder.
 
-## Working arrangement (updated 24 Nov 2026)
+## Working arrangement (updated 24 Nov 2026; machine line 10 Dec 2026)
 
-- Machine: HPZ4Calculator (Windows 11, RTX 3090 24 GB, 12 CPU cores). verasonics3 is retired; its data and code were copied to
-  `D:\Users\Gijs\Flow`.
+- Machine: verasonics3 (Windows 11 Pro for Workstations, RTX A4500 20 GB, Xeon W-2275 14 cores / 28 threads, 224 GB RAM),
+  since 27 Nov 2026 (env_report.txt). From 24 to 27 Nov the project ran on HPZ4Calculator (RTX 3090 24 GB, 12 CPU cores),
+  to which verasonics3's data and code had been copied; it moved back to verasonics3 at the same path, `D:\Users\Gijs\Flow`.
 - Python: Miniforge environment `D:\Users\Gijs\Flow\flowenv` (Python 3.12, NumPy 2.5, SciPy 1.17, Matplotlib 3.11, CuPy 14.2,
   CUDA runtime 13.2), created by `D:\Users\Gijs\Flow\setup_env.bat`. Every run_*.bat starts with
   `call D:\users\Gijs\Flow\env.bat`, which activates it. The old `octsim` venv is unused (it pointed to Anaconda on verasonics3).

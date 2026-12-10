@@ -24,7 +24,8 @@ events in real space:
   with L = z1 + sum l + zn. One run gives every gate depth.
 - Chains die when they leave 0 <= z <= 2 mm (transparent top, matched bottom) or when L can no longer stay <= 4.1 mm.
 - n = 1 is not recomputed: G1 (model A with b_<60) and the plain EHF are taken from `results_modelB`.
-- Runs used 2^24 chains per medium, 50 um Z_g bins centred on the B grid, and took 1.5-2 min per medium on the RTX 3090.
+- Runs used 2^24 chains per medium, 50 um Z_g bins centred on the B grid, and took 1.5-2 min per medium on the RTX A4500 (verasonics3; this line said RTX 3090 until 10 Dec 2026, which was wrong:
+  the runs were made on 27 Nov after the move, see env_report.txt).
 
 ## Validation
 
