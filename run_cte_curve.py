@@ -38,6 +38,10 @@ if __name__ == '__main__':
     ap.add_argument('--w', type=float, default=31.5); ap.add_argument('--floor', type=float, default=1e-4)
     ap.add_argument('--out', default='results_cte'); ap.add_argument('--npts', type=int, default=0); ap.add_argument('--tag', default='')
     ap.add_argument('--prof', nargs='*', default=[], help='name=file.npz: profiles from the shear-rate coefficients s of a fit (and its basis, default ch2)')
+    ap.add_argument('--pf', default='gk:0.49', help='phase function, as cte_kernel.py: gk:<alpha> (g = 0.96) or mie:<d um> (PS spheres)')
+    ap.add_argument('--mus', type=float, default=35.0, help='scattering coefficient (1/mm)'); ap.add_argument('--mc', default='', help='report: gated MC file to compare with (default: curve_shape_mc.MCF)')
+    ap.add_argument('--kadd', default='', help='solve: extra wavenumbers only, name:klo:khi:dk or name:klo:khi:g<n> as cte_kernel.py (files with _kx<name>)')
+    ap.add_argument('--kuse', nargs='*', default=[], help='report: names of the extra wavenumber sets to merge with the standard grid (output with _kx<names>)')
     ap.add_argument('--zmax', type=float, default=0.0, help='set wmid: deepest gate (um); slab zmax + 100 um, period 800 ceil(3.4 (zmax + 25) / 800) um')
     a = ap.parse_args(); os.makedirs(f'{a.out}/curve', exist_ok=True)
     st = dict(SETS[a.set])
@@ -47,8 +51,15 @@ if __name__ == '__main__':
     T, S, D = st['T'], st['S'], st['slab']
     kmax = a.kmax or st['kmax']; taumax = a.taumax or st['taumax']; nmax = a.nmax or st['nmax']
     from cte_slab import pgrid
-    from run_cte_beam import kgrid, Mk, MUS, vprime
-    p, win = pgrid(T, S); KK = kgrid(kmax); taus = TAUS[TAUS <= taumax]
+    from run_cte_beam import kgrid, Mk, vprime
+    MUS = a.mus * 1e-3; MTAG = '' if (a.pf, a.mus) == ('gk:0.49', 35.0) else f"_{a.pf.replace(':', '')}_mu{a.mus:g}"      # file names as cte_kernel.py
+    p, win = pgrid(T, S); KK = kgrid(kmax); taus = TAUS[TAUS <= taumax]; KXT = ''
+    if a.kadd and a.stage == 'solve':                                   # weak backscatter: the lateral transform oscillates in k and the standard grid is too coarse (results_cte/pf/SUMMARY_pf.md)
+        nm, klo, khi, dk = a.kadd.split(':'); KXT = f'_kx{nm}'
+        if dk.startswith('g'):
+            n3 = 3 * int(dk[1:]); j = np.arange(1, 2 * n3 * 12, 2); kx = 2.5e-4 * 2.0 ** (j / n3); KK = kx[(kx >= float(klo)) & (kx <= float(khi))]
+        else:
+            kx = np.arange(float(klo), float(khi) + 1e-12, float(dk)); KK = kx[np.abs(kx[:, None] - KK[None, :]).min(1) > 0.15 * float(dk)]
     PROF = {}
     for x in a.prof:
         d_ = np.load(x.split('=', 1)[1]); PROF[x.split('=', 1)[0]] = (d_['s'], str(d_['basis']) if 'basis' in d_.files else 'ch2')
@@ -58,20 +69,20 @@ if __name__ == '__main__':
         from cte_kernel import shear_basis
         return shear_basis(z, PROF[pr][1]).T @ PROF[pr][0]
     ZT = f'_z{a.zmax:g}' if a.zmax else ''
-    base = f'{a.out}/curve/c_{a.set}{ZT}_N{a.N}' + (f'_{a.tag}' if a.tag else '')
+    base = f'{a.out}/curve/c_{a.set}{ZT}{MTAG}_N{a.N}' + (f'_{a.tag}' if a.tag else '')
 
     if a.stage == 'solve':
-        from phasefn import GK, _TH
+        from cte_kernel import phase_pdf
         from cte_slab import SlabCTE, legendre_moments
         from cte_beam import BeamCTE, fresh
         from cte_curve import CurveCTE
         i0, npart = (int(x) for x in a.part.split('/'))
-        pdf = GK.matched(0.49, 0.96).pdf(_TH); gl = legendre_moments(pdf, 2 * a.N + 2)
+        pdf = phase_pdf(a.pf); gl = legendre_moments(pdf, 2 * a.N + 2)
         cases = [tuple(c.split(':')) for c in a.cases]; bds = sorted({c[1] for c in cases})
         SL = {bd: SlabCTE(MUS, gl, N=a.N, D=D, dz=a.dz, bottom=bd) for bd in bds}
         sel = np.arange(len(p))[i0::npart]; t0 = time.time(); done = 0; acc = {}; BM = {}
-        f = base + (f'_p{i0}of{npart}' if npart > 1 else '') + '.npz'; fpart = f[:-4] + '.partial'
-        print(f'curve, set {a.set}, N {a.N}, {SL[bds[0]].nz} cells, cases {a.cases}, {len(sel)} of {len(p)} points, {len(KK)} wavenumbers to {KK[-1]:.4f} /um, '
+        f = base + KXT + (f'_p{i0}of{npart}' if npart > 1 else '') + '.npz'; fpart = f[:-4] + '.partial'
+        print(f'curve, set {a.set}, {a.pf}, mu_s {a.mus:g} /mm, N {a.N}, {SL[bds[0]].nz} cells, cases {a.cases}, {len(sel)} of {len(p)} points, {len(KK)} wavenumbers to {KK[-1]:.4f} /um, '
               f'{len(taus)} lags to {taus[-1]:.2e} s, {a.nalpha} directions, up to {nmax} vectors, tol {a.tol:g}', flush=True)
         if os.path.exists(fpart):
             with open(fpart, 'rb') as fh:
@@ -107,15 +118,23 @@ if __name__ == '__main__':
         NF = 16384 if T <= 8000.0 else 65536; LL = np.arange(NF) * T / NF
         z0, z1, dzg, HALF = st['gates']; ZZ = np.arange(z0, z1 + 1.0, dzg)
         KEEP = LL <= 2 * (ZZ[-1] + HALF) + 1.0; l = LL[KEEP]
-        fs = sorted(glob.glob(base + '_p*of*.npz')) or sorted(glob.glob(base + '.npz')); assert fs, base
-        d0 = np.load(fs[0]); KKa = d0['KK']; taus = d0['taus']; nk = len(KKa); X = {}; have = np.zeros(len(p), bool)
-        for f in fs:
-            d = np.load(f); ip = d['ip']; assert np.array_equal(d['KK'], KKa) and np.array_equal(d['taus'], taus)
-            for k in (x for x in d.files if '/' in x):
-                if k not in X: X[k] = np.zeros((len(p),) + d[k].shape[1:], d[k].dtype)
-                X[k][ip] = d[k]
-            have[ip] = True
-        assert have.all(), f'{have.sum()} of {len(p)} Laplace points'
+        def group(b):
+            """All parts of one wavenumber set: wavenumbers, lags, arrays (Laplace point, wavenumber, ..), header of the first file."""
+            fs = sorted(glob.glob(b + '_p*of*.npz')) or sorted(glob.glob(b + '.npz')); assert fs, b
+            d0 = np.load(fs[0]); Kg = d0['KK']; tg = d0['taus']; Xg = {}; have = np.zeros(len(p), bool)
+            for f in fs:
+                d = np.load(f); ip = d['ip']; assert np.array_equal(d['KK'], Kg) and np.array_equal(d['taus'], tg)
+                for k in (x for x in d.files if '/' in x):
+                    if k not in Xg: Xg[k] = np.zeros((len(p),) + d[k].shape[1:], d[k].dtype)
+                    Xg[k][ip] = d[k]
+                have[ip] = True
+            assert have.all(), f'{b}: {have.sum()} of {len(p)} Laplace points'
+            return Kg, tg, Xg, d0
+        KKa, taus, X, d0 = group(base)
+        for nm in a.kuse:                                                   # merge the extra wavenumbers and sort
+            Kg, tg, Xg, _ = group(base + f'_kx{nm}'); assert np.array_equal(tg, taus)
+            X = {k: np.concatenate([X[k], Xg[k]], 1) for k in X}; KKa = np.r_[KKa, Kg]
+        o_ = np.argsort(KKa); KKa = KKa[o_]; X = {k: v[:, o_] for k, v in X.items()}; nk = len(KKa); assert np.all(np.diff(KKa) > 0)
         bins = [(l > 2 * (zc - HALF)) & (l <= 2 * (zc + HALF)) for zc in ZZ]
 
         def path(Xk):
@@ -124,8 +143,8 @@ if __name__ == '__main__':
             return (F * np.exp(12.0 / T * LL).reshape((-1,) + (1,) * (Xk.ndim - 1)))[KEEP]
 
         cases = sorted({k.split('/')[0] for k in X}); out = {'Z': ZZ, 'taus': taus}
-        Ltx = [f'# Whole curves g(tau) per gate: correlation transfer at finite lag against the gated MC (run_cte_curve.py, set {a.set}, N = {a.N})', '',
-               f'Slab {D:g} um, w = {a.w:g} um, k to {KKa[-1]:.3f} /um, {len(taus)} lags to {taus[-1]:.2e} s, {int(d0["nalpha"])} directions of k, Krylov spaces to {int(d0["nmax"])} vectors (tol {float(d0["tol"]):g}).', '',
+        Ltx = [f'# Whole curves g(tau) per gate: correlation transfer at finite lag against the gated MC (run_cte_curve.py, set {a.set}, {a.pf}, mu_s {a.mus:g} /mm, N = {a.N})', '',
+               f'Slab {D:g} um, w = {a.w:g} um, {nk} wavenumbers to {KKa[-1]:.3f} /um, {len(taus)} lags to {taus[-1]:.2e} s, {int(d0["nalpha"])} directions of k, Krylov spaces to {int(d0["nmax"])} vectors (tol {float(d0["tol"]):g}).', '',
                'Per gate: largest |g_CTE - g_MC| over the lags (and the MC standard error of g at that lag); lag at which g crosses 0.9 / 0.7 / 0.5 / 0.3 / 0.1, CTE / MC - 1 in %', '(nan: level not reached within the lags computed); sd: MC scatter of the crossing at 0.5 in %.', '']
         for cs in cases:
             pr, bd = cs.rsplit('_', 1); G0 = path(X[cs + '/G0']); Gt = path(X[cs + '/G'])                # (L, nk), (L, nk, nt)
@@ -142,9 +161,9 @@ if __name__ == '__main__':
             Ltx += [f'## {pr}, {bd} backdrop', '', f'Residual of the Krylov solution: largest {res.max():.1e}, median {np.median(res):.1e}; vectors: {int(nv.min())}..{int(nv.max())}, '
                     f'{100 * np.mean(res > 10 * float(d0["tol"])):.1f} % of the points (p, k) above 10 tol.', '']
             mk = 'pois_static' if (pr, bd) == ('pois', 'static') else pr
-            if mk not in MCF or (bd == 'static' and mk != 'pois_static'):
+            if not a.mc and (mk not in MCF or (bd == 'static' and mk != 'pois_static')):
                 Ltx += ['(no MC run of this case in curve_shape_mc.MCF)', '']; continue
-            f = MCF[mk]; dm = np.load(f if os.path.exists(f) else '../../../' + f, allow_pickle=True); tmc = dm['taus']
+            f = a.mc or MCF[mk]; dm = np.load(f if os.path.exists(f) else '../../../' + f, allow_pickle=True); tmc = dm['taus']
             it = [int(np.argmin(abs(tmc - t))) for t in taus]; assert np.allclose(tmc[it], taus, rtol=1e-6), 'lags differ from the MC'
             C, Cg = curves(dm, ZZ, HALF, T, S); out[cs + '/g_mc'] = C[:, it]
             Ltx += ['| gate (um) | max abs diff of g (MC s.e.) | at tau (s) | crossings 0.9 / 0.7 / 0.5 / 0.3 / 0.1 (%) | sd | g_CTE at the last lag |', '|---|---|---|---|---|---|']
@@ -154,5 +173,5 @@ if __name__ == '__main__':
                 tg = np.array([tau_at(tmc, x, LEV) for x in Cg[i]]); sd = 100 * np.nanstd(tg[:, 2], ddof=1) / math.sqrt(len(tg)) / tm_[2]
                 Ltx.append(f'| {z:.0f} | {abs(g[i, j] - gm[j]):.4f} ({se[j]:.4f}) | {taus[j]:.1e} | ' + ' / '.join(f'{100 * (x / y - 1):+.2f}' for x, y in zip(tc, tm_)) + f' | {sd:.2f} | {g[i, -1]:.3f} |')
             Ltx.append('')
-        fo = f'{a.out}/curve/curve_{a.set}{ZT}_N{a.N}' + (f'_{a.tag}' if a.tag else '')
+        fo = f'{a.out}/curve/curve_{a.set}{ZT}{MTAG}_N{a.N}' + (f'_{a.tag}' if a.tag else '') + ('_kx' + ''.join(a.kuse) if a.kuse else '')
         np.savez(fo + '.npz', **out); open(fo + '.md', 'w', encoding='utf-8', newline='\n').write('\n'.join(Ltx) + '\n'); print('\n'.join(Ltx))
