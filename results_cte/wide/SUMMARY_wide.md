@@ -111,6 +111,27 @@ A width wrong by 50-100 um (2.5-10 % of D) stays in the last quarter (and the th
 near half does not move (0.3 % at most). The objective has its minimum at the true width in the 1 mm case and a
 shallow one in the 2 mm case with a backdrop; I have not tried to fit D.
 
+## Wrong backdrop in the fit (10 Dec 2026; `fit_bdx_b-50.md`, `fit_bdx_b300.md`, `fit_bdx_b1000.md`)
+
+Asked by Gijs for the group-meeting deck: what the backdrop does to the retrieved profile and which gates are needed.
+Poiseuille, 2 mm channel, three MC runs (nothing below, 17.5 /mm at rest below, 35 /mm at rest below), all fitted with
+this kernel, which assumes blood at rest of 35 /mm below (`invert_cte_wide.py --stage fit --cases pois_static
+pois_static17.5 pois_asblood --below b --tag _bdx_b<b>`; the last two cases are in `MCX`, by name only). nk = 10,
+lam = 1. Median error in % of v_max in the third / fourth quarter (the near half is +0.05 to +0.13 in all nine fits):
+
+| MC backdrop | gates to the wall (1950 um) | to D + 300 um | to D + 1 mm |
+|---|---|---|---|
+| 35 /mm (as assumed) | +0.3 / -0.6 | +0.6 / +0.2 | +1.7 / -0.2 |
+| 17.5 /mm | -1.8 / -2.5 | -1.9 / -2.9 | -7.2 / -2.9 |
+| nothing | +0.9 / +0.1 | +0.9 / -0.7 | -13.9 / +0.6 |
+
+- Gates to D + 300 um: the wrong backdrop moves the far half by less than 1 %. Gates to D + 1 mm: 7-14 % in the
+  third quarter (chi2 / n rises from 0.06 to 0.11 and 0.50, so the misfit is visible).
+- The 17.5 /mm run is 2 % low in the far half already with the gates above the wall, where its moments equal those
+  of the other two runs within 0.3-0.45 % (results_cte/width/backdrop_gates.log; largest at 1500-1700 um, 1.6 sigma).
+  So this is the MC noise of one run amplified by the fit, not a backdrop effect; it sets the scale of what a single
+  run can say about the far half (about 2 % of v_max). One run per backdrop: not a noise study.
+
 ## Other widths, synthetic data (`fit_syn_nk10.md`, `fit_syn_nk20.md`)
 
 No MC exists at other widths. Data: the kernel's own moments at Poiseuille or skew0.5 for D = 0.5, 1, 1.5 and 3 mm,

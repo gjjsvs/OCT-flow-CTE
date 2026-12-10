@@ -30,6 +30,9 @@ MC = {'pois': (R1 + 'mcC_GX_blood_zg6000_cap15.npz', 2000.0, 5000.0, 'pois', 'no
       'skewexp_static': (R2 + 'mcC_GX_blood_static_skewexp_zg6000_cap15.npz', 2000.0, 5000.0, 'skewexp', 'blood'),
       'blunt3_static': (R2 + 'mcC_GX_blood_static_blunt3_zg6000_cap15.npz', 2000.0, 5000.0, 'blunt3', 'blood'),
       'D1000v10': (R2 + 'mcC_GX_blood_D1000_v10_zg6000_cap15.npz', 1000.0, 10000.0, 'pois', 'none')}
+# wrong-backdrop tests, by name only (not in the default list): data with another backdrop than the kernel's blood at rest of 35 /mm, fitted as if it were that
+MCX = {'pois_static17.5': (R2 + 'mcC_GX_blood_static_musb17.5_zg6000_cap15.npz', 2000.0, 5000.0, 'pois', 'blood'),
+       'pois_asblood': (R1 + 'mcC_GX_blood_zg6000_cap15.npz', 2000.0, 5000.0, 'pois', 'blood')}
 
 
 def shape(x, prof):
@@ -137,7 +140,7 @@ if __name__ == '__main__':
         if case.startswith('syn:'):
             _, D, V, prof, below = case.split(':'); D, V = float(D), float(V); f = MC['pois_static'][0]
             return np.load(f if os.path.exists(f) else '../../../' + f, allow_pickle=True), D, V, prof, below
-        f, D, V, prof, below = MC[case]; d = np.load(f if os.path.exists(f) else '../../../' + f, allow_pickle=True); assert abs(float(d['Dch']) - D) < 1e-6
+        f, D, V, prof, below = (MC[case] if case in MC else MCX[case]); d = np.load(f if os.path.exists(f) else '../../../' + f, allow_pickle=True); assert abs(float(d['Dch']) - D) < 1e-6
         return d, D, V, prof, below
 
     if a.stage == 'forward':
