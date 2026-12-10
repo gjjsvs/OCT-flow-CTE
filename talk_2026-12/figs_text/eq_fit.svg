@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="543.36pt" height="88.08pt" viewBox="0 0 543.36 88.08" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-10T14:25:34.170969</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 88.08 
+L 543.36 88.08 
+L 543.36 0 
+L 0 0 
+L 0 88.08 
+z
+" style="fill: none"/>
+  </g>
+  <g id="text_1">
+   <!-- $\min_{\mathbf{s}}\;\sum_{Z_g}\,\dfrac{\left[\langle\Omega^{2}\rangle_{\mathrm{data}}-\mathbf{s}^{T}\mathbf{K}\,\mathbf{s}/G_0\right]^{2}}{\sigma^{2}}+\lambda\,\|\,\mathbf{D}_2\,\mathbf{s}\,\|^{2}$ -->
+   <g style="fill: #191919" transform="translate(2.88 50.48)">
+    <text>
+     <tspan x="0" y="-0.611979" style="font-size: 28px; font-family: 'cmr10'; fill: #191919">m</tspan>
+     <tspan x="23.324219" y="-0.611979" style="font-size: 28px; font-family: 'cmr10'; fill: #191919">i</tspan>
+     <tspan x="31.076172" y="-0.611979" style="font-size: 28px; font-family: 'cmr10'; fill: #191919">n</tspan>
+     <tspan x="127.851277" y="-20.736979" style="font-size: 28px; font-family: 'cmr10'; fill: #191919">­</tspan>
+     <tspan x="389.581042" y="-0.611979" style="font-size: 28px; font-family: 'cmr10'; fill: #191919">+</tspan>
+     <tspan x="19" y="13.519271" style="font-size: 19.6px; font-family: 'cmb10'; fill: #191919">s</tspan>
+     <tspan x="59.065729" y="-29.546875" style="font-size: 28px; font-family: 'cmex10'; fill: #191919">X</tspan>
+     <tspan x="114.630574" y="-46.875" style="font-size: 28px; font-family: 'cmex10'; fill: #191919">­</tspan>
+     <tspan x="160.594898" y="-46.875" style="font-size: 28px; font-family: 'cmex10'; fill: #191919">®</tspan>
+     <tspan x="67.065729" y="28.29375" style="font-size: 19.6px; font-family: 'cmmi10'; fill: #191919">Z</tspan>
+     <tspan x="259.734752" y="-32.297965" style="font-size: 19.6px; font-family: 'cmmi10'; fill: #191919">T</tspan>
+     <tspan x="80.435456" y="31.233743" style="font-size: 13.72px; font-family: 'cmmi10'; fill: #191919">g</tspan>
+     <tspan x="102.748128" y="-46.846354" style="font-size: 28.571118px; font-family: 'cmex10'; fill: #191919">£</tspan>
+     <tspan x="357.825662" y="-46.846354" style="font-size: 28.571118px; font-family: 'cmex10'; fill: #191919">¤</tspan>
+     <tspan x="149.193182" y="-32.297965" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">2</tspan>
+     <tspan x="174.936803" y="-16.53699" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">d</tspan>
+     <tspan x="185.818248" y="-16.53699" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">a</tspan>
+     <tspan x="195.618248" y="-16.53699" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">t</tspan>
+     <tspan x="203.226646" y="-16.53699" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">a</tspan>
+     <tspan x="246.821582" y="11.572396" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">2</tspan>
+     <tspan x="346.423945" y="-16.53699" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">0</tspan>
+     <tspan x="370.829309" y="-32.297965" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">2</tspan>
+     <tspan x="479.16315" y="3.58801" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">2</tspan>
+     <tspan x="526.052817" y="-12.172965" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">2</tspan>
+     <tspan x="220.228379" y="-20.736979" style="font-size: 28px; font-family: 'cmsy10'; fill: #191919">¡</tspan>
+     <tspan x="437.924003" y="-0.611979" style="font-size: 28px; font-family: 'cmsy10'; fill: #191919">k</tspan>
+     <tspan x="510.931616" y="-0.611979" style="font-size: 28px; font-family: 'cmsy10'; fill: #191919">k</tspan>
+     <tspan x="247.580348" y="-20.736979" style="font-size: 28px; font-family: 'cmb10'; fill: #191919">s</tspan>
+     <tspan x="272.782562" y="-20.736979" style="font-size: 28px; font-family: 'cmb10'; fill: #191919">K</tspan>
+     <tspan x="299.379023" y="-20.736979" style="font-size: 28px; font-family: 'cmb10'; fill: #191919">s</tspan>
+     <tspan x="456.590776" y="-0.611979" style="font-size: 28px; font-family: 'cmb10'; fill: #191919">D</tspan>
+     <tspan x="495.231639" y="-0.611979" style="font-size: 28px; font-family: 'cmb10'; fill: #191919">s</tspan>
+     <tspan x="227.748128" y="23.133381" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">¾</tspan>
+     <tspan x="310.412226" y="-20.736979" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">=</tspan>
+     <tspan x="324.412226" y="-20.736979" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">G</tspan>
+     <tspan x="416.933011" y="-0.611979" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">¸</tspan>
+    </text>
+    <rect x="102.748128" y="-7.736979" width="279.482898" height="1.75"/>
+   </g>
+  </g>
+ </g>
+</svg>
