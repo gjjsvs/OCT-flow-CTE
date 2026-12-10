@@ -133,5 +133,30 @@ if __name__ == '__main__':
                 R2 = load(a.out, f'_mie5_mu{mu:g}', a.NS2, a.ND); r1, r2 = R['matched900'], R2['matched900']
                 say(f'Ordinates, thin slab: N = {a.NS2} over N = {a.NS}, minus 1, in % per gate, <Omega^2> (signal): ' + ' '.join(f'{z:g}: {100 * (x / y - 1):+.2f} ({100 * (g / h - 1):+.2f})' for z, x, y, g, h in zip(r1['Z'], r2['q'][:, 0], r1['q'][:, 0], r2['G0'], r1['G0'])) + '\n')
             sv[f'mu{mu}/Z'] = Zs; sv[f'mu{mu}/err'] = es; sv[f'mu{mu}/G0ratio'] = gsr; sv[f'mu{mu}/q_mc'] = np.array([x[0] for x in qs]); sv[f'mu{mu}/se'] = np.array([x[1] for x in qs])
+    if a.stage == 'amc':                                                  # blood at alpha 1.7 against its own gated MC (10 Dec 2026)
+        f = 'results_mcG12_a17/mcC_GX_blood_zg6000_cap15.npz'; d = np.load(f, allow_pickle=True)
+        say('# Blood with the Gegenbauer kernel alpha = 1.7: correlation transfer against the gated MC (compare_cte_pf.py --stage amc)\n')
+        say(f'2 mm channel, Poiseuille, 5 mm/s, g = 0.96, 35 /mm, matched backdrop (MC: {f}, 10^7 walk pairs, cap 15 deg). Transfer: gates to 800 um from the 900 um slab')
+        say(f'(N = {a.NS}, k to 0.16 /um), from 850 um from the 2 mm slab (N = {a.ND}, k to 0.08 /um), beam weight w = 31.5 um. Entries: <Omega^2> model / MC - 1 in % for each wavenumber grid')
+        say('(shallow / deep sets, std = 3 per octave), MC standard error in %; signal: G0 model / MC normalised at 500 um (finest grid).\n')
+        grids = list(zip(a.kxs, a.kxd)) if len(a.kxs) == len(a.kxd) else [(a.kxs[-1], a.kxd[-1])]
+        say('| gate (um) | <Omega^2> MC (1/s^2) | MC s.e. (%) | ' + ' | '.join(f"{s or 'std'} / {dd or 'std'}" for s, dd in grids) + ' | G0 model / MC (norm.) |'); say('|---|---|---|' + '---|' * (len(grids) + 1))
+        cols = []
+        for s, dd in grids:
+            R = load(a.out, '_gk1.7_mu35', a.NS, a.ND, kxs=s, kxd=dd); Zs, es, qs, gsr = [], [], [], []
+            for key, zlo, zhi in (('matched900', 0.0, 825.0), ('matched2000', 825.0, 1975.0)):
+                r = R[key]; m = (r['Z'] > zlo) & (r['Z'] <= zhi); Z = r['Z'][m]; q, eq = mc_moments(d, Z, *r['par'])
+                Zm = d['Z']; P0 = d['G'].real[:, 0]; half, T, S = r['par']
+                dZ = Zm[:, None] - Zm[None, :]; Psm = np.exp(-0.5 * (2 * dZ / S) ** 2 + 12.0 / T * 2 * dZ) @ P0
+                Pb = np.array([Psm[np.abs(Zm - zc) <= half + 1e-6].mean() for zc in Z])
+                Zs += list(Z); es += list(100 * (r['q'][m, 0] / q - 1)); qs += list(zip(q, 100 * eq / q)); gsr += list(r['G0'][m] / Pb)
+            Zs = np.array(Zs); gsr = np.array(gsr); gsr /= gsr[int(np.argmin(abs(Zs - 500.0)))]; cols.append(np.array(es))
+        for i, z in enumerate(Zs): say(f'| {z:g} | {qs[i][0]:.3e} | {qs[i][1]:.2f} | ' + ' | '.join(f'{c[i]:+.2f}' for c in cols) + f' | {gsr[i]:.3f} |')
+        say('')
+        se = np.array([x[1] for x in qs])
+        for (s, dd), c in zip(grids, cols):
+            say(f"Grid {s or 'std'} / {dd or 'std'}: mean abs deviation {np.abs(c).mean():.2f} % (150-1950 um: {np.abs(c[Zs >= 150]).mean():.2f} %), largest {c[int(np.argmax(np.abs(c)))]:+.2f} % at {Zs[int(np.argmax(np.abs(c)))]:g} um; "
+                f"rms of deviation / MC s.e. {np.sqrt(np.mean((c / se) ** 2)):.2f}, mean deviation {c.mean():+.2f} %.")
+        sv = dict(Z=Zs, err=np.stack(cols), se=se, q_mc=np.array([x[0] for x in qs]), G0ratio=gsr)
     np.savez(f'{od}/pf_{a.stage}{a.tag}.npz', **sv)
     open(f'{od}/{a.stage}{a.tag}.md', 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')

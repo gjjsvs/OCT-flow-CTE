@@ -112,3 +112,12 @@ Against the gated MC with the refined deep gates: 10 /mm mean abs 0.30 % (was 0.
 5 /mm mean abs 0.92 % (was 0.95), largest +1.81 % at 550 um. So the wavenumber grid is not the cause of the 1-2 %
 excess at 5 /mm around 450-550 um (those gates are from the thin slab, whose grid was not refined here), and the
 numbers quoted above stand. `ps.md` and `pf_ps.npz` (standard grid) are unchanged.
+
+## Update 10 Dec 2026: gated MC at alpha 1.7 (`amc.md`, `pf_amc.npz`; MC in results_mcG12_a17)
+
+The statement in section 2 that there is no MC at alpha 1.7 is superseded: one gated MC run (Poiseuille, 10^7 walk
+pairs) now exists. `compare_cte_pf.py --stage amc --kxs std A AB --kxd std M MQ`: <Omega^2> of the transfer model
+against the MC at 100-1950 um: standard grid mean abs 1.51 % (largest -4.40 %), grids A / M 0.44 % (-1.65 % at
+1150 um), AB / MQ 0.46 % (-1.54 %); mean -0.3 %. The jitter of the standard grid is confirmed as a model artefact.
+Signal ratio model / MC drifts by 13 % from 100 um to 1.95 mm (3 % for the PS media), not examined. Details and
+caveats in results_mcG12_a17/SUMMARY_a17.md.
