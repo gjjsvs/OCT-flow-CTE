@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="553.44pt" height="41.32pt" viewBox="0 0 553.44 41.32" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="633.24pt" height="39.36pt" viewBox="0 0 633.24 39.36" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-10T15:47:53.891073</dc:date>
+    <dc:date>2026-12-10T17:19:53.505238</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -21,44 +21,44 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 41.32 
-L 553.44 41.32 
-L 553.44 0 
+   <path d="M 0 39.36 
+L 633.24 39.36 
+L 633.24 0 
 L 0 0 
-L 0 41.32 
+L 0 39.36 
 z
 " style="fill: none"/>
   </g>
   <g id="text_1">
    <!-- $\left(L_0-i\,\tau\,\omega\right)F=S\qquad\quad A=L_0^{-1}\,\omega\qquad\quad F_0=L_0^{-1}\,S$ -->
-   <g style="fill: #191919" transform="translate(2.88 28.64)">
+   <g style="fill: #191919" transform="translate(2.88 27.52)">
     <text>
-     <tspan x="0" y="-0.3" style="font-size: 28px; font-family: 'STIXGeneral'; fill: #191919">(</tspan>
-     <tspan x="108.478814" y="-0.3" style="font-size: 28px; font-family: 'STIXGeneral'; fill: #191919">)</tspan>
-     <tspan x="9.324036" y="-0.3" style="font-style: italic; font-size: 28px; font-family: 'Arial'; fill: #191919">L</tspan>
-     <tspan x="62.203918" y="-0.3" style="font-style: italic; font-size: 28px; font-family: 'Arial'; fill: #191919">i</tspan>
-     <tspan x="72.312069" y="-0.3" style="font-style: italic; font-size: 28px; font-family: 'Arial'; fill: #191919">τ</tspan>
-     <tspan x="86.672173" y="-0.3" style="font-style: italic; font-size: 28px; font-family: 'Arial'; fill: #191919">ω</tspan>
-     <tspan x="117.802849" y="-0.3" style="font-style: italic; font-size: 28px; font-family: 'Arial'; fill: #191919">F</tspan>
-     <tspan x="160.587615" y="-0.3" style="font-style: italic; font-size: 28px; font-family: 'Arial'; fill: #191919">S</tspan>
-     <tspan x="249.236052" y="-0.3" style="font-style: italic; font-size: 28px; font-family: 'Arial'; fill: #191919">A</tspan>
-     <tspan x="293.593084" y="-0.3" style="font-style: italic; font-size: 28px; font-family: 'Arial'; fill: #191919">L</tspan>
-     <tspan x="338.085075" y="-0.3" style="font-style: italic; font-size: 28px; font-family: 'Arial'; fill: #191919">ω</tspan>
-     <tspan x="429.864372" y="-0.3" style="font-style: italic; font-size: 28px; font-family: 'Arial'; fill: #191919">F</tspan>
-     <tspan x="484.275505" y="-0.3" style="font-style: italic; font-size: 28px; font-family: 'Arial'; fill: #191919">L</tspan>
-     <tspan x="528.767497" y="-0.3" style="font-style: italic; font-size: 28px; font-family: 'Arial'; fill: #191919">S</tspan>
-     <tspan x="24.896301" y="4.054688" style="font-size: 19.6px; font-family: 'Arial'; fill: #191919">0</tspan>
-     <tspan x="309.165349" y="9.175" style="font-size: 19.6px; font-family: 'Arial'; fill: #191919">0</tspan>
-     <tspan x="311.125167" y="-11.9125" style="font-size: 19.6px; font-family: 'Arial'; fill: #191919">−</tspan>
-     <tspan x="322.571261" y="-11.9125" style="font-size: 19.6px; font-family: 'Arial'; fill: #191919">1</tspan>
-     <tspan x="446.967888" y="4.054688" style="font-size: 19.6px; font-family: 'Arial'; fill: #191919">0</tspan>
-     <tspan x="499.847771" y="9.175" style="font-size: 19.6px; font-family: 'Arial'; fill: #191919">0</tspan>
-     <tspan x="501.807588" y="-11.9125" style="font-size: 19.6px; font-family: 'Arial'; fill: #191919">−</tspan>
-     <tspan x="513.253682" y="-11.9125" style="font-size: 19.6px; font-family: 'Arial'; fill: #191919">1</tspan>
-     <tspan x="41.187512" y="-0.3" style="font-size: 28px; font-family: 'Arial'; fill: #191919">−</tspan>
-     <tspan x="139.571209" y="-0.3" style="font-size: 28px; font-family: 'Arial'; fill: #191919">=</tspan>
-     <tspan x="272.576677" y="-0.3" style="font-size: 28px; font-family: 'Arial'; fill: #191919">=</tspan>
-     <tspan x="463.259099" y="-0.3" style="font-size: 28px; font-family: 'Arial'; fill: #191919">=</tspan>
+     <tspan x="0" y="-1.690588" style="font-size: 23.751552px; font-family: 'cmr10'; fill: #191919">(</tspan>
+     <tspan x="121.244499" y="-1.690588" style="font-size: 23.751552px; font-family: 'cmr10'; fill: #191919">)</tspan>
+     <tspan x="9.21936" y="-0.379639" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">L</tspan>
+     <tspan x="72.617984" y="-0.379639" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">i</tspan>
+     <tspan x="86.923429" y="-0.379639" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">¿</tspan>
+     <tspan x="103.82653" y="-0.379639" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">!</tspan>
+     <tspan x="130.46386" y="-0.379639" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">F</tspan>
+     <tspan x="181.421704" y="-0.379639" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">S</tspan>
+     <tspan x="282.580148" y="-0.379639" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">A</tspan>
+     <tspan x="336.532133" y="-0.379639" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">L</tspan>
+     <tspan x="391.442787" y="-0.379639" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">!</tspan>
+     <tspan x="492.860996" y="-0.379639" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">F</tspan>
+     <tspan x="555.220557" y="-0.379639" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">L</tspan>
+     <tspan x="610.131212" y="-0.379639" style="font-size: 28px; font-family: 'cmmi10'; fill: #191919">S</tspan>
+     <tspan x="28.264282" y="3.82035" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">0</tspan>
+     <tspan x="355.577055" y="8.11875" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">0</tspan>
+     <tspan x="375.374298" y="-11.940625" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">1</tspan>
+     <tspan x="510.866856" y="3.82035" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">0</tspan>
+     <tspan x="574.265479" y="8.11875" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">0</tspan>
+     <tspan x="594.062722" y="-11.940625" style="font-size: 19.6px; font-family: 'cmr10'; fill: #191919">1</tspan>
+     <tspan x="45.266015" y="-0.379639" style="font-size: 28px; font-family: 'cmsy10'; fill: #191919">¡</tspan>
+     <tspan x="154.069735" y="-0.379639" style="font-size: 28px; font-family: 'cmr10'; fill: #191919">=</tspan>
+     <tspan x="309.180164" y="-0.379639" style="font-size: 28px; font-family: 'cmr10'; fill: #191919">=</tspan>
+     <tspan x="527.868588" y="-0.379639" style="font-size: 28px; font-family: 'cmr10'; fill: #191919">=</tspan>
+     <tspan x="360.14793" y="-11.940625" style="font-size: 19.6px; font-family: 'cmsy10'; fill: #191919">¡</tspan>
+     <tspan x="578.836355" y="-11.940625" style="font-size: 19.6px; font-family: 'cmsy10'; fill: #191919">¡</tspan>
     </text>
    </g>
   </g>

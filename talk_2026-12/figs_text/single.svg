@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-10T15:47:57.719806</dc:date>
+    <dc:date>2026-12-10T17:19:55.506612</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -474,7 +474,7 @@ L 171.850011 7.29
     <!-- $v$ -->
     <g style="fill: #c0392b" transform="translate(202.929488 104.299414)">
      <text>
-      <tspan x="0" y="-0.1875" style="font-style: italic; font-size: 17px; font-family: 'Arial'; fill: #c0392b">v</tspan>
+      <tspan x="0" y="-0.46875" style="font-size: 17px; font-family: 'cmmi10'; fill: #c0392b">v</tspan>
      </text>
     </g>
    </g>
@@ -493,13 +493,13 @@ L 119.84636 121.555
    </g>
    <g id="text_2">
     <!-- $2\,w(z)$ -->
-    <g style="fill: #191919" transform="translate(112.441163 141.795)">
+    <g style="fill: #191919" transform="translate(112.161163 141.795)">
      <text>
-      <tspan x="0" y="-0.8125" style="font-size: 14px; font-family: 'Arial'; fill: #191919">2</tspan>
-      <tspan x="19.840208" y="-0.8125" style="font-size: 14px; font-family: 'Arial'; fill: #191919">(</tspan>
-      <tspan x="31.502318" y="-0.8125" style="font-size: 14px; font-family: 'Arial'; fill: #191919">)</tspan>
-      <tspan x="9.729857" y="-0.8125" style="font-style: italic; font-size: 14px; font-family: 'Arial'; fill: #191919">w</tspan>
-      <tspan x="24.502318" y="-0.8125" style="font-style: italic; font-size: 14px; font-family: 'Arial'; fill: #191919">z</tspan>
+      <tspan x="0" y="-0.5" style="font-size: 14px; font-family: 'cmr10'; fill: #191919">2</tspan>
+      <tspan x="19.341199" y="-0.5" style="font-size: 14px; font-family: 'cmr10'; fill: #191919">(</tspan>
+      <tspan x="31.283582" y="-0.5" style="font-size: 14px; font-family: 'cmr10'; fill: #191919">)</tspan>
+      <tspan x="9.333387" y="-0.5" style="font-size: 14px; font-family: 'cmmi10'; fill: #191919">w</tspan>
+      <tspan x="24.775769" y="-0.5" style="font-size: 14px; font-family: 'cmmi10'; fill: #191919">z</tspan>
      </text>
     </g>
    </g>
@@ -615,30 +615,30 @@ L 0 3.5
     </g>
     <g id="text_13">
      <!-- lag $\tau$ (ms),  $w$ = 30 µm -->
-     <g style="fill: #191919" transform="translate(434.243256 229.610195)">
+     <g style="fill: #191919" transform="translate(433.853256 229.610195)">
       <text>
        <tspan x="0" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">l</tspan>
        <tspan x="2.888184" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">a</tspan>
        <tspan x="10.118164" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">g</tspan>
        <tspan x="17.348145" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
-       <tspan x="25.822266" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
-       <tspan x="29.434082" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">(</tspan>
-       <tspan x="33.763184" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">m</tspan>
-       <tspan x="44.592285" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">s</tspan>
-       <tspan x="51.092285" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">)</tspan>
-       <tspan x="55.421387" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">,</tspan>
-       <tspan x="59.033203" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
-       <tspan x="62.64502" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
-       <tspan x="75.64502" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
-       <tspan x="79.256836" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">=</tspan>
-       <tspan x="86.848633" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
-       <tspan x="90.460449" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">3</tspan>
-       <tspan x="97.69043" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">0</tspan>
-       <tspan x="104.92041" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
-       <tspan x="108.532227" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">µ</tspan>
-       <tspan x="116.022461" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">m</tspan>
-       <tspan x="20.959961" y="-0.53125" style="font-style: italic; font-size: 13px; font-family: 'Arial'; fill: #191919">τ</tspan>
-       <tspan x="66.256836" y="-0.53125" style="font-style: italic; font-size: 13px; font-family: 'Arial'; fill: #191919">w</tspan>
+       <tspan x="26.641113" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
+       <tspan x="30.25293" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">(</tspan>
+       <tspan x="34.582031" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">m</tspan>
+       <tspan x="45.411133" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">s</tspan>
+       <tspan x="51.911133" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">)</tspan>
+       <tspan x="56.240234" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">,</tspan>
+       <tspan x="59.852051" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
+       <tspan x="63.463867" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
+       <tspan x="76.368652" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
+       <tspan x="79.980469" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">=</tspan>
+       <tspan x="87.572266" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
+       <tspan x="91.184082" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">3</tspan>
+       <tspan x="98.414062" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">0</tspan>
+       <tspan x="105.644043" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919"> </tspan>
+       <tspan x="109.255859" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">µ</tspan>
+       <tspan x="116.746094" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">m</tspan>
+       <tspan x="20.959961" y="-0.53125" style="font-size: 13px; font-family: 'cmmi10'; fill: #191919">¿</tspan>
+       <tspan x="67.075684" y="-0.53125" style="font-size: 13px; font-family: 'cmmi10'; fill: #191919">w</tspan>
       </text>
      </g>
     </g>
@@ -711,11 +711,11 @@ L -3.5 0
     </g>
     <g id="text_20">
      <!-- $|g|$ -->
-     <g style="fill: #191919" transform="translate(274.216512 106.92) rotate(-90)">
+     <g style="fill: #191919" transform="translate(273.826512 106.66) rotate(-90)">
       <text>
-       <tspan x="0" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">|</tspan>
-       <tspan x="10.606934" y="-0.53125" style="font-size: 13px; font-family: 'Arial'; fill: #191919">|</tspan>
-       <tspan x="3.376953" y="-0.53125" style="font-style: italic; font-size: 13px; font-family: 'Arial'; fill: #191919">g</tspan>
+       <tspan x="0" y="-0.25" style="font-size: 13px; font-family: 'cmsy10'; fill: #191919">j</tspan>
+       <tspan x="9.800781" y="-0.25" style="font-size: 13px; font-family: 'cmsy10'; fill: #191919">j</tspan>
+       <tspan x="3.599121" y="-0.25" style="font-size: 13px; font-family: 'cmmi10'; fill: #191919">g</tspan>
       </text>
      </g>
     </g>

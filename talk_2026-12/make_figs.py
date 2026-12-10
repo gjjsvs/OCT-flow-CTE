@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BLUE, ORANGE, INK, GREY, LIGHT, PALE = '#257de0', '#f47230', '#191919', '#666666', '#d9dde3', '#eef1f5'
 DBLUE, LBLUE = '#0f4a96', '#84b9f3'
 RAMP = ['#84b9f3', '#519ced', '#257de0', '#1b64be', '#0f4a96', '#0e3d7e']
-plt.rcParams.update({'font.family': 'Arial', 'font.size': 13, 'mathtext.fontset': 'custom', 'mathtext.rm': 'Arial', 'mathtext.it': 'Arial:italic', 'mathtext.bf': 'Arial:bold', 'mathtext.sf': 'Arial', 'mathtext.fallback': 'stixsans', 'axes.edgecolor': GREY, 'axes.labelcolor': INK, 'text.color': INK,
+plt.rcParams.update({'font.family': 'Arial', 'font.size': 13, 'mathtext.fontset': 'cm', 'axes.edgecolor': GREY, 'axes.labelcolor': INK, 'text.color': INK,
                      'xtick.color': GREY, 'ytick.color': GREY, 'axes.spines.top': False, 'axes.spines.right': False, 'legend.frameon': False,
                      'axes.linewidth': 0.9, 'lines.linewidth': 2.0, 'svg.hashsalt': 'talk'})
 W0, ZF, LAM, NIDX = 30.0, 1000.0, 1.31, 1.326

@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-10T15:48:19.130366</dc:date>
+    <dc:date>2026-12-10T17:20:08.015100</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -344,22 +344,22 @@ L 415.8 246.2616
       <tspan x="37.530518" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">G</tspan>
       <tspan x="47.253418" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">K</tspan>
       <tspan x="55.59082" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
-      <tspan x="66.192627" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
-      <tspan x="69.665527" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">=</tspan>
-      <tspan x="76.965332" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
-      <tspan x="80.438232" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">0</tspan>
-      <tspan x="87.390137" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">.</tspan>
-      <tspan x="90.863037" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">4</tspan>
-      <tspan x="97.814941" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">9</tspan>
-      <tspan x="104.766846" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">,</tspan>
-      <tspan x="108.239746" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
-      <tspan x="111.712646" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">3</tspan>
-      <tspan x="118.664551" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">5</tspan>
-      <tspan x="125.616455" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
-      <tspan x="129.089355" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">/</tspan>
-      <tspan x="132.562256" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">m</tspan>
-      <tspan x="142.974854" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">m</tspan>
-      <tspan x="59.063721" y="-0.90625" style="font-style: italic; font-size: 12.5px; font-family: 'Arial'; fill: #191919">α</tspan>
+      <tspan x="67.053223" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
+      <tspan x="70.526123" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">=</tspan>
+      <tspan x="77.825928" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
+      <tspan x="81.298828" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">0</tspan>
+      <tspan x="88.250732" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">.</tspan>
+      <tspan x="91.723633" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">4</tspan>
+      <tspan x="98.675537" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">9</tspan>
+      <tspan x="105.627441" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">,</tspan>
+      <tspan x="109.100342" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
+      <tspan x="112.573242" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">3</tspan>
+      <tspan x="119.525146" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">5</tspan>
+      <tspan x="126.477051" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
+      <tspan x="129.949951" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">/</tspan>
+      <tspan x="133.422852" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">m</tspan>
+      <tspan x="143.835449" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">m</tspan>
+      <tspan x="59.063721" y="-0.90625" style="font-size: 12.5px; font-family: 'cmmi10'; fill: #191919">®</tspan>
      </text>
     </g>
    </g>
@@ -392,13 +392,13 @@ L 415.8 246.2616
       <tspan x="37.530518" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">G</tspan>
       <tspan x="47.253418" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">K</tspan>
       <tspan x="55.59082" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
-      <tspan x="66.192627" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
-      <tspan x="69.665527" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">=</tspan>
-      <tspan x="76.965332" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
-      <tspan x="80.438232" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">1</tspan>
-      <tspan x="87.390137" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">.</tspan>
-      <tspan x="90.863037" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">7</tspan>
-      <tspan x="59.063721" y="-0.90625" style="font-style: italic; font-size: 12.5px; font-family: 'Arial'; fill: #191919">α</tspan>
+      <tspan x="67.053223" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
+      <tspan x="70.526123" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">=</tspan>
+      <tspan x="77.825928" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919"> </tspan>
+      <tspan x="81.298828" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">1</tspan>
+      <tspan x="88.250732" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">.</tspan>
+      <tspan x="91.723633" y="-0.90625" style="font-size: 12.5px; font-family: 'Arial'; fill: #191919">7</tspan>
+      <tspan x="59.063721" y="-0.90625" style="font-size: 12.5px; font-family: 'cmmi10'; fill: #191919">®</tspan>
      </text>
     </g>
    </g>
