@@ -8,7 +8,9 @@ inversion model; large-angle models (candidates A-D in HANDOVER.md) are to be be
 Read HANDOVER.md first (history, results, open choices). The full discussion is in the Claude artifact
 https://claude.ai/artifact/NQ1MS7UT3Kr6BqyxCoBbwh.
 
-## Environment (HPZ4Calculator, Windows 11, RTX 3090 24 GB, 12 cores)
+## Environment (VERASONICS3, Windows 11 Pro for Workstations, RTX A4500 20 GB, Xeon W-2275 14 cores / 28 threads, 224 GB RAM)
+- The project moved here from HPZ4Calculator (RTX 3090 24 GB, 12 cores). GPU timings and batch limits in older summaries
+  may refer to that machine.
 - Activate: `call D:\users\Gijs\Flow\env.bat` (Miniforge env `D:\Users\Gijs\Flow\flowenv`: Python 3.12, NumPy 2.5,
   SciPy 1.17, Matplotlib 3.11, CuPy 14.2, CUDA runtime 13.2). `check_env.bat` writes env_report.txt.
   Always run Python through env.bat (`cmd /c "call D:\users\Gijs\Flow\env.bat && python ..."`): the bare
