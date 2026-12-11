@@ -213,3 +213,27 @@ sigma of v in % of v_max, median per band:
 cte_curve.py, test_cte_curve.py, run_cte_curve.py (solve / report; sets shallow, deep, mid, slean), curve_shape_mc.py,
 curve_model.py, curve_fisher.py, curve_outer.py, plot_curve.py (curves.png); raw solves c_<set>_N<N>[_tag]_p*of*.npz, per-gate curves
 curve_<set>_N<N>[_tag].npz / .md, fits in fits/, logs in logs/ (not in git).
+
+## PS spheres of 5 um: whole curves against the gated MC (10-11 Dec 2026)
+
+`run_cte_curve.py --pf mie:5 --mus 10|5 --cases pois:matched --nalpha 2 --batch 3` with the sets shallow and mid, N = 32,
+standard wavenumber grid, reports with `--mc results_mcG12_d5/mcC_GX_ps<mu>_d5_zg6000_cap15.npz`
+(`curve_<set>_mie5_mu<mu>_N32.md / .npz`; Poiseuille, 2 mm channel, 5 mm/s, no backdrop). Crossing lags, CTE / MC - 1:
+
+| run | lags to | Krylov | levels 0.9 / 0.7 / 0.5 | level 0.3 | level 0.1 |
+|---|---|---|---|---|---|
+| 10 /mm, mid (900-2300 um) | 0.35 ms | converged (10-20 vectors) | within 0.44 % | within 0.74 % | within 0.7 % from 1300 um, -1.8 % at 1100 um |
+| 10 /mm, shallow (100-750 um) | 1.05 ms | 9.3 % of the points above 10 tol (cap 36) | 0.9: within 0.52 %; 0.7: 0.82 %; 0.5: -0.3 to -2.2 % | -0.5 to -6.0 % | -5 to -15 % |
+| 5 /mm, mid | 0.73 ms | converged (26-48 vectors, cap 48) | 0.9: within 0.74 %; 0.7: 0.97 %; 0.5: within 1.95 % from 1100 um, -4.8 % at 900 um | -0.1 to -6.8 % | -0.1 to -3.3 % from 1500 um |
+| 5 /mm, shallow | 3.2 ms | not converged (residual 0.3-0.5, all points at the cap 36) | not usable | | |
+
+- The 5 /mm shallow run is a failure of my settings, not of the model: the lag range (to 3.2 ms, chosen to reach
+  g = 0.1 at 750 um) needs far more than 36 vectors, since the space grows linearly with the largest lag. The files
+  `c_shallow_mie5_mu5_N32_p*` and `curve_shallow_mie5_mu5_N32.*` are kept but must not be used. Rerun with lags to
+  1.3 ms and up to 64 vectors: tag `t13`.
+- 10 /mm shallow: the low levels (0.3, 0.1) are off by several percent. Whether that is the unconverged 9 % of the
+  points or the model is not known until the rerun with up to 56 vectors (tag `v56`) is in.
+- Where the Krylov solution converged and g is above about 0.3, the crossing lags agree with the MC within 1 %,
+  except the first gates of the 5 /mm mid set (900-1300 um, 2-7 % early at levels 0.5 and 0.3). The second moment at
+  those gates is within 1 % (results_cte/pf), so this is in the curve shape at moderate decorrelation; not explained.
+- Deviations are almost all negative (model decorrelates slightly faster than the MC), 0.1-0.5 % at level 0.9.
