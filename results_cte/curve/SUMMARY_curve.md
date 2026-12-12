@@ -251,7 +251,12 @@ the cause: the model's curves fall below the MC's at long lags. The difference g
 0.35 ms and grows to -0.01 at 0.5 ms and -0.023 to -0.026 at 0.7-1.05 ms, at every gate from 400 um where g is
 still above 0.1, for both media and also in the 5 /mm mid set (900-1300 um). It follows the lag, not the amount of
 decorrelation. In blood the curves have decayed before 0.5 ms, and the known 1-3 % at level 0.1 may be the start of
-the same thing. Cause not known. Not the Krylov space, not the ordinates (below). Candidates not yet tested: the
+the same thing. Cause not known. Not the size of the Krylov space, not the ordinates (below). First candidate, and an
+omission of mine: all runs of queues 7 and 8 used the default Krylov tolerance 1e-5, although section 1 (b) above
+records that 1e-5 leaves artefacts of -0.006 .. -0.022 in g at the largest lags where the Laplace inversion amplifies,
+and that the lean sets use 1e-8. The offsets here have that size and sign, and a larger space with the same tolerance
+stops at the same residual, which is why the rerun with 56 vectors changed nothing. Rerun with `--tol 1e-8` (tag
+`tol8`, queue 9) under way. Other candidates, not yet tested: the
 number of directions of k (2 in all these runs; the direction average has an integrand that changes faster at large
 lags), the wavenumber grid, and on the MC side anything that depends on the displacement v tau (3.6 um at 0.7 ms)
 rather than on the shear.

@@ -261,7 +261,7 @@ def ehf():
         b.plot(Z, R[pr], color=col, ls=(0, (4, 2)), marker='s', ms=5, mfc='white', lw=1.6, label=NAME[pr])
     a.plot([], [], color=GREY, ls=(0, (4, 2)), marker='s', ms=5, mfc='white', lw=1.6, label='dashed: EHF'); a.plot([], [], color=GREY, marker='o', ms=5, label='solid: CTE')
     for x in (a, b): x.axhline(1, color=GREY, lw=0.7); x.set_xlabel(r'gate depth $Z_g$ (µm)'); x.grid(axis='y', color='#e6e6e6', lw=0.6)
-    a.set_ylabel(r'$\langle\Omega^2\rangle$: model / gated MC'); a.legend(fontsize=11.5, ncol=2, loc='upper left'); a.set_title('Small-lag curvature of $g$', loc='left', fontsize=13)
+    a.set_ylabel(r'$\langle\Omega^2\rangle$: model / gated MC'); a.legend(fontsize=11.5, ncol=2, loc='upper left'); a.set_title('Doppler variance (small lags)', loc='left', fontsize=13)
     b.set_ylabel('1/e rate: EHF / gated MC'); b.set_ylim(0.8, 1.45); b.legend(fontsize=11.5, loc='upper left'); b.set_title('Rate at 1/e', loc='left', fontsize=13)
     save(fg, 'ehf')
 
