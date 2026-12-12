@@ -237,3 +237,35 @@ standard wavenumber grid, reports with `--mc results_mcG12_d5/mcC_GX_ps<mu>_d5_z
   except the first gates of the 5 /mm mid set (900-1300 um, 2-7 % early at levels 0.5 and 0.3). The second moment at
   those gates is within 1 % (results_cte/pf), so this is in the curve shape at moderate decorrelation; not explained.
 - Deviations are almost all negative (model decorrelates slightly faster than the MC), 0.1-0.5 % at level 0.9.
+
+## Reruns, blood at GK alpha 1.7, and N = 48 at the shallow gates (11-12 Dec 2026)
+
+Queue 8 (`curve_shallow_mie5_mu5_N32_t13`, `curve_shallow_mie5_mu10_N32_v56`, `curve_<set>_gk1.7_mu35_N32[_kxA|_kxM]`,
+`curve_shallow_N48_n48`; all Poiseuille except the last, which is skewexp).
+
+**PS shallow reruns.** 10 /mm with up to 56 vectors (1.1 % of the points above 10 tol against 9.3 %): the table is the
+same as with 36 vectors to the last digit shown at every gate. 5 /mm with lags to 1.05 ms and up to 64 vectors
+(2.1 % above 10 tol): crossings -0.3 to -1.1 % at level 0.9, -1.4 to -3.1 % at 0.7, -6.3 to -7.4 % at 0.5
+(550-750 um). The levels 0.9-0.5 of the unconverged run of 10 Dec had the same values, so the Krylov space is not
+the cause: the model's curves fall below the MC's at long lags. The difference g_CTE - g_MC stays below 0.005 up to
+0.35 ms and grows to -0.01 at 0.5 ms and -0.023 to -0.026 at 0.7-1.05 ms, at every gate from 400 um where g is
+still above 0.1, for both media and also in the 5 /mm mid set (900-1300 um). It follows the lag, not the amount of
+decorrelation. In blood the curves have decayed before 0.5 ms, and the known 1-3 % at level 0.1 may be the start of
+the same thing. Cause not known. Not the Krylov space, not the ordinates (below). Candidates not yet tested: the
+number of directions of k (2 in all these runs; the direction average has an integrand that changes faster at large
+lags), the wavenumber grid, and on the MC side anything that depends on the displacement v tau (3.6 um at 0.7 ms)
+rather than on the shear.
+Consequence for the PS experiments: at 5 /mm the shallow gates need lags beyond 0.5 ms to reach g = 0.5, so whole-curve
+fits there would be biased by several percent in velocity until this is resolved; the second moment (small lags)
+is not affected (results_cte/pf).
+
+**Blood at alpha 1.7** against the gated MC of results_mcG12_a17. With the refined wavenumbers (shallow: A, 13 extra;
+mid: M, 15 extra) the crossing lags agree within 0.5 % at all levels 0.9-0.3 at every gate from 100 to 2300 um
+(largest +0.46 %), and within 1 % at level 0.1 where it is reached. On the standard grid the shallow set is off by up
+to 2-3 % from 500 um with alternating sign (the jitter of results_cte/pf section 1), the mid set within 0.5 %.
+All Krylov solutions converged (8-32 vectors).
+
+**N = 48 against N = 32, skewexp, gates 100-750 um.** From 300 um the crossing lags agree within 0.05 % at levels
+0.9-0.3 and 0.4 % at level 0.1 (N = 48: -2.9 % at 300 um, N = 32: -3.3 %). At 100-250 um N = 48 is closer to the MC:
+100 um +0.69 % against +1.65 % at level 0.9, 200 um -0.13 against -0.26 %. So the 1-3 % at level 0.1 is not an
+effect of the ordinates. 7 h on 9 processes with --batch 3.
