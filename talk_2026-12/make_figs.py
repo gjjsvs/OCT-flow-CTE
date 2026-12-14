@@ -327,8 +327,8 @@ def profiles():
 @fig
 def matrix():
     cols = ['gated MC', 'CTE\nmoments', 'CTE\nwhole curve', 'profile\nretrieval']
-    rows = [('blood, GK $\\alpha$ = 0.49, 35 /mm', '5 profiles, 2 backdrops', [2, 2, 2, 2]), ('PS 5 µm, 10 /mm', 'Poiseuille', [2, 2, 0, 0]), ('PS 5 µm, 5 /mm', 'Poiseuille', [2, 2, 0, 0]),
-            ('blood, GK $\\alpha$ = 1.7', 'model only', [0, 2, 0, 0]), ('PS 4 µm, 1 - 10 /mm', 'early runs (EHF fits)', [2, 0, 0, 1])]
+    rows = [('blood, GK $\\alpha$ = 0.49, 35 /mm', '5 profiles, 2 backdrops', [2, 2, 2, 2]), ('PS 5 µm, 10 /mm', 'Poiseuille', [2, 2, 1, 0]), ('PS 5 µm, 5 /mm', 'Poiseuille', [2, 2, 1, 0]),
+            ('blood, GK $\\alpha$ = 1.7', 'Poiseuille', [2, 2, 2, 0]), ('PS 4 µm, 1 - 10 /mm', 'early runs (EHF fits)', [2, 0, 0, 1])]
     fg, a = plt.subplots(figsize=(7.4, 4.6)); a.set_xlim(0, 7.4); a.set_ylim(0, 4.6); a.axis('off'); x0, dx, y0, dy = 3.6, 1.15, 3.45, 0.72
     for j, c in enumerate(cols): a.text(x0 + j * dx, 4.2, c, ha='center', va='center', fontsize=11.5, fontweight='bold')
     for i, (r, sub, m) in enumerate(rows):

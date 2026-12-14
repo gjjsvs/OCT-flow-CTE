@@ -134,7 +134,7 @@ S = [
     dict(title='Approach: validate against the Monte Carlo, medium by medium', imgs=[('matrix', 0.5, 1.5, 7.6, 5.3)],
          texts=[T(8.5, 1.9, 4.4, 4.6, ['Forward: model at the true profile against the MC', 'Inverse: fit the MC data, score against the true profile only',
                                       'Blood: five profiles; nothing below the channel, or scatterers at rest below', 'PS spheres: the media of the first experiments, about 10 mm/s'], 16, bullets=True)],
-         notes='Filled: done; light: early runs with EHF fits. The results that follow say on each slide which backdrop the data had.'),
+         notes='Filled: done; light: partly done. PS whole curves: run for all gates, agree from 0.9 mm; the shallow gates must be redone with four wavevector directions (slide on PS). Blood at alpha 1.7: MC, moments and whole curves done for Poiseuille, no profile retrieval yet. PS 4 um: early runs with EHF fits. The results that follow say on each slide which backdrop the data had.'),
     dict(title='Result: the CTE Doppler variance deviates 0.2 to 0.6 % on average from the MC', imgs=[('forward', 0.5, 1.5, 12.3, 4.7)],
          texts=[T(0.6, 6.45, 12.1, 0.6, 'Eight cases, one kernel. 1 % low at 100 µm (no beam-transit term); up to 1.5 % high at 0.6 to 1.1 mm; 1 to 2 % low from 0.5 mm below the wall.', 15, GREY)],
          notes='Blood, kernel of the 3.5 mm slab evaluated at the true profiles. Band: plus and minus 1 %. Mean absolute deviation per case 0.23 to 0.62 %. Without a backdrop the comparison stops at the wall.'),
