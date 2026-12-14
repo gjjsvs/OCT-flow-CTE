@@ -274,3 +274,18 @@ All Krylov solutions converged (8-32 vectors).
 0.9-0.3 and 0.4 % at level 0.1 (N = 48: -2.9 % at 300 um, N = 32: -3.3 %). At 100-250 um N = 48 is closer to the MC:
 100 um +0.69 % against +1.65 % at level 0.9, 200 um -0.13 against -0.26 %. So the 1-3 % at level 0.1 is not an
 effect of the ordinates. 7 h on 9 processes with --batch 3.
+
+## Krylov tolerance 1e-8 for the PS mid sets (12 Dec 2026): not the cause of the long-lag deficit
+
+Queue 9 (`--tol 1e-8 --tag tol8`) finished the two mid sets (`curve_mid_mie5_mu<mu>_N32_tol8`) before Windows Update
+restarted the machine on 12 Dec at 14:30 (event 1074, MoUsoCoreWorker); the 10 /mm shallow set was at 3 of 16 Laplace
+points per process after 2.7 h with every space at the cap of 96 vectors (`.partial` files kept), the 5 /mm shallow
+set never ran. Not restarted.
+
+Against the runs with 1e-5: the crossing lags are the same to 0.01 % at every gate and level, except level 0.1 at
+1100 um (10 /mm: -1.48 against -1.81 %) and 1500 um (5 /mm: -3.71 against -3.27 %). What the tolerance removes is the
+offset at the last lags of the deepest gates (2300 um, 10 /mm: largest difference of g 0.0015 against 0.045;
+5 /mm: 0.0012 against 0.021), as in section 1 (b). The deficit at 900-1300 um at 5 /mm (-4.8 % at level 0.5,
+-5 to -7 % at 0.3; g_CTE - g_MC = -0.02 at 0.5-0.7 ms) is unchanged. So my first candidate of 12 Dec was wrong for
+the gates that matter: the long-lag deficit is not the Krylov tolerance, not the size of the space and not the
+ordinates. Still untested: the number of directions of k, the wavenumber grid, the MC side.
