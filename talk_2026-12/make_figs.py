@@ -435,6 +435,36 @@ def alpha():
     save(fg, 'alpha')
 
 
+@fig
+def requirements():
+    """A-line rate at which the first lag falls at g = 0.9 and at g = 0.5, per gate: g depends on v tau only, so the lags of the
+    gated MC (v_max = 5 mm/s, Poiseuille, 2 mm channel) scale with 5 mm/s / v_max."""
+    from curve_shape_mc import tau_at
+    C = 'results_cte/curve/curve_'
+    SRC = {'blood': ('shallow_N32', 'deep_N32'), 'ps10': ('shallow_mie5_mu10_N32', 'mid_mie5_mu10_N32'), 'ps5': ('shallow_mie5_mu5_N32_t13', 'mid_mie5_mu5_N32_a4')}
+    LV = np.array([0.9, 0.5]); TL = {}
+    for k, fs in SRC.items():
+        zz, tt = [], []
+        for f in fs:
+            d = np.load(C + f + '.npz'); t = d['taus']
+            for i, z in enumerate(d['Z']):
+                if z <= 1900: zz.append(z); tt.append(tau_at(np.r_[0.0, t], np.r_[1.0, d['pois_matched/g_mc'][i]], LV))
+        TL[k] = (np.array(zz) / 1000, np.array(tt))
+    fg, a = plt.subplots(figsize=(7.6, 5.2))
+    CASES = [('blood', 400.0, INK, 'blood, 40 cm/s'), ('blood', 5.0, GREY, 'blood, 5 mm/s (the MC runs)'), ('ps10', 10.0, BLUE, 'PS 10 /mm, 10 mm/s'), ('ps5', 10.0, ORANGE, 'PS 5 /mm, 10 mm/s')]
+    for k, v, col, lab in CASES:
+        z, t = TL[k]; f = (v / 5.0) / t / 1e3                                   # kHz
+        a.plot(z, f[:, 0], color=col, lw=2.2, label=lab); a.plot(z, f[:, 1], color=col, lw=2.0, ls=(0, (5, 2)))
+        i = int(np.nanargmax(f[:, 0]))
+        print(f'  {lab}: f_A (kHz) for g = 0.9 at lag 1: max {np.nanmax(f[:, 0]):.0f} at {z[i]:.2f} mm; at 0.5/1/1.5/1.9 mm ' + ' / '.join(f'{f[int(np.argmin(abs(z - x))), 0]:.0f}' for x in (0.5, 1.0, 1.5, 1.9))
+              + f'; for g = 0.5: max {np.nanmax(f[:, 1]):.0f}; at 0.5/1/1.5/1.9 mm ' + ' / '.join(f'{f[int(np.argmin(abs(z - x))), 1]:.0f}' for x in (0.5, 1.0, 1.5, 1.9)))
+    for y, s, x in ((100, '100 kHz', 1.0), (1500, '1.5 MHz', 0.03)):
+        a.axhline(y, color=GREY, lw=0.8, ls=':'); a.text(x, y * 1.08, s, color=GREY, fontsize=11)
+    a.set_yscale('log'); a.set_xlim(0, 1.95); a.set_ylim(0.08, 6e3); a.set_xlabel(r'gate depth $Z_g$ (mm)'); a.set_ylabel(r'A-line rate $f_A$ (kHz)')
+    a.legend(fontsize=11.5, loc='lower right', ncol=2, title=r'solid: first lag at $g$ = 0.9;  dashed: at $g$ = 0.5', title_fontsize=11.5); a.grid(axis='y', color='#e6e6e6', lw=0.6)
+    save(fg, 'requirements')
+
+
 def mcfile(f):
     """Gated MC file; the newer runs are only in the main checkout."""
     return f if os.path.exists(f) else '../../../' + f

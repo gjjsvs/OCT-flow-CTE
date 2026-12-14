@@ -289,3 +289,34 @@ offset at the last lags of the deepest gates (2300 um, 10 /mm: largest differenc
 -5 to -7 % at 0.3; g_CTE - g_MC = -0.02 at 0.5-0.7 ms) is unchanged. So my first candidate of 12 Dec was wrong for
 the gates that matter: the long-lag deficit is not the Krylov tolerance, not the size of the space and not the
 ordinates. Still untested: the number of directions of k, the wavenumber grid, the MC side.
+
+## Four directions of the transverse wavevector (14 Dec 2026): the long-lag deficit is the direction quadrature
+
+Test on the PS 5 /mm mid set (gates 900-2300 um, lags to 0.73 ms, tol 1e-5, 48 vectors, standard wavenumber grid):
+`--nalpha 4 --tag a4` against the run with two directions (`curve_mid_mie5_mu5_N32.md`). 5 h 20 min on 11 processes.
+
+| gate (um) | max abs diff of g, 2 dir -> 4 dir | crossings 0.5 / 0.3 / 0.1 (%), 2 dir | 4 dir |
+|---|---|---|---|
+| 900 | 0.0206 -> 0.0018 | -4.77 / nan / nan | -0.49 / nan / nan |
+| 1100 | 0.0186 -> 0.0041 | -1.95 / -6.80 / nan | -1.16 / -1.40 / nan |
+| 1300 | 0.0174 -> 0.0071 | -1.88 / -4.95 / nan | -1.63 / -2.18 / nan |
+| 1500 | 0.0097 -> 0.0031 | -0.68 / -1.45 / -3.27 | -0.61 / -0.75 / -1.09 |
+| 1700 | 0.0052 -> 0.0025 | -0.43 / -0.63 / -1.93 | -0.41 / -0.46 / -0.42 |
+| 1900 | 0.0060 -> 0.0033 | -0.14 / -0.13 / -0.42 | -0.14 / -0.11 / -0.03 |
+
+Crossings at levels 0.9 and 0.7 are unchanged to 0.01 % except 0.7 at 900 um (-0.88 -> -0.61 %). The 2300 um gate keeps its
+offset at the last lags (0.018; that one is the tolerance, see the previous section).
+
+- The deficit that follows the lag (model below the MC by 0.01 at 0.5 ms and 0.02-0.026 beyond 0.7 ms) is mostly the mean
+  over the direction of k with two directions. The statement "two directions suffice" (section on the solver, CLAUDE.md)
+  was checked at lags to 0.24 ms only and does not hold beyond about 0.5 ms. My error: the check was not repeated when
+  the lag range was extended for the PS media.
+- Consistent with the symmetry argument (the symmetrised integrand has harmonics cos 2m phi only; n midpoint directions on
+  the quarter turn miss m = 2n first, which enters at order tau^(4n)), but that argument is not verified beyond this one test.
+- Remainder with four directions: -1.2 to -1.6 % at level 0.5 and -1.4 to -2.2 % at 0.3 at 1100-1300 um, largest
+  difference in g 0.007 at 1300 um at the last lag. Not converged in the directions as far as this test shows (no run with
+  eight); the refined wavenumber grid (M, two directions) is the second test of queue 10.
+- Not redone with four directions: the PS shallow sets (lags to 1.05 ms, the largest deficits, 6-7 % at level 0.5), the
+  10 /mm sets, blood. The 1-3 % tail at level 0.1 at the shallow gates in blood may have the same cause; untested.
+- Consequence for runs: use `--nalpha 4` whenever the lags exceed about 0.25 ms at v_max = 5 mm/s (v tau above about
+  1.2 um); cost doubles.
