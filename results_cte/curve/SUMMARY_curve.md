@@ -320,3 +320,14 @@ offset at the last lags (0.018; that one is the tolerance, see the previous sect
   10 /mm sets, blood. The 1-3 % tail at level 0.1 at the shallow gates in blood may have the same cause; untested.
 - Consequence for runs: use `--nalpha 4` whenever the lags exceed about 0.25 ms at v_max = 5 mm/s (v tau above about
   1.2 um); cost doubles.
+
+### Refined wavenumber grid (14 Dec 2026): no effect
+
+Second test of queue 10: same set with two directions and the wavenumbers M added (6 per octave between 0.001 and
+0.032 /um, 42 instead of 27; `--kadd M:0.001:0.032:g2`, report `--kuse M`; `curve_mid_mie5_mu5_N32_kxM.md`). 1.5 h.
+Against the standard grid with two directions the crossing lags change by at most 0.06 % at levels 0.9-0.3 at
+900-1500 um (0.5 at 900 um: -4.79 against -4.77 %; 0.3 at 1100 um: -6.77 against -6.80 %) and by 0.1-0.3 % at level 0.1;
+the largest differences in g are the same to 0.0002 at 900-1500 um. The wavenumber grid is not a cause of the deficit
+for this medium. Of the three quadratures of the gate signal, the directions were the error, the wavenumbers are
+converged, the Bromwich integral is untested at long lags. The remainder with four directions (1-2 % at 1100-1300 um)
+is therefore either the directions still (eight not run), the Bromwich integral, or the MC.
