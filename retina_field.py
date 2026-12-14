@@ -3,8 +3,14 @@
 Geometry (retina regime, Claude 7 Dec 2026): a Gaussian beam (waist w0, field 1/e radius, focus zf below the vessel
 plane) crosses a vessel lying along y at lateral offset x_v from the beam axis. The vessel is a thin random phase screen
 that moves along y (displacement d = u T between two acquisitions; plug flow, so g depends on u and T only through d).
-Below it, at distance h, lies a static, delta-correlated backscattering plane. The tissue above and between does not
-scatter here (static forward scattering is a later step).
+Below it, at distance h, lies a static, delta-correlated backscattering plane. By default the tissue above and between
+does not scatter. Static forward-scattering tissue (14 Dec 2026): --tis-mus-a / --tis-ta put a static layer of thickness
+ta above the vessel (retina: the vascular layer is sandwiched), --tis-mus-b fills the space between the vessel and each
+plane (retina and brain). Each layer is a stack of thin Gaussian phase screens (retina_kernel.tissue_layout, spacing at
+most --tis-dz), the same realisation in both acquisitions and for all displacements, with the small-angle part
+(theta < --tis-thc) of a Gegenbauer-kernel phase function (--tis-alpha; 0.5 = Henyey-Greenstein) of mean cosine --tis-g.
+Tissue scattering beyond the cut is a uniform loss; it scales G at a plane by exp(-2 (1 - f_in) mus (ta + h)) (stored
+as tis_loss, not applied) and leaves g unchanged.
 
 The OCT signal of the plane at acquisition time t is E(t) = int s(rho) U(rho, t)^2 d^2rho (reciprocity: the return path
 crosses the same realisation of the vessel), so averaged over the static plane
@@ -54,6 +60,13 @@ p.add_argument('--lam', type=float, default=1 / 12, help='rbc: cells per um alon
 p.add_argument('--phi0', type=float, default=1.0, help='rbc: peak phase of a cell (rad)')
 p.add_argument('--s', type=float, default=3.5, help='rbc: radius scale of the cell phase profile (um)')
 p.add_argument('--m', type=float, default=8.0, help='cell profile exp(-(r/s)^m): 2 = Gaussian bump, 8 = disc with soft edge')
+p.add_argument('--tis-mus-a', type=float, default=0.0, help='static tissue above the vessel: scattering coefficient (1/mm); 0 = none')
+p.add_argument('--tis-ta', type=float, default=0.0, help='thickness of the static layer above the vessel (um)')
+p.add_argument('--tis-mus-b', type=float, default=0.0, help='static tissue between the vessel and the planes: scattering coefficient (1/mm); 0 = none')
+p.add_argument('--tis-g', type=float, default=0.9, help='tissue: mean cosine of the phase function')
+p.add_argument('--tis-alpha', type=float, default=0.5, help='tissue: Gegenbauer alpha (0.5 = Henyey-Greenstein)')
+p.add_argument('--tis-thc', type=float, default=30.0, help='tissue: cut angle (deg); scattering beyond it is a uniform loss')
+p.add_argument('--tis-dz', type=float, default=12.5, help='tissue: largest spacing of the static screens (um)')
 p.add_argument('--xv', type=float, nargs='+', default=[0.0], help='vessel offsets from the beam axis (um)')
 p.add_argument('--h', type=float, nargs='+', default=[0.0, 25.0, 75.0, 150.0], help='depths of the static plane below the vessel (um)')
 p.add_argument('--d', type=float, nargs='+', default=[0, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24],
@@ -120,6 +133,52 @@ if a.kernel == 'gk':
     print('b(d) grid    ', ' '.join(f'{bfun(d):.4f}' for d in D))
     print('b(d) radial  ', ' '.join(f'{brad(d):.4f}' for d in D), flush=True)
 
+# static tissue (thin screens above the vessel and between the vessel and the planes)
+tisA = a.tis_mus_a > 0 and a.tis_ta > 0
+tisB = a.tis_mus_b > 0 and H.max() > 0
+fin_t = 1.0
+if tisA or tisB:
+    from retina_kernel import gk_screen, tissue_layout
+    GKt = gk_screen(a.tis_alpha, a.tis_g, k, a.tis_thc)
+    fin_t, St = GKt['fin'], GKt['S'](Q2)
+    (zetaA, tzA), (zB, tzB) = tissue_layout(H, a.tis_ta if tisA else 0.0, a.tis_dz)
+    sA = np.sqrt(a.tis_mus_a * 1e-3 * fin_t * tzA)                    # rms phase of each screen above
+    sB = np.sqrt(a.tis_mus_b * 1e-3 * fin_t * tzB) if tisB else np.zeros(0)
+    if not tisB:
+        zB = np.zeros(0)
+    btg = lambda d: float((St * np.cos(QY * d)).sum() / St.sum())
+    print(f"tissue {GKt['pf'].name}, cut {a.tis_thc:g} deg: f_in {fin_t:.4f}; b_t(0.25, 0.5, 1, 2 um) grid "
+          + ' '.join(f'{btg(d):.4f}' for d in (0.25, 0.5, 1, 2)) + ' radial '
+          + ' '.join(f"{float(np.interp(d, GKt['rho'], GKt['b'])):.4f}" for d in (0.25, 0.5, 1, 2)), flush=True)
+    print(f'tissue above: {len(sA)} screens, optical depth within the cut {float((sA ** 2).sum()):.3f}; below: {len(sB)} screens to '
+          f'h = {H.max():g} um, optical depth within the cut {float((sB ** 2).sum()):.3f}', flush=True)
+    HfT = xp.asarray(np.sqrt(St / St.mean()).astype(np.float32 if a.gpu else float))
+    trng = xp.random.default_rng(a.seed + 1000)                        # the vessel's random numbers stay as without tissue
+    pz = lambda z: xp.asarray(np.exp(-1j * Q2 * z / (2 * k)).astype(cplx))
+    PZ = {}
+
+    def step(z):
+        key = round(float(z), 6)
+        if key not in PZ:
+            PZ[key] = pz(key)
+        return PZ[key]
+
+    def tscreens(n):
+        """n static unit-variance screens (real and imaginary part of one filtered complex noise field each pair)."""
+        out = []
+        for _ in range((n + 1) // 2):
+            w = trng.standard_normal((N, N)) + 1j * trng.standard_normal((N, N))
+            f = ifft2(fft2(w.astype(cplx)) * HfT)
+            out += [f.real, f.imag]
+        return out[:n]
+
+    # events below the vessel in order of depth: screens ('s', index) and planes ('p', index)
+    EV = sorted([(float(z), 0, 's', j) for j, z in enumerate(zB)] + [(float(h), 1, 'p', j) for j, h in enumerate(H)])
+    # layer above: top of the layer, screens from the top down, then the vessel plane
+    if tisA:
+        Utop = xp.asarray(np.fft.ifft2(np.fft.fft2(Ui) * np.exp(1j * Q2 * a.tis_ta / (2 * k))).astype(cplx))
+        orderA = np.argsort(-zetaA)
+
 # device arrays
 Ui_d = xp.asarray(Ui.astype(cplx))
 Ph = xp.asarray(np.exp(-1j * Q2[None] * H[:, None, None] / (2 * k)).astype(cplx))   # (nh, N, N)
@@ -154,20 +213,42 @@ for xv in a.xv:
     edge_frac = np.zeros(nh)
     if a.kernel == 'gk' and a.screen == 'gauss':                       # loss by scattering beyond theta_c
         ellx = 2 * np.sqrt(np.clip(a.a ** 2 - (x - xv) ** 2, 0, None))
-        UiA = Ui_d * xp.asarray(np.exp(-(1 - fin) * a.mus * 1e-3 * ellx / 2)[:, None].astype(np.float32 if a.gpu else float))
+        lossv = xp.asarray(np.exp(-(1 - fin) * a.mus * 1e-3 * ellx / 2)[:, None].astype(np.float32 if a.gpu else float))
+        UiA = Ui_d * lossv
     else:
-        UiA = Ui_d
+        UiA = Ui_d; lossv = None
+
+    def score(ih, U, r):
+        U0 = U[0]
+        S1[ih] += U0; S2[ih] += U0 ** 2
+        SG[ih] += U0[None] * xp.conj(U)
+        GX[ih] += (U0[None] ** 2 * xp.conj(U) ** 2).sum(axis=(-2, -1)).astype(np.complex128) * dA
+        if r == 0:
+            I0 = asnp(xp.abs(U0) ** 2); edge_frac[ih] = I0[edge].sum() / I0.sum()
+
     for r in range(a.nreal):
         phi = screens(rng, xv)
-        F = fft2(UiA[None] * xp.exp(1j * phi).astype(cplx))
-        for ih in range(nh):
-            U = ifft2(F * Ph[ih][None])                                 # (nd, N, N)
-            U0 = U[0]
-            S1[ih] += U0; S2[ih] += U0 ** 2
-            SG[ih] += U0[None] * xp.conj(U)
-            GX[ih] += (U0[None] ** 2 * xp.conj(U) ** 2).sum(axis=(-2, -1)).astype(np.complex128) * dA
-            if r == 0:
-                I0 = asnp(xp.abs(U0) ** 2); edge_frac[ih] = I0[edge].sum() / I0.sum()
+        if tisA:                                                        # beam through the static layer above
+            Uin = Utop; zc = a.tis_ta
+            for j, psi in zip(orderA, tscreens(len(orderA))):
+                Uin = ifft2(fft2(Uin) * step(zc - zetaA[j])) * xp.exp(1j * float(sA[j]) * psi).astype(cplx); zc = zetaA[j]
+            Uin = ifft2(fft2(Uin) * step(zc))
+            if lossv is not None:
+                Uin = Uin * lossv
+        else:
+            Uin = UiA
+        F = fft2(Uin[None] * xp.exp(1j * phi).astype(cplx))
+        if not tisB:
+            for ih in range(nh):
+                score(ih, ifft2(F * Ph[ih][None]), r)                   # (nd, N, N)
+        else:
+            psiB = tscreens(len(zB)); zc = 0.0
+            for z, _, kind, j in EV:
+                U = ifft2(F * step(z - zc)[None]) if z > zc else ifft2(F)
+                if kind == 'p':
+                    score(j, U, r)
+                else:
+                    F = fft2(U * xp.exp(1j * float(sB[j]) * psiB[j]).astype(cplx)[None]); zc = z
         if (r + 1) % 100 == 0:
             print(f'xv {xv:g}: {r + 1}/{a.nreal}  {time.time() - t0:.0f} s', flush=True)
     nr = a.nreal
@@ -178,7 +259,7 @@ for xv in a.xv:
     G_bal = (np.abs(c) ** 4).sum(axis=(-2, -1)) * dA
     res[xv] = dict(G_ex=G_ex, G_ind=G_ind, G_rule=G_rule, G_bal=G_bal, edge_frac=edge_frac)
     ihz = np.nonzero(H == 0)[0]
-    if len(ihz) and a.screen == 'gauss':
+    if len(ihz) and a.screen == 'gauss' and not tisA:
         ell = 2 * np.sqrt(np.clip(a.a ** 2 - (X - xv) ** 2, 0, None)); s2 = a.mus * 1e-3 * ell
         I4 = np.abs(Ui) ** 4 * np.exp(-2 * (1 - fin) * s2); s2 = fin * s2       # fin = 1 except for gk
         Gan = np.array([(I4 * np.exp(-4 * s2 * (1 - bfun(d)))).sum() * dA for d in D])
@@ -192,7 +273,8 @@ for xv in a.xv:
         print(f'xv {xv:g} h {h:g}: P_ind/P_ex {abs(G_ind[ih, 0] / G_ex[ih, 0]):.3f}  P_rule/P_ex {abs(G_rule[ih, 0] / G_ex[ih, 0]):.3f}'
               f'  P_bal/P_ex {abs(G_bal[ih] / G_ex[ih, 0]):.3f}  edge {edge_frac[ih]:.1e}\n   |g| ex   ' + ' '.join(f'{v:.3f}' for v in gx)
               + '\n   |g| ind  ' + ' '.join(f'{v:.3f}' for v in gi) + '\n   |g| rule ' + ' '.join(f'{v:.3f}' for v in gr), flush=True)
-np.savez(a.out + '.npz', d=D, h=H, xv=np.array(a.xv), rho0=rho0, k=k, sig_s=sig_s, g_cell=g_cell, fin=fin,
+tis_loss = np.exp(-2 * (1 - fin_t) * 1e-3 * (a.tis_mus_a * a.tis_ta * tisA + a.tis_mus_b * H * tisB))
+np.savez(a.out + '.npz', d=D, h=H, xv=np.array(a.xv), rho0=rho0, k=k, sig_s=sig_s, g_cell=g_cell, fin=fin, fin_t=fin_t, tis_loss=tis_loss,
          G_ex=np.array([res[v]['G_ex'] for v in a.xv]), G_ind=np.array([res[v]['G_ind'] for v in a.xv]),
          G_rule=np.array([res[v]['G_rule'] for v in a.xv]), G_bal=np.array([res[v]['G_bal'] for v in a.xv]),
          edge_frac=np.array([res[v]['edge_frac'] for v in a.xv]), args=json.dumps(vars(a)))

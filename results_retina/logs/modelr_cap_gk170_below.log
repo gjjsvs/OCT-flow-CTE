@@ -1,0 +1,11 @@
+GK(alpha=1.7, gGK=0.8421; g=0.9800), cut 30 deg: f_in 0.9804
+tissue GK(alpha=0.5, gGK=0.9000; g=0.9000), cut 30 deg: f_in 0.8449; above 0 screens (tau 0.000), below 21 screens (tau 2.112 to h = 250 um)
+model R like field_cap_gk170_below: screen gauss, kernel gauss, mus 80.0/mm, a 3 um
+h 0 done (16 orders), 1 s
+h 10 done (16 orders), 2 s
+h 25 done (16 orders), 2 s
+h 50 done (16 orders), 3 s
+h 75 done (16 orders), 3 s
+h 150 done (16 orders), 4 s
+h 250 done (16 orders), 4 s
+done 4 s

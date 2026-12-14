@@ -76,7 +76,7 @@ Figure: projection.png (plot_projection.py).
   projection's half-saturation scale at every depth computed here; at 1.5 ms (research systems) uT ~ 2 um.
 - Window 256 um: for a >= 15 um at h >= 150 um, 11-36 % of the power reaches the outer 10 % band (art30, ves80); those
   numbers are indicative until rerun on a larger grid.
-- Not included: static tissue scattering, the vessel's own signal, the coherence gate, axial flow, lensing, Poiseuille
+- Not included: static tissue scattering (added in step 4), the vessel's own signal, the coherence gate, axial flow, lensing, Poiseuille
   flow, propagation inside thick vessels (thin screen).
 
 ## Step 2: kernel shape and wavelength (7 Dec 2026)
@@ -227,6 +227,125 @@ Caveats of step 3:
 - The tube work (gated MC, model C, CTE) uses alpha 0.49 in both model and MC, so its validation cannot test the
   value. A note with an estimate went to the CTE thread on 8 Dec; nothing was run here.
 
+## Step 4: static scattering tissue around the vessel (14 Dec 2026)
+
+Gijs asked to include static scattering layers in model R, either sandwiching the vascular layer (retina) or under it
+(brain). Models doc, retina tab: "Static scattering tissue around the vessel" and Figure R.5.
+
+Geometry and model:
+- Tissue below: static, forward-scattering tissue fills the space between the vessel and each plane (a vessel on top of
+  the tissue, as a pial vessel on cortex). Tissue above: a static layer of thickness t_A above the vessel (the vascular
+  layer inside the tissue, as in the retina). Both are stacks of thin Gaussian phase screens, identical in the two
+  acquisitions, with the small-angle part (within 30 deg) of the tissue's phase function; the rest is a uniform loss.
+- Field simulation (`retina_field.py --tis-mus-a --tis-ta --tis-mus-b --tis-g --tis-alpha --tis-thc --tis-dz`): the
+  same exact shared-path signal as before, now with the static screens in the split-step.
+- Model R (`retina_model_r.py`, docstring has the formulas). Gamma0[x'] = second moment of the vessel alone at offset
+  x' from the beam axis (the model of step 1).
+  - Tissue below multiplies the Fourier transform of Gamma by M_B(kappa) = exp(-sum_i s_i^2 [1 - b_t(kappa (h - z_i) / k)])
+    (s_i^2 = phase variance of screen i at depth z_i, b_t = tissue screen correlation).
+  - Tissue above turns the beam into an incoherent mixture of shifted, tilted beams. A beam shifted by s meets the
+    vessel at x_v - s_x, so Gamma is a weighted sum of Gamma0 at a row of vessel offsets (1 um bins), each convolved
+    with the distribution of where that light lands. The weights follow in closed form from the tissue's b_t.
+  - Coherent field c: the vessel's c times exp(-tau / 2), tau = sum of s_i^2 over all static screens.
+  - Rule: G = int [2 Gamma^2 - |c|^4] as before (`G_rule`), and with the static screens' non-circular term
+    Pi = <U^2> = c^2 exp(-sum_i s_i^2 beta_i), beta(z) = <exp(-i q^2 z / k)> over the screen's angular spectrum
+    (`G_pi`; the tables and figure use it). Pi matters for screens within the Fresnel distance of the tissue's
+    correlation length from the plane: a few um for g = 0.9, tens of um for g = 0.97.
+  - `--gpu` runs model R with CuPy (seconds to 2 min per case); `--xv` gives beam offsets other than the field run's.
+
+Runs (`run_field_tissue.sh`, `run_modelr_tissue.sh`, `run_modelr_lateral.sh`, `run_tissue_retina.sh`,
+`run_tissue_checks.sh`; `tissue_compare.py` -> `tissue_compare.md/.png`): 840 nm, blood GK alpha 1.7, mus 80/mm, g 0.98
+(as step 2); N 1024, dx 0.25 um, 400 realisations, about 3.5 min per run on the A4500; screens at most 12.5 um apart;
+t_A = 100 um. Two tissues, both Henyey-Greenstein:
+- Retina-like: mus 2.3/mm, g 0.97, above and below. From Hammer et al. 1995 (doi 10.1088/0031-9155/40/6/001; checked on
+  7 Dec, models doc): retina ex vivo mus about 23/mm at 780 nm, g 0.97, which the authors cut to 10 % to match fundus
+  reflectance. 0.22 scattering events per 100 um in the screens. In vivo OCT attenuation of the inner retina is
+  0.06-0.4/mm outside the RNFL (Kuebler et al. 2021, doi 10.1364/BOE.440574); an attenuation coefficient is not mus,
+  but it does not suggest more scattering than this.
+- Strongly scattering: mus 10/mm, g 0.9, below only and above and below. A placeholder for tissue like cortex, not
+  sourced (see caveats). 0.85 scattering events per 100 um in the screens.
+
+Checks:
+- Without tissue the code paths are unchanged: field run bit-identical to the previous code (Gaussian and GK kernel,
+  small grid, CPU); model R reproduces modelr_cap_gauss.npz bit for bit.
+- Tissue only (vessel mus = 0): |g| = 1 at all displacements.
+- Tissue below only: the h = 0 check against the analytic value still holds (logs).
+- Second moment: P of the EHF (integral of Gamma^2) from model R against the field's sample moments, capillary with
+  strong tissue above and below: 0.337 / 0.290 / 0.179 / 0.143 (model) against 0.337 / 0.290 / 0.180 / 0.144 (mean of
+  5 field runs) at h = 0 / 25 / 75 / 250 um; power within 1.4 % in the three runs compared. So Gamma, including the
+  mixture for the layer above, is exact within the noise.
+- Convergence of model R (capillary, strong tissue above and below, beam centred): screens 6.25 um apart, shift bins
+  0.5 um, window 512 um (N 2048) each change |g| by at most 0.0015.
+- Field noise and window: P from 3 seeds at N 1024 and 2 at N 2048 has a seed-to-seed sd of 0.002-0.008, and the two
+  window sizes agree within 0.005. Screens 6.25 um apart: P within 0.003.
+
+Results. P = 1 - |g| on the plateau (u T = 48-64 um), field simulation:
+
+| vessel, beam | tissue | h = 25 um | 75 um | 150 um | 250 um |
+|---|---|---|---|---|---|
+| capillary 6 um, centred | none | 0.452 | 0.233 | 0.098 | 0.050 |
+| | retina-like, above and below | 0.423 | 0.213 | 0.102 | 0.066 |
+| | strong, below | 0.410 | 0.203 | 0.128 | 0.127 |
+| | strong, above and below | 0.356 | 0.215 | 0.163 | 0.165 |
+| arteriole 30 um, centred | none | 0.989 | 0.959 | 0.881 | 0.785 |
+| | retina-like, above and below | 0.988 | 0.957 | 0.894 | 0.835 |
+| | strong, below | 0.989 | 0.958 | 0.931 | 0.936 |
+| | strong, above and below | 0.985 | 0.964 | 0.950 | 0.950 |
+| arteriole, beam at its edge (x_v = 15 um) | none | 0.507 | 0.302 | 0.161 | 0.101 |
+| | retina-like, above and below | 0.479 | 0.293 | 0.173 | 0.127 |
+| | strong, below | 0.466 | 0.291 | 0.226 | 0.242 |
+| | strong, above and below | 0.449 | 0.343 | 0.308 | 0.348 |
+
+d_half (um) below the capillary at h = 25 / 75 / 150 / 250 um: none 1.2 / 1.9 / 3.2 / 5.2; retina-like 1.2 / 1.9 / 2.8 /
+3.5; strong below 1.2 / 1.8 / 1.9 / 1.7; strong above and below 1.2 / 1.6 / 1.6 / 1.5.
+
+15. Retina-like tissue changes the projection little: P within 0.03 of the tissue-free value down to 150 um; at 250 um
+    0.066 against 0.050 below the capillary and 0.835 against 0.785 below the arteriole. The tissue-free model R of
+    steps 1-3 is therefore a fair description of the inner retina, if these optics are right.
+16. With strongly scattering tissue the projection stops fading with depth. Below a capillary it levels off at 0.13
+    (tissue below) or 0.16 (above and below) from 150 um, where without tissue it falls to 0.05 at 250 um; below the
+    arteriole it stays at 0.93-0.95. Close to the vessel (25-50 um) the tissue lowers it slightly. Reading: without
+    tissue the unscattered beam stays focused while the vessel's scattered light spreads, so the static plane's signal
+    is more and more carried by light the vessel did not touch; tissue scatters that beam as well, and the share stops
+    falling.
+17. In strong tissue the displacement scale stays short: d_half is 1.5-1.9 um at 150-250 um, against 3.2-5.2 um
+    without tissue (2.8-3.5 um retina-like). A clinical u T of about 6 um is then well beyond d_half at every depth.
+18. Lateral reach (model R, checked against the field at three offsets per case). Tissue below alone does not widen the
+    projection: in a forward-only model a beam that misses the vessel cannot pick it up. A strong layer above does,
+    weakly: P = 0.001 at 16 um from a capillary (75 um below) and 0.003 at 250 um; 0.002 and 0.009 at 15 um outside
+    the arteriole's edge. Without tissue, and with the retina-like layers, these are at most 0.0001.
+19. The EHF with independent legs comes closer to the exact value where tissue scatters: P_EHF / P_exact below the
+    capillary at 250 um is 0.54 without tissue, 0.62 retina-like, 0.83 with strong tissue below, 0.87 with strong
+    tissue above and below. Where little coherent light is left, the double passage changes the power (factor 2) but
+    hardly the normalised g.
+20. Model R accuracy with tissue (rule with Pi, against single field runs).
+    - Strong tissue (g 0.9): |g| within 0.024 from h = 10 um (below) and from 25 um (above and below; up to 0.06 at
+      10 um). P is low by 0.010-0.017, 5-9 % of P (capillary, above and below, mean of 5 field runs, standard error
+      0.001-0.003). The Pi term brings |g| closer by up to 0.012 at 10-50 um and nothing deeper.
+    - Retina-like tissue (g 0.97, b_t still 0.57 at 2 um): the circular rule alone is off by up to 0.042 from 25 um;
+      with Pi |g| is within 0.023 from 25 um (0.05 at 10 um) and P is low by 0.006-0.017 (0.022 below the arteriole at
+      250 um). Here the Pi term is needed.
+    - At h = 0 the rule fails as it does without tissue.
+    - The second moment is exact (check above) and the circular rule built from the field's own sample moments gives
+      model R's circular values, so the remainder is in the Gaussian rule: with strong tissue the static speckle's
+      fourth moment is 3-7 % above 2 Gamma^2 + |Pi|^2 - 2 |c|^4 at 25-250 um.
+
+Caveats of step 4:
+- Tissue optics. The retina-like values rest on one ex vivo study and its authors' own correction; the phase function
+  shape (Henyey-Greenstein) is assumed. The strong tissue (10/mm, g 0.9) is not sourced: a literature lookup on 14 Dec
+  could not open the full texts for cortex (Yaroslavsky et al. 2002 doi 10.1088/0031-9155/47/12/305, Srinivasan et
+  al. 2012 doi 10.1364/OE.20.002220, Jacques 2013 doi 10.1088/0031-9155/58/11/R37), so no cortex mu_s or g is verified
+  here. Plexus depths and pial vessel sizes are not verified either.
+- Forward-only, paraxial, no coherence gate. Scattering beyond 30 deg is loss, backscattered and delayed paths are
+  absent. That is reasonable for a few scattering events (retina); for cortex at several mean free paths the wide,
+  delayed paths carry signal and need the gated Monte Carlo. Finding 18's "tissue below does not widen" is a property
+  of this model, not of tissue.
+- One thickness above, 840 nm only, continuum blood kernel (no discrete cells). The RNFL (attenuation 2.3-3.1/mm in
+  vivo) and the RPE are not modelled as separate layers.
+- Window 256 um: 10-16 % of the power reaches the outer band at 250 um with strong tissue above; the 512 um window
+  gives the same P within the noise (capillary).
+- The static screens draw from CuPy's generator on the GPU, so runs are reproducible on the same library version only.
+
 ## Reproduce
 
     python results_retina/dp_rule_splitstep.py results_retina/dp_rule_splitstep.md
@@ -240,3 +359,8 @@ Caveats of step 3:
     python results_retina/kernel_compare.py results_retina/kernel_compare
     python results_retina/kernel_compare.py results_retina/kernel_compare1060 1060
     python results_retina/rbc_single_cell.py results_retina/rbc_single_cell            (CPU, about 25 min at Idle priority)
+    sh results_retina/run_field_tissue.sh            (GPU, about 3.5 min per run, 4 runs)
+    sh results_retina/run_modelr_tissue.sh; sh results_retina/run_modelr_lateral.sh            (GPU, model R, about 8 min in all)
+    sh results_retina/run_tissue_retina.sh            (GPU, retina-like tissue: 2 field runs and model R, about 12 min)
+    sh results_retina/run_tissue_checks.sh            (GPU, convergence and seeds, about 20 min)
+    python results_retina/tissue_compare.py results_retina/tissue_compare

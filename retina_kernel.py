@@ -43,3 +43,28 @@ def gk_screen(alpha, g, k, thc_deg):
         return out
 
     return dict(pf=pf, fin=fin, S=S, rho=rho, b=b)
+
+
+def tissue_layout(H, ta, dz):
+    """Static tissue as a stack of thin screens (midpoint rule), shared by retina_field.py and retina_model_r.py.
+
+    Above the vessel: the layer of thickness ta is split into ceil(ta / dz) equal sublayers with a screen at each
+    midpoint; returns (zeta, t): distance of each screen above the vessel plane and the thickness it stands for.
+    Below: each gap between consecutive planes (0, h_1, h_2, ...; H ascending) is split into ceil(gap / dz) equal
+    sublayers with a screen at each midpoint; returns (z, t): depth below the vessel plane and thickness. The plane at
+    h lies below all screens with z < h. Phase variance of a screen: mus f_in t.
+    """
+    H = np.asarray(H, float)
+    assert np.all(np.diff(H) > 0) and H[0] >= 0, 'planes must be ascending'
+    na = int(math.ceil(ta / dz - 1e-9)) if ta > 0 else 0
+    zeta = (np.arange(na) + 0.5) * ta / na if na else np.zeros(0)
+    tza = np.full(na, ta / na) if na else np.zeros(0)
+    z, tz = [], []
+    lo = 0.0
+    for h in H:
+        gap = h - lo
+        if gap > 0:
+            n = int(math.ceil(gap / dz - 1e-9))
+            z += list(lo + (np.arange(n) + 0.5) * gap / n); tz += [gap / n] * n
+        lo = h
+    return (zeta, tza), (np.array(z), np.array(tz))
