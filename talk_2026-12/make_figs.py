@@ -66,9 +66,10 @@ EQS = {
     'eq_paths': r'$G(Z_g,\tau)=\sum_{\gamma\,:\,L_\gamma = 2 n Z_g} W_\gamma\; e^{\,i\,\Omega_\gamma \tau}\qquad\quad \Omega_\gamma=\sum_{e\,\in\,\gamma}\,\mathbf{q}_e\cdot\mathbf{v}(z_e)$',
     'eq_shear': r'$\mathbf{q}_e = k\,(\hat{\mathbf{s}}_{e}-\hat{\mathbf{s}}_{e+1})\qquad\Rightarrow\qquad \Omega_\gamma = k\sum_{\mathrm{legs}}\,\hat{\mathbf{s}}\cdot\Delta\mathbf{v}\;\;\propto\;\; v^{\prime}(z)$',
     'eq_gk': r'$p_{\mathrm{GK}}(\theta)\;\propto\;\left(1+\eta^{2}-2\,\eta\cos\theta\right)^{-(\alpha+1)}\qquad\quad \eta\;\;\mathrm{from}\;\;\langle\cos\theta\rangle=0.96$',
-    'eq_ehf1': r'$G(Z,\tau)=\left(\dfrac{k}{2\pi Z}\right)^{2}\int d^{2}\xi\;\;W(\vec{\xi}\,)\;W(2\,\vec{x}_d-\vec{\xi}\,)\qquad\quad \vec{x}_d=-\,v(Z)\,\tau\;\hat{\mathbf{x}}$',
-    'eq_ehf2': r'$W(\vec{\xi}\,)=B(\vec{\xi}\,)\;\prod_{l\,:\,z_l<Z}\Gamma_l(\rho_l)\qquad\quad \vec{\rho}_l=\vec{\xi}\left(1-\dfrac{z_l}{Z}\right)+\vec{x}_d\,\dfrac{z_l}{Z}+v_l\,\tau\;\hat{\mathbf{x}}$',
-    'eq_ehf3': r'$\Gamma_l(\rho)=\exp\left\{-\mu_s\,\Delta z\,\left[\,1-b(\rho)\right]\right\}\qquad\quad b(\rho)=2\pi\int\! \,p(\theta)\,J_0(k\,\rho\,\theta)\;\theta\,d\theta$',
+    'eq_ehf1': r'$G(Z,\tau)\;\propto\int d^{2}\xi\;\;W(\vec{\xi}\,)\;W(2\,\vec{x}_d-\vec{\xi}\,)$',
+    'eq_ehf2': r'$W(\vec{\xi}\,)=B(\vec{\xi}\,)\;\prod_{l\,:\,z_l<Z}\Gamma_l(\rho_l)\qquad\quad \Gamma_l(\rho)=e^{-\mu_s\,\Delta z\,\left[\,1-b(\rho)\right]}$',
+    'eq_ehf3': r'$\vec{\rho}_l=\vec{\xi}\left(1-\dfrac{z_l}{Z}\right)+\vec{x}_d\,\dfrac{z_l}{Z}+v_l\,\tau\;\hat{\mathbf{x}}\qquad\quad \vec{x}_d=-\,v(Z)\,\tau\;\hat{\mathbf{x}}$',
+    'eq_ehf4': r'$b(\rho)=2\pi\int\! \,p(\theta)\,J_0(k\,\rho\,\theta)\;\theta\,d\theta$',
     'eq_md1': r'$\dfrac{\partial U}{\partial L}=D\,\nabla^{2}U-\mu_{\mathrm{dec}}(z,\tau)\;U\qquad\quad D=\dfrac{1}{3\,\mu_s\,(1-\langle\cos\theta\rangle)}$',
     'eq_md2': r'$\mu_{\mathrm{dec}}(z,\tau)=\dfrac{k^{2}\,\tau^{2}\,\ell_2}{15}\;v^{\prime}(z)^{2}\qquad\quad \ell_2=\dfrac{1}{\mu_s\,(1-\langle P_2(\cos\theta)\rangle)}$',
     'eq_field': r'$C(\mathbf{r},\vec{\rho},\Delta k;\tau)=\langle\,E_{k+\Delta k/2}(\mathbf{r}+\frac{1}{2}\vec{\rho},\,t)\;E^{*}_{k-\Delta k/2}(\mathbf{r}-\frac{1}{2}\vec{\rho},\,t+\tau)\,\rangle$',
@@ -130,6 +131,29 @@ def geometry():
     b.text(0.03, 0.08, 'deeper gate', transform=b.transAxes, color=DBLUE, fontsize=12); arrow(b, (0.9, 0.42), (0.03, 0.42), col=DBLUE, lw=1.2, ms=10)
     b.set_title('measured: decorrelation per depth (sketch)', loc='left', fontsize=13, color=INK)
     save(fg, 'geometry')
+
+
+@fig
+def ehf_sketch():
+    """EHF geometry, double pass unfolded: the pair of fields (t and t + tau) as two rays; their separation is xi at the surface, x_d at the
+    backscattering plane and 2 x_d - xi back at the surface; every layer is a screen shifted by v_l tau."""
+    fg, a = plt.subplots(figsize=(6.6, 3.5)); a.set_xlim(0, 10); a.set_ylim(-2.1, 3.45); a.axis('off')
+    xi, xd = 2.0, 0.6; ray = lambda x: xi + (xd - xi) * (x - 1) / 4
+    for x, sh in ((2, 0.25), (3, 0.55), (4, 0.45), (6, 0.45), (7, 0.55), (8, 0.25)):
+        a.add_patch(Rectangle((x - 0.16, -1.25), 0.32, 4.0, fc=PALE, ec='none')); arrow(a, (x, -1.2), (x, -1.2 + 1.3 * sh), col=ORANGE, lw=1.8, ms=10)
+    a.text(5.0, -1.55, r'layers $l$, each shifted by its own $v_l\tau$', color=ORANGE, fontsize=12, ha='center', va='center')
+    for x in (1, 9): a.plot([x, x], [-1.25, 2.75], color=GREY, lw=1.2)
+    a.plot([5, 5], [-1.25, 2.75], color=INK, lw=2.4)
+    a.text(1, 3.0, 'surface', ha='center', fontsize=12, color=GREY); a.text(9, 3.0, 'surface', ha='center', fontsize=12, color=GREY); a.text(5, 3.0, r'backscattering plane at $Z$, moved by $v(Z)\tau$', ha='center', fontsize=12)
+    a.plot([1, 9], [0, 0], color=BLUE, lw=2.2); a.plot([1, 9], [ray(1), ray(9)], color=DBLUE, lw=2.2, ls=(0, (5, 2)))
+    a.text(1.25, 2.28, r'field at $t+\tau$', color=DBLUE, fontsize=12, ha='left', va='center'); a.text(6.3, 0.2, r'field at $t$', color=BLUE, fontsize=12, ha='left', va='bottom')
+    for x, lab, ha, dx in ((1, r'$\vec{\xi}$', 'right', -0.15), (5, r'$\vec{x}_d$', 'left', 0.12), (9, r'$2\vec{x}_d-\vec{\xi}$', 'left', 0.15)):
+        a.annotate('', (x, ray(x)), (x, 0), arrowprops=dict(arrowstyle='<->', color=INK, lw=1.1, shrinkA=0, shrinkB=0)); a.text(x + dx, ray(x) / 2, lab, ha=ha, va='center', fontsize=16)
+    a.annotate('', (2, ray(2)), (2, 0), arrowprops=dict(arrowstyle='<->', color=GREY, lw=1.0, shrinkA=0, shrinkB=0))
+    a.text(2.15, 0.6, r'separation at $z_l$', fontsize=11.5, color=GREY, va='center')
+    arrow(a, (1.3, -1.95), (4.7, -1.95), col=GREY, lw=1.2, ms=10); arrow(a, (5.3, -1.95), (8.7, -1.95), col=GREY, lw=1.2, ms=10)
+    a.text(0.95, -1.95, 'in', color=GREY, fontsize=12, ha='right', va='center'); a.text(9.05, -1.95, 'out', color=GREY, fontsize=12, ha='left', va='center')
+    save(fg, 'ehf_sketch')
 
 
 @fig

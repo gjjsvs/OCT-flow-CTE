@@ -63,14 +63,21 @@ S = [
          notes='GK: Gegenbauer kernel (Reynolds-McCormick) phase function; eta is fixed by the mean cosine. Hammer, Yaroslavsky, Schweitzer, Phys. Med. Biol. 46, N65 (2001): alpha 0.49 with mean cosine 0.972 at 514 nm. '
                'Friebel, Roggan, Mueller, Meinke, J. Biomed. Opt. 11, 034021 (2006): flowing blood, haematocrit 42 %; the value alpha = 1.7 is from my reading of that paper in an earlier session, check before quoting. '
                'Backdrops: nothing below the channel (index-matched, called matched in the files), blood at rest with 35 /mm, scatterers at rest with 17.5 /mm (same phase function).'),
-    dict(title='EHF: rate right near the surface, Doppler variance off by 25 % to a factor 2.4',
-         imgs=[('eq_ehf1', 0.5, 1.4, 8.3, 0.8), ('eq_ehf2', 0.5, 2.25, 8.3, 0.85), ('eq_ehf3', 0.5, 3.15, 8.3, 0.75), ('ehf', 0.5, 4.1, 12.3, 3.0)],
-         texts=[T(9.1, 1.45, 3.8, 2.5, ['W: field pair after all screens; B: Gaussian beam (focus, curvature)', 'Γ: coherence left by layer l at separation ρ',
-                                       'b: transform of the phase function; paraxial, small angles only'], 14, bullets=True)],
-         notes='Extended Huygens-Fresnel with independent in and out screens: each layer l of thickness dz is a phase screen moved by v_l tau; xi is the transverse separation of the field pair at the plane Z, '
-               'x_d the displacement of the backscattering plane. B(xi) = exp[-a xi^2 / 4 - |c xi - u|^2 / (4 a)] with a, c from the beam (waist 30 um, focus 1 mm) and u = k x_d / Z. b is fitted by 20 Gaussians (ehf_fast.py). '
-               'Blood, 2 mm channel, 5 mm/s. <Omega^2> of the EHF over the MC: 1.28 at 100 um to 2.4 at 800 um (Poiseuille); 1/e rate 1 % high at 100 um, 36 % at 800 um. '
-               'The sign of the error depends on the profile, so it cannot be calibrated away. Kept for the shallowest gates and for weakly scattering geometries.'),
+    dict(title='EHF: every layer is a moving phase screen that decorrelates a pair of fields',
+         imgs=[('ehf_sketch', 0.4, 1.45, 5.7, 3.1), ('eq_ehf1', 6.4, 1.55, 6.5, 0.67), ('eq_ehf2', 6.4, 2.57, 6.5, 0.66), ('eq_ehf3', 6.4, 3.58, 6.5, 0.55), ('eq_ehf4', 6.4, 4.48, 6.5, 0.67)],
+         texts=[T(0.4, 4.75, 5.8, 2.6, ['The two fields drawn as rays, the double pass unfolded. Their separation runs linearly from ξ at the surface to the displacement of the plane at Z, and continues to the surface',
+                                      'The 2: summing over positions on the plane ties the in and out separations at the surface; their mean is the displacement of the plane',
+                                      'W: coherence of the pair after all screens; B: the same for the Gaussian beam alone (focus, curvature); Γ: coherence left by layer l'], 14, bullets=True),
+                T(6.4, 5.50, 6.5, 0.6, 'b: Hankel transform of the phase function; paraxial, small angles only', 14, GREY)],
+         notes='Extended Huygens-Fresnel with independent in and out screens: each layer l of thickness dz is a phase screen moved by v_l tau. G correlates the field at t with the field at t + tau. '
+               'xi is the transverse separation of that pair at the surface (z = 0); at the backscattering plane the pair must meet the same scatterers, which moved by v(Z) tau, so the separation there is x_d. '
+               'In between the separation is linear in z (paraxial), and rho_l is that separation plus the shift of layer l. The integral over the position on the plane gives a delta function that sets the separation of the out pair '
+               'at the surface to 2 x_d - xi: a straight line through the unfolded double pass. xi is the only integration variable left. '
+               'B(xi) = exp[-a xi^2 / 4 - |c xi - u|^2 / (4 a)] with a, c from the beam (waist 30 um, focus 1 mm) and u = k x_d / Z. b is fitted by 20 Gaussians (ehf_fast.py). The prefactor (k / 2 pi Z)^2 is left out.'),
+    dict(title='EHF: rate right near the surface, Doppler variance off by 25 % to a factor 2.4', imgs=[('ehf', 0.5, 1.5, 12.3, 4.3)],
+         texts=[T(0.6, 6.0, 12.1, 1.2, ['Blood, 2 mm channel, 5 mm/s. The 1/e rate is 1 % high at 100 µm and 36 % at 800 µm',
+                                        'The sign of the error depends on the profile, so it cannot be calibrated away. Kept for the shallowest gates and for weakly scattering geometries'], 15, bullets=True)],
+         notes='Doppler variance of the EHF over the MC: 1.28 at 100 um to 2.4 at 800 um (Poiseuille); 1/e rate 1 % high at 100 um, 36 % at 800 um.'),
     dict(title='Correlation diffusion (model D): shear acts as an absorption',
          imgs=[('eq_md1', 0.5, 1.5, 5.7, 0.9), ('eq_md2', 0.5, 2.6, 5.7, 0.9), ('modeld', 6.4, 1.5, 6.5, 4.6)],
          texts=[T(0.5, 3.8, 5.6, 3.3, ['U: correlation density; diffusion in path length L, the gate reads U at L = 2 Z', 'The shear term is the diffusing-wave result for shear flow, with the local shear rate',
