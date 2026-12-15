@@ -347,5 +347,5 @@ Crossing lags, CTE / MC - 1 in %, four -> eight directions:
 Levels 0.9 and 0.7 are unchanged. Four directions are converged to 0.1 % at levels 0.9-0.5 and to 0.3 % at 0.3 for
 lags to 0.73 ms at 5 mm/s (v tau to 3.6 um); eight are not needed. The remainder of 1-2 % at 1100-1300 um
 (15-20 times the MC scatter of the crossing) is therefore not the directions, not the wavenumber grid and not the
-Krylov tolerance; left are the Bromwich integral (untested at long lags), the ordinates at these lags, and the MC.
+Krylov tolerance (nor the ordinates, checked earlier); left are the Bromwich integral (untested at long lags) and the MC.
 It is present already at level 0.9 (-0.6, -0.7 %), so it is in part a deficit of the rate and not only of the tail.
