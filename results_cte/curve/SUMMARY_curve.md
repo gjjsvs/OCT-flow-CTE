@@ -331,3 +331,21 @@ the largest differences in g are the same to 0.0002 at 900-1500 um. The wavenumb
 for this medium. Of the three quadratures of the gate signal, the directions were the error, the wavenumbers are
 converged, the Bromwich integral is untested at long lags. The remainder with four directions (1-2 % at 1100-1300 um)
 is therefore either the directions still (eight not run), the Bromwich integral, or the MC.
+
+### Eight directions (15 Dec 2026): four are converged; the remainder is not the direction quadrature
+
+Queue 11: same set with `--nalpha 8` (`curve_mid_mie5_mu5_N32_a8.md`; 10 h on 11 processes, twice the cost of four).
+Crossing lags, CTE / MC - 1 in %, four -> eight directions:
+
+| gate (um) | 0.5 | 0.3 | max abs diff of g |
+|---|---|---|---|
+| 900 | -0.49 -> -0.42 | not reached | 0.0018 -> 0.0018 |
+| 1100 | -1.16 -> -1.16 | -1.40 -> -1.08 | 0.0041 |
+| 1300 | -1.63 -> -1.63 | -2.18 -> -2.17 | 0.0066 |
+| 1500 | -0.61 -> -0.61 | -0.75 -> -0.75 | 0.0031 |
+
+Levels 0.9 and 0.7 are unchanged. Four directions are converged to 0.1 % at levels 0.9-0.5 and to 0.3 % at 0.3 for
+lags to 0.73 ms at 5 mm/s (v tau to 3.6 um); eight are not needed. The remainder of 1-2 % at 1100-1300 um
+(15-20 times the MC scatter of the crossing) is therefore not the directions, not the wavenumber grid and not the
+Krylov tolerance; left are the Bromwich integral (untested at long lags), the ordinates at these lags, and the MC.
+It is present already at level 0.9 (-0.6, -0.7 %), so it is in part a deficit of the rate and not only of the tail.
