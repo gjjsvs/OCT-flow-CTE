@@ -333,10 +333,9 @@ d_half (um) below the capillary at h = 25 / 75 / 150 / 250 um: none 1.2 / 1.9 / 
 
 Caveats of step 4:
 - Tissue optics. The retina-like values rest on one ex vivo study and its authors' own correction; the phase function
-  shape (Henyey-Greenstein) is assumed. The strong tissue (10/mm, g 0.9) is not sourced: a literature lookup on 14 Dec
-  could not open the full texts for cortex (Yaroslavsky et al. 2002 doi 10.1088/0031-9155/47/12/305, Srinivasan et
-  al. 2012 doi 10.1364/OE.20.002220, Jacques 2013 doi 10.1088/0031-9155/58/11/R37), so no cortex mu_s or g is verified
-  here. Plexus depths and pial vessel sizes are not verified either.
+  shape (Henyey-Greenstein) is assumed. The strong tissue (10/mm, g 0.9) was a placeholder; step 4b has the sourced
+  grey-matter value (7.0/mm, g 0.90 at 840 nm, one in vitro study) and the runs with it. Plexus depths in um and pial
+  vessel sizes are still not sourced.
 - Forward-only, paraxial, no coherence gate. Scattering beyond 30 deg is loss, backscattered and delayed paths are
   absent. That is reasonable for a few scattering events (retina); for cortex at several mean free paths the wide,
   delayed paths carry signal and need the gated Monte Carlo. Finding 18's "tissue below does not widen" is a property
@@ -346,6 +345,55 @@ Caveats of step 4:
 - Window 256 um: 10-16 % of the power reaches the outer band at 250 um with strong tissue above; the 512 um window
   gives the same P within the noise (capillary).
 - The static screens draw from CuPy's generator on the GPU, so runs are reproducible on the same library version only.
+
+### Step 4b: cortex-like tissue with sourced values (15 Dec 2026)
+
+Gijs supplied the papers the lookup of 14 Dec could not open (folder `literature/`, not in git). Read from the PDFs
+(text extracted with pdftotext; tables checked in reading order; the PRE paper in that folder was left unread, it
+belongs to the CTE thread):
+
+| source | sample, method | reported | as mus or mus' |
+|---|---|---|---|
+| Yaroslavsky et al. 2002, Phys Med Biol 47:2059, Table 1 | human grey matter, native, in vitro, cryosections 100-200 um; integrating sphere + collimated transmission, inverse MC with Henyey-Greenstein | mus 8.4/mm, g 0.90 at 670 nm; 5.7/mm, g 0.90 at 1064 nm (white matter 34.2/mm, g 0.88 at 850 nm) | about 7.0/mm at 840 nm (own power-law interpolation, exponent 0.84), g 0.90 |
+| Jacques 2013, Phys Med Biol 58:R37, Tables 1-2 | fits mus' = a (lambda/500 nm)^-b: cortex frontal / temporal lobe (Bevilacqua et al. 2000 as cited there), mean of 8 brain data sets | a 10.9/cm, b 0.334; a 11.6/cm, b 0.601; mean a 24.2/cm (SD 11.7), b 1.611 (SD 1.063) | mus' 0.92, 0.85, 1.05/mm at 840 nm (own evaluation); mus 8.5-10.5/mm if g = 0.90 |
+| Kobat et al. 2009, Opt Express 17:13354 | mouse cortex in vivo, decay of two-photon fluorescence with depth | attenuation length 131 um at 775 nm, 285 um at 1280 nm (authors: close to the scattering mean free path); they quote about 200 um at 830 nm in rat cortex (Kleinfeld and Denk, not read) | 7.6/mm at 775 nm, 3.5/mm at 1280 nm |
+| Wang et al. 2017, Biomed Opt Express 8:5617 | human visual cortex ex vivo, OCT 1300 nm, high NA, single-scattering model with confocal function | mus 6.99/mm mean of six cortical layers, 7.54/mm grey matter overall, 14.1-17.7/mm white matter | 7.0-7.5/mm at 1300 nm |
+| Srinivasan et al. 2012, Opt Express 20:2220 | rat cortex in vivo, OCM 1310 nm, NA 0.8, slope of the signal at the focus | 0.018-0.032 dB/um in layers IB-V, 0.063 dB/um in layer IA (example of their Fig. 8); authors: mu_t = a(g) mus | about 2-4/mm and 7/mm if the amplitude falls as exp(-mu d); that convention is NOT confirmed (equations garbled in the extracted text) |
+
+Geometry: Campbell et al. 2017 (Sci Rep 7:42201) place the plexuses by retinal layer, not in um (SVP inner 80 % of the
+ganglion cell complex; ICP outer 20 % of it to the inner half of the INL; DCP outer half of the INL plus OPL). Baran et
+al. 2017 (J Biophotonics 10:1421; mouse cortex, 1340 nm, about 7 um lateral resolution, depth of focus 0.12 mm):
+forward scattering still strong 90-150 um under large surface vessels, capillaries under them lost to about 150 um.
+Li and Tang 2022 (Neurophotonics 9:021906): review of mechanism and remedies, no numbers of use here. No paper gives
+pial vessel diameters; plane depths in um remain unsourced.
+
+Notes. Both OCT papers are high NA (Gijs): with confocal gating their attenuation lies close to mus, which is what the
+model needs as input. Only Yaroslavsky gives g (0.90, with the Henyey-Greenstein shape assumed in the inversion). At
+1300 nm: extrapolating Yaroslavsky's power law gives about 4.8/mm, in vivo values are 2-4/mm, no g beyond 1100 nm;
+a brain case at 1300 nm also needs blood optics there (not sourced).
+
+Runs (`run_tissue_cortex.sh`, about 20 min GPU): tissue Henyey-Greenstein g 0.90, mus 7.0/mm, 840 nm, otherwise as
+step 4; `cxb` = below only, `cxs` = 100 um above and below. `tissue_compare.py ... cortex` -> `tissue_compare_cortex.md/.png`
+(models doc Figure R.7), `tissue_geometry.py ... cortex` -> `tissue_geometry_cortex.png`. h = 0 check of the below-only
+runs: sim matches analytic within noise.
+
+P field (single runs), h = 25 / 75 / 150 / 250 um:
+
+| vessel, beam | none | grey matter below | grey matter above and below |
+|---|---|---|---|
+| capillary, centred | 0.452 / 0.233 / 0.098 / 0.050 | 0.421 / 0.207 / 0.116 / 0.099 | 0.377 / 0.214 / 0.142 / 0.129 |
+| arteriole, centred | 0.989 / 0.959 / 0.881 / 0.785 | 0.990 / 0.957 / 0.919 / 0.909 | 0.987 / 0.963 / 0.940 / 0.937 |
+| arteriole, edge | 0.507 / 0.302 / 0.161 / 0.101 | 0.475 / 0.291 / 0.203 / 0.192 | 0.457 / 0.324 / 0.255 / 0.260 |
+
+21. The placeholder (10/mm, g 0.9) was about 40 % high in mus and right in g. With 7/mm the picture is the same with a
+    lower plateau: capillary 0.10 (below) / 0.13 (above and below) from 150 um, against 0.13 / 0.16 with 10/mm and
+    0.05 without tissue at 250 um; arteriole 0.91-0.94.
+22. d_half below the capillary at 150 / 250 um: 2.2 / 2.0 um (below), 1.9 / 1.7 um (above and below); 3.2 / 5.2 without.
+23. Lateral (model R with Pi): layer above gives P 0.0006 (75 um) and 0.0012 (250 um) at 16 um from a capillary,
+    0.0009 and 0.0029 at 15 um outside the arteriole's edge; below only at most 0.0001.
+24. EHF / exact below the capillary at 250 um: 0.75 (below), 0.78 (above and below).
+25. Model R with Pi: abs(g) within 0.022 from 25 um in both arrangements (0.06 at 10 um with the layer above); P low by
+    0.008-0.019, up to 12 % at 250 um (against single field runs, seed spread 0.002-0.008).
 
 ## Reproduce
 
@@ -364,5 +412,8 @@ Caveats of step 4:
     sh results_retina/run_modelr_tissue.sh; sh results_retina/run_modelr_lateral.sh            (GPU, model R, about 8 min in all)
     sh results_retina/run_tissue_retina.sh            (GPU, retina-like tissue: 2 field runs and model R, about 12 min)
     sh results_retina/run_tissue_checks.sh            (GPU, convergence and seeds, about 20 min)
+    sh results_retina/run_tissue_cortex.sh            (GPU, grey-matter tissue 7/mm: 4 field runs and model R, about 20 min)
     python results_retina/tissue_compare.py results_retina/tissue_compare
+    python results_retina/tissue_compare.py results_retina/tissue_compare_cortex cortex
+    python results_retina/tissue_geometry.py results_retina/tissue_geometry_cortex cortex
     python results_retina/tissue_geometry.py results_retina/tissue_geometry    (geometry figure, from the runs' own arguments)

@@ -10,6 +10,10 @@ with Pi = the rule with the static screens' non-circular term (retina_model_r.py
 Lateral profiles (panels b, d; second table): model R with Pi at beam offsets every 2 um (run_modelr_lateral.sh).
 
     python results_retina/tissue_compare.py results_retina/tissue_compare
+    python results_retina/tissue_compare.py results_retina/tissue_compare_cortex cortex
+
+The second form (15 Dec 2026) takes the cortex-like runs of run_tissue_cortex.sh (g 0.90, mus 7.0/mm: native human grey
+matter after Yaroslavsky et al. 2002, interpolated to 840 nm) in place of the 10/mm placeholder.
 """
 import os, sys, json; sys.path.insert(0, os.getcwd())
 import numpy as np
@@ -18,8 +22,12 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 out = sys.argv[1]
+CORTEX = len(sys.argv) > 2 and sys.argv[2] == 'cortex'
 GEO = [('notis', 'no tissue', '#257de0'), ('below', 'below, 10/mm, g 0.9', '#f47230'), ('sand', 'above and below, 10/mm, g 0.9', '#00b894'),
        ('ret', 'above and below, 2.3/mm, g 0.97', '#6a4ce2')]
+if CORTEX:
+    GEO = [GEO[0], ('cxb', 'below, 7/mm, g 0.9', '#f47230'), ('cxs', 'above and below, 7/mm, g 0.9', '#00b894'), GEO[3]]
+STRONG = ('7/mm, g 0.90: grey matter after Yaroslavsky et al. 2002' if CORTEX else '10/mm, g 0.9: strongly scattering, a placeholder')
 VES = [('cap', 'capillary 6 um'), ('art30', 'arteriole 30 um')]
 
 
@@ -45,7 +53,7 @@ A0 = json.loads(str(load('cap', 'sand')[0]['args']))
 o = open(out + '.md', 'w', encoding='utf-8')
 o.write(f"# Static scattering tissue around a thin vessel ({A0['lam0'] * 1e3:.0f} nm)\n\nProduced by tissue_compare.py. Blood: "
         f"Gegenbauer kernel alpha {A0['alpha']:g}, mus {A0['mus']:g}/mm, mean cosine {A0['g']:g}. Tissue: Henyey-Greenstein, cut at "
-        f"{A0['tis_thc']:g} deg, with mus and mean cosine g as named per geometry (10/mm, g 0.9: strongly scattering, a placeholder; "
+        f"{A0['tis_thc']:g} deg, with mus and mean cosine g as named per geometry ({STRONG}; "
         f"2.3/mm, g 0.97: retina-like); 'below' = between "
         f"the vessel and the plane, 'above and below' = also a {A0['tis_ta']:g} um layer above the vessel. w0 = {A0['w0']:g} um, focus "
         'at the vessel. P = 1 - |g| on the plateau (mean over the two largest displacements); d_half = displacement at which '

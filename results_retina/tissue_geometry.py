@@ -5,6 +5,10 @@ optical properties are read from the field runs' own arguments (results_retina/f
 field_art30_gk170_sand.npz), the screen positions from retina_kernel.tissue_layout.
 
     python results_retina/tissue_geometry.py results_retina/tissue_geometry
+    python results_retina/tissue_geometry.py results_retina/tissue_geometry_cortex cortex
+
+The second form (15 Dec 2026) draws the cortex-like runs of run_tissue_cortex.sh (grey matter after Yaroslavsky et al.
+2002) in place of the 10/mm placeholder.
 """
 import os, sys, json; sys.path.insert(0, os.getcwd())
 import numpy as np
@@ -19,6 +23,11 @@ GEO = [('', 'no tissue', '', '#257de0'),
        ('_below', 'tissue below', 'vessel on top, as on cortex', '#f47230'),
        ('_sand', 'above and below, strong', 'vessel inside the tissue', '#00b894'),
        ('_ret', 'above and below, retina-like', 'as in the retina', '#6a4ce2')]
+CORTEX = len(sys.argv) > 2 and sys.argv[2] == 'cortex'
+if CORTEX:
+    GEO[1] = ('_cxb', 'tissue below, cortex-like', 'vessel on top, as on cortex', GEO[1][3])
+    GEO[2] = ('_cxs', 'above and below, cortex-like', 'vessel inside the cortex', GEO[2][3])
+ST = GEO[2][0]
 BLOOD, INK, MUTE = '#c0392b', '0.15', '0.45'
 
 
@@ -31,7 +40,7 @@ def args(tag, v='cap'):
     return A
 
 
-A0 = args('_sand'); a_cap, a_art = A0['a'], args('_sand', 'art30')['a']
+A0 = args(ST); a_cap, a_art = A0['a'], args(ST, 'art30')['a']
 H = np.array(A0['h']); hmax = H[-1]
 k = 2 * np.pi * A0['n'] / A0['lam0']; zR = k * A0['w0'] ** 2 / 2
 ztop, zbot, xmax = -(A0['tis_ta'] + 28), hmax + 16, 92.0
@@ -90,7 +99,7 @@ for i, (tag, title, sub, col) in enumerate(GEO):
         ax.spines[s].set_visible(False)
 
 # optical properties per layer
-S, R = args('_sand'), args('_ret')
+S, R = args(ST), args('_ret')
 
 
 def ev(x):
@@ -105,7 +114,7 @@ def tis(A, name, src):
 rows = [['blood (moving vessel)', f"{S['mus']:g}", f"{S['g']:g}", f"Gegenbauer, alpha {S['alpha']:g}", f"{100 * S['fin']:.1f} %",
          f'diameter {2 * a_cap:g} um or {2 * a_art:g} um', f"{ev(S['mus'] * 2e-3 * a_cap)} (capillary), {ev(S['mus'] * 2e-3 * a_art)} (arteriole)",
          'placeholder; alpha: Friebel 2006'],
-        tis(S, 'strong tissue (b, c)', 'placeholder, not sourced'),
+        tis(S, 'grey matter (b, c)', 'Yaroslavsky et al. 2002, in vitro') if CORTEX else tis(S, 'strong tissue (b, c)', 'placeholder, not sourced'),
         tis(R, 'retina-like tissue (d)', 'Hammer et al. 1995, ex vivo'),
         ['static plane', '', '', 'delta-correlated backscatter', '', f"at h = {', '.join(f'{h:g}' for h in H)} um", '', 'one depth per evaluation']]
 cols = ['layer', '$\\mu_s$ (1/mm)', 'g', 'phase function', f"within {S['thc']:g} deg", 'thickness along the beam', 'scattering events $\\mu_s t$ on the axis', 'source of the values']

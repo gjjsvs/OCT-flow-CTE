@@ -1,0 +1,12 @@
+GK(alpha=1.7, gGK=0.8421; g=0.9800), cut 30 deg: f_in 0.9804
+tissue GK(alpha=0.5, gGK=0.9000; g=0.9000), cut 30 deg: f_in 0.8449; above 8 screens (tau 0.591), below 21 screens (tau 1.479 to h = 250 um)
+model R like field_cap_gk170_cxs: screen gauss, kernel gauss, mus 80.0/mm, a 3 um
+layer above: beam radius at the vessel 8.00 um, offsets to +-25 um, 128 shift bins of 1 um
+h 0 done (26 offsets, 16 orders), 7 s
+h 10 done (26 offsets, 16 orders), 14 s
+h 25 done (26 offsets, 16 orders), 20 s
+h 50 done (26 offsets, 16 orders), 26 s
+h 75 done (26 offsets, 16 orders), 33 s
+h 150 done (26 offsets, 16 orders), 39 s
+h 250 done (26 offsets, 16 orders), 45 s
+done 45 s
