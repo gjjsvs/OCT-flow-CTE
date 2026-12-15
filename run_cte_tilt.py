@@ -12,11 +12,27 @@ even part and the odd part / i in path length separately and applies the lateral
 Directions of k: --nalpha midpoints on a quarter turn and their mirror images pi - alpha. The two are equal in the exact
 problem; numerically they differ by about 1e-3 G0, because the first collision uses the Legendre series and the last
 one the exact phase function (test_cte_tilt.py, test 3). With both, 0 degrees is the perpendicular model exactly.
+Path-length resolution. The inversion smooths G(l) over S (50-200 um rms) and the gates are bins of 50-200 um. With a
+tilted beam G carries the Doppler phase exp(-2 i K0 sin(theta) v(z) tau) of the depth, which varies across such a gate:
+smoothing the complex G would decorrelate it as a gate of that size would (the intra-gate gradient term of
+Uribe-Patarroyo and Bouma, PRE 94, 022604, 2016, for a gate far larger than a real one). The report therefore
+demodulates: per gate and lag the Gaussian window on the Bromwich line is centred on the local carrier w0 instead of
+0, and the bin average is taken of G exp(-i w0 (l - 2 Z_g)). The carrier is the measured one: w0 = -tau d wbar / dl,
+wbar(Z_g) the Doppler frequency of the gate (least-squares slope of -arg g against the lag where |g| > 0.8) from a
+first pass with plain smoothing (a symmetric kernel keeps the phase at its centre), iterated twice. It
+is not the single-scattering value -K0 sin(theta) cos(theta) v' tau: the phase of multiply scattered light changes
+more slowly with path length, and demodulating it with the single-scattering carrier would add a gradient instead
+of removing one. This removes the linear phase across the gate
+(--nodemod: plain smoothing). The Bromwich line is solved to 1 / 0.8 of the window's range for it (SEXT). The
+result is g for a gate thin compared with the scale of v'; the term of a real gate (4 um, and the beam width times
+sin(theta)) is not included.
 CPU; run the parts as separate processes with MKL_NUM_THREADS=1."""
 import os, sys, glob, math, time, argparse
 import numpy as np
 from run_cte_curve import TAUS, SETS
 from run_cte_beam import DCH, VMAX
+
+SEXT = 0.8                                                           # the Bromwich line is solved to 1 / SEXT of the window's range (carrier demodulation)
 
 
 def vprof(z, prof):
@@ -39,14 +55,14 @@ if __name__ == '__main__':
     ap.add_argument('--batch', type=int, default=3); ap.add_argument('--part', default='0/1')
     ap.add_argument('--w', type=float, default=31.5); ap.add_argument('--floor', type=float, default=1e-4)
     ap.add_argument('--out', default='results_cte'); ap.add_argument('--npts', type=int, default=0); ap.add_argument('--tag', default='')
-    ap.add_argument('--kmax', type=float, default=0.0); ap.add_argument('--pf', default='gk:0.49'); ap.add_argument('--mus', type=float, default=35.0)
+    ap.add_argument('--kmax', type=float, default=0.0); ap.add_argument('--nodemod', action='store_true'); ap.add_argument('--pf', default='gk:0.49'); ap.add_argument('--mus', type=float, default=35.0)
     a = ap.parse_args(); os.makedirs(f'{a.out}/tilt', exist_ok=True)
     st = dict(SETS[a.set]); T, S, D = st['T'], st['S'], st['slab']
     taumax = a.taumax or st['taumax']; nmax = a.nmax or st['nmax']
     from cte_slab import pgrid, K0
     from run_cte_beam import kgrid, Mk, vprime
     MUS = a.mus * 1e-3; MTAG = '' if (a.pf, a.mus) == ('gk:0.49', 35.0) else f"_{a.pf.replace(':', '')}_mu{a.mus:g}"
-    p, win = pgrid(T, S); KK = kgrid(a.kmax or st['kmax']); taus = TAUS[TAUS <= taumax]
+    p, _ = pgrid(T, SEXT * S); win = np.exp(-0.5 * (p.imag * S) ** 2); KK = kgrid(a.kmax or st['kmax']); taus = TAUS[TAUS <= taumax]
     name = f'{a.set}{MTAG}_N{a.N}' + (f'_{a.tag}' if a.tag else ''); base = f'{a.out}/tilt/t_{name}'
 
     if a.stage == 'solve':
@@ -118,22 +134,41 @@ if __name__ == '__main__':
         out = {'Z': ZZ, 'taus': taus}; LEV = (0.9, 0.7, 0.5)
         for cs in cases:
             th = math.radians(float(cs.rsplit('_', 1)[1])); G = X[cs + '/G']
-            G0 = path(X[cs + '/G0']); A = path(0.5 * (G[..., :nt] + G[..., nt:])); Bq = path(-0.5j * (G[..., :nt] - G[..., nt:]))   # (L, nk, na[, nt])
+            G0 = path(X[cs + '/G0']); Ah = 0.5 * (G[..., :nt] + G[..., nt:]); Bh = -0.5j * (G[..., :nt] - G[..., nt:]); A = path(Ah)   # even part, odd part / i: transforms of real functions
             jm = nt // 2; G0m = G0.mean(2); Dm = (G0 - A[..., jm]).mean(2)
             big = (np.abs(G0m) > a.floor * np.abs(G0m[:, :1])) | (np.abs(Dm) > a.floor * np.abs(Dm[:, :1]))
             low = ~big; low2 = low & np.c_[low[:, 1:], np.ones(len(l), bool)]
             first = np.where(low2.any(1), np.argmax(low2, axis=1), nk); mask = (np.arange(nk)[None, :] < first[:, None]).astype(float)
-            binned = lambda F: np.stack([(F * mask.reshape(mask.shape + (1,) * (F.ndim - 2)))[b].mean(0) for b in bins])   # (ng, nk, na[, nt])
             wal = a.w * np.sqrt(np.cos(al) ** 2 / math.cos(th) ** 2 + np.sin(al) ** 2)
+            lat = lambda Fb: sum((a.w / wal[i]) ** 2 * lateral_weight(KKa, Fb[:, i], wal[i])[0] for i in range(na)) / na      # Fb (nk, na, ..): lateral weight of the tilted beam
+            Kp = len(p); om = p.imag; omf = 2 * math.pi * np.fft.fftfreq(NF, T / NF)       # two-sided frequencies of the FFT
+            Gb0 = np.array([lat((np.broadcast_to(G0[b], (int(b.sum()), nk, na)) * mask[b][:, :, None]).mean(0)).real for b in bins])
 
-            def lat(F):                                                       # lateral weight of the tilted beam, mean over the directions
-                Fb = binned(F); return sum((a.w / wal[i]) ** 2 * lateral_weight(KKa, np.moveaxis(Fb[:, :, i], 1, 0), wal[i])[0] for i in range(na)) / na
-            Gb0 = lat(G0); g = (lat(A) + 1j * lat(Bq)) / Gb0[:, None]
+            def gates(W0):
+                """g per gate with the window centred on the carriers W0 (ng, nt), rad / um."""
+                out_ = np.zeros((len(ZZ), nt), complex)
+                for ig, zc in enumerate(ZZ):
+                    w0 = W0[ig]; Y = np.zeros((NF, nk, na, nt), complex)
+                    wp = np.exp(-0.5 * ((om[:, None] - w0[None, :]) * S) ** 2); wn = np.exp(-0.5 * ((-om[:, None] - w0[None, :]) * S) ** 2)
+                    Y[:Kp] = (Ah + 1j * Bh) * wp[:, None, None, :]
+                    Y[NF - Kp + 1:] = ((Ah.conj() + 1j * Bh.conj()) * wn[:, None, None, :])[:0:-1]
+                    F = (NF / T * np.fft.ifft(Y, axis=0))[KEEP][bins[ig]] * np.exp(12.0 / T * l[bins[ig]])[:, None, None, None]
+                    F = F * np.exp(-1j * w0[None, :] * (l[bins[ig]] - 2 * zc)[:, None])[:, None, None, :]
+                    out_[ig] = lat((F * mask[bins[ig]][:, :, None, None]).mean(0)) / Gb0[ig]
+                return out_
+            g = gp = gates(np.zeros((len(ZZ), nt))); W0 = np.zeros((len(ZZ), nt))
+            if not a.nodemod:
+                for _ in range(2):
+                    ph = np.unwrap(np.angle(g), axis=1); okp = abs(g) > 0.8
+                    wbar = -np.where(okp, ph * taus, 0.0).sum(1) / np.maximum(np.where(okp, taus ** 2, 0.0).sum(1), 1e-300)     # Doppler frequency per gate (rad/s)
+                    W0 = -np.gradient(wbar, 2 * ZZ)[:, None] * taus[None, :]; g = gates(W0)
+            out[cs + '/g_plain'] = gp; out[cs + '/carrier'] = W0; out[cs + '/shift'] = float(abs(W0).max() / (om[-1] * (1 - SEXT)))
             out[cs + '/g'] = g; out[cs + '/G0'] = Gb0; out[cs + '/res'] = X[cs + '/res'].max(); out[cs + '/nvec'] = X[cs + '/nvec'].max()
 
         Ltx = [f'# Tilted beam: whole curves g(tau) per gate from the correlation transfer (run_cte_tilt.py, set {a.set}, {a.pf}, mu_s {a.mus:g} /mm, N = {a.N})', '',
                f'Slab {D:g} um (matched), w = {a.w:g} um, {nk} wavenumbers to {KKa[-1]:.3f} /um, {nt} lags to {taus[-1]:.2e} s (both signs), {na} directions of k on a half turn, '
                f'Krylov spaces to {int(d0["nmax"])} vectors (tol {float(d0["tol"]):g}).', '',
+               'Largest carrier relative to the extra range of the Bromwich line (should stay below 1): ' + '; '.join(f'{cs}: {out[cs + "/shift"]:.2f}' for cs in cases), '',
                'Largest residual / largest Krylov space per case: ' + '; '.join(f'{cs}: {float(out[cs + "/res"]):.1e} / {int(out[cs + "/nvec"])}' for cs in cases), '']
         # 0 degrees against the perpendicular model's own report
         for cs in (c for c in cases if c.endswith('_0')):
@@ -167,7 +202,7 @@ if __name__ == '__main__':
                     else: line += '- | - |'
                     Ltx.append(line)
             Ltx.append('')
-        fo = f'{a.out}/tilt/tilt_{name}'
+        fo = f'{a.out}/tilt/tilt_{name}' + ('_nodemod' if a.nodemod else '')
         np.savez(fo + '.npz', **out); open(fo + '.md', 'w', encoding='utf-8', newline='\n').write('\n'.join(Ltx) + '\n'); print('\n'.join(Ltx))
         import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
         gi = [int(round(x)) for x in np.linspace(0, len(ZZ) - 1, min(4, len(ZZ)))]; col = ['#222222', '#2a78d6', '#e07b1a', '#b3261e', '#5b8c3a']

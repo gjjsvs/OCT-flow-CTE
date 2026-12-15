@@ -7,6 +7,9 @@
    and the exit-leg phase at finite lags
 3. symmetries in the direction of k with scattering (blood): alpha, -alpha, pi - alpha, pi + alpha
 4. residual against the number of Krylov vectors at 20 degrees, lags to 0.24 ms
+5. the report's path-length inversion with carrier demodulation on a synthetic signal G(l, tau) = a(l) exp(i W(l) tau)
+   g_int(tau), W the single-scattering Doppler frequency at 20 degrees (independent of k and its direction): the
+   demodulated |g| should return g_int, the plain smoothing the gradient term of the 200 um gate; 0 degrees: no change
 
     python test_cte_tilt.py [--tests 1 2 3 4]"""
 import argparse, math, time
@@ -17,7 +20,7 @@ from cte_beam import BeamCTE
 from cte_curve import CurveCTE
 from cte_tilt import TiltCTE
 from run_cte_beam import Mk, MUS, vprime
-from run_cte_tilt import vprof
+from run_cte_tilt import vprof, SEXT
 
 ap = argparse.ArgumentParser(); ap.add_argument('--tests', nargs='*', type=int, default=[1, 2, 3, 4]); a = ap.parse_args()
 TAUS = 2e-6 * (1e4 ** (np.arange(26) / 25))
@@ -95,3 +98,31 @@ if 4 in a.tests:
         print(f'4. 20 deg, k = {kq:g}: vectors: residual, |G - G(36)| / G0: ' + '; '.join(f'{nm}: {r:.1e}, {abs(G - ref).max() / abs(o["G0"]).max():.1e} ({t:.0f} s)' for nm, r, G, t in line[:-1]), flush=True)
         print(f'      p = 1e-3: |g| at 0.055, 0.12, 0.24 ms: ' + ' '.join(f'{abs(g[i]):.4f}' for i in (np.argmin(abs(tm - 5.5e-5)), np.argmin(abs(tm - 1.2e-4)), nt - 1))
               + '; phase (rad): ' + ' '.join(f'{np.angle(g[i]):+.3f}' for i in (np.argmin(abs(tm - 5.5e-5)), np.argmin(abs(tm - 1.2e-4)), nt - 1)), flush=True)
+
+if 5 in a.tests:
+    import os, sys, subprocess, tempfile
+    from run_cte_curve import SETS, TAUS as TQ
+    from run_cte_beam import kgrid
+    st = SETS['mid']; T, S_ = st['T'], st['S']; p5, _ = pgrid(T, SEXT * S_); KK = kgrid(st['kmax']); tq = TQ[TQ <= 2.5e-4]; nt = len(tq); AL = np.array([0.4, 1.2, math.pi - 0.4, math.pi - 1.2])
+    ll = np.arange(0.0, 60000.0, 0.5); amp = (ll / 300.0) ** 2 / (1 + (ll / 300.0) ** 2) * np.exp(-ll / 1500.0); gint = np.exp(-(tq / 3e-4) ** 2)
+    row = {}
+    for thd in (0.0, 20.0):
+        th = math.radians(thd); W = -2 * K0 * math.sin(th) * vprof(np.minimum(0.5 * ll * math.cos(th), 2000.0), 'pois')
+        Gh = np.empty((len(p5), 2 * nt), complex)
+        for it, tau in enumerate(np.r_[tq, -tq]):
+            Gh[:, it] = np.trapezoid(amp[None, :] * np.exp(1j * W[None, :] * tau - p5[:, None] * ll[None, :]), ll, axis=1) * gint[it % nt]
+        G0h = np.trapezoid(amp[None, :] * np.exp(-p5[:, None] * ll[None, :]), ll, axis=1)
+        row[f'pois_{thd:g}/G'] = np.broadcast_to(Gh[:, None, None, :], (len(p5), len(KK), 4, 2 * nt)).copy()
+        row[f'pois_{thd:g}/G0'] = np.broadcast_to(G0h[:, None, None], (len(p5), len(KK), 4)).copy()
+        row[f'pois_{thd:g}/res'] = np.zeros((len(p5), len(KK))); row[f'pois_{thd:g}/nvec'] = np.zeros((len(p5), len(KK)))
+    tmp = tempfile.mkdtemp(); os.makedirs(tmp + '/tilt')
+    np.savez(tmp + '/tilt/t_mid_N32_syn.npz', ip=np.arange(len(p5)), T=T, KK=KK, taus=tq, alphas=AL, N=32, dz=10.0, nalpha=2, nmax=0, tol=0.0, **row)
+    for extra in ([], ['--nodemod']):
+        r = subprocess.run([sys.executable, 'run_cte_tilt.py', '--stage', 'report', '--set', 'mid', '--N', '32', '--out', tmp, '--tag', 'syn'] + extra, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr[-2000:]
+    d1 = np.load(tmp + '/tilt/tilt_mid_N32_syn.npz'); d2 = np.load(tmp + '/tilt/tilt_mid_N32_syn_nodemod.npz'); Z = d1['Z']; sel = Z <= 1900
+    print(f'5. synthetic signal, gates {Z[sel][0]:.0f}-{Z[sel][-1]:.0f} um; 0 deg: |g / g_int - 1| demodulated {abs(d1["pois_0/g"][sel] / gint - 1).max():.1e}, plain {abs(d2["pois_0/g"][sel] / gint - 1).max():.1e}')
+    th = math.radians(20.0); wt = -2 * K0 * math.sin(th) * vprof(Z * math.cos(th), 'pois')
+    for nm, d in (('demodulated', d1), ('plain', d2)):
+        g = d['pois_20/g'][sel]; ph = np.unwrap(np.angle(g), axis=1)
+        print(f'   20 deg, {nm}: |g| / g_int at the last lag per gate: ' + ' '.join(f'{x:.3f}' for x in abs(g[:, -1]) / gint[-1]) + '; phase error at the last lag (rad): ' + ' '.join(f'{x:+.3f}' for x in ph[:, -1] - wt[sel] * tq[-1]))
