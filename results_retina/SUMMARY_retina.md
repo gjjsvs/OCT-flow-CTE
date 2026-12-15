@@ -349,16 +349,17 @@ Caveats of step 4:
 ### Step 4b: cortex-like tissue with sourced values (15 Dec 2026)
 
 Gijs supplied the papers the lookup of 14 Dec could not open (folder `literature/`, not in git). Read from the PDFs
-(text extracted with pdftotext; tables checked in reading order; the PRE paper in that folder was left unread, it
+(text extracted with pdftotext; Yaroslavsky's Table 1 and Srinivasan's Eqs. 1-10 and Figs. 8 and 10 checked afterwards
+on pages rendered with pdftoppm; the PRE paper in that folder was left unread, it
 belongs to the CTE thread):
 
 | source | sample, method | reported | as mus or mus' |
 |---|---|---|---|
-| Yaroslavsky et al. 2002, Phys Med Biol 47:2059, Table 1 | human grey matter, native, in vitro, cryosections 100-200 um; integrating sphere + collimated transmission, inverse MC with Henyey-Greenstein | mus 8.4/mm, g 0.90 at 670 nm; 5.7/mm, g 0.90 at 1064 nm (white matter 34.2/mm, g 0.88 at 850 nm) | about 7.0/mm at 840 nm (own power-law interpolation, exponent 0.84), g 0.90 |
+| Yaroslavsky et al. 2002, Phys Med Biol 47:2059, Table 1 | human grey matter, native, in vitro, cryosections 100-200 um; integrating sphere + collimated transmission, inverse MC with Henyey-Greenstein | mus 8.4/mm, g 0.90 at 670 nm; 5.7/mm, g 0.90 at 1064 nm (white matter 34.2/mm, g 0.88 at 850 nm) | about 7.0/mm at 840 nm (own power-law interpolation between 670 and 1064 nm, exponent 0.84), g 0.90; the text quotes mu_t 7.68/mm at 800 nm, which puts 840 nm at about 7.3/mm, 4 % above the value used |
 | Jacques 2013, Phys Med Biol 58:R37, Tables 1-2 | fits mus' = a (lambda/500 nm)^-b: cortex frontal / temporal lobe (Bevilacqua et al. 2000 as cited there), mean of 8 brain data sets | a 10.9/cm, b 0.334; a 11.6/cm, b 0.601; mean a 24.2/cm (SD 11.7), b 1.611 (SD 1.063) | mus' 0.92, 0.85, 1.05/mm at 840 nm (own evaluation); mus 8.5-10.5/mm if g = 0.90 |
 | Kobat et al. 2009, Opt Express 17:13354 | mouse cortex in vivo, decay of two-photon fluorescence with depth | attenuation length 131 um at 775 nm, 285 um at 1280 nm (authors: close to the scattering mean free path); they quote about 200 um at 830 nm in rat cortex (Kleinfeld and Denk, not read) | 7.6/mm at 775 nm, 3.5/mm at 1280 nm |
 | Wang et al. 2017, Biomed Opt Express 8:5617 | human visual cortex ex vivo, OCT 1300 nm, high NA, single-scattering model with confocal function | mus 6.99/mm mean of six cortical layers, 7.54/mm grey matter overall, 14.1-17.7/mm white matter | 7.0-7.5/mm at 1300 nm |
-| Srinivasan et al. 2012, Opt Express 20:2220 | rat cortex in vivo, OCM 1310 nm, NA 0.8, slope of the signal at the focus | 0.018-0.032 dB/um in layers IB-V, 0.063 dB/um in layer IA (example of their Fig. 8); authors: mu_t = a(g) mus | about 2-4/mm and 7/mm if the amplitude falls as exp(-mu d); that convention is NOT confirmed (equations garbled in the extracted text) |
+| Srinivasan et al. 2012, Opt Express 20:2220 | rat cortex in vivo, OCM 1310 nm, NA 0.8, slope of the signal at the focus | means of 17 rats (Fig. 10a, read from the bars): 0.045 dB/um layer I, 0.019 II/III, 0.0245 IV, 0.018 V; example of Fig. 8: 0.063 (IA), 0.032 (IB), 0.019, 0.026, 0.018; authors: mu_t = a(g) mus | 2.0-2.8/mm per unit depth in layers II-V, 5.1/mm in layer I (means). Convention, checked on the rendered pages: the plots are 20 log10 of the amplitude against the translation Z of the focusing assembly; amplitude ~ exp(-int mu_t f n_brain dz') (Eqs. 7-9), focus depth = Z n_brain / n_water (n_water 1.324, f 1.02, n_brain about 1.35, Fig. 10b). The authors' own mu_t is per unit group path, 1/(f n_brain) of the decay per depth: 1.5-2.0/mm and 3.7/mm |
 
 Geometry: Campbell et al. 2017 (Sci Rep 7:42201) place the plexuses by retinal layer, not in um (SVP inner 80 % of the
 ganglion cell complex; ICP outer 20 % of it to the inner half of the INL; DCP outer half of the INL plus OPL). Baran et
@@ -369,7 +370,7 @@ pial vessel diameters; plane depths in um remain unsourced.
 
 Notes. Both OCT papers are high NA (Gijs): with confocal gating their attenuation lies close to mus, which is what the
 model needs as input. Only Yaroslavsky gives g (0.90, with the Henyey-Greenstein shape assumed in the inversion). At
-1300 nm: extrapolating Yaroslavsky's power law gives about 4.8/mm, in vivo values are 2-4/mm, no g beyond 1100 nm;
+1300 nm: extrapolating Yaroslavsky's power law gives about 4.8/mm, in vivo values are 2-3.5/mm (Srinivasan 2.0-2.8, Kobat 3.5), no g beyond 1100 nm;
 a brain case at 1300 nm also needs blood optics there (not sourced).
 
 Runs (`run_tissue_cortex.sh`, about 20 min GPU): tissue Henyey-Greenstein g 0.90, mus 7.0/mm, 840 nm, otherwise as
