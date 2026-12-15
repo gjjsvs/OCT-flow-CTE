@@ -230,7 +230,8 @@ Caveats of step 3:
 ## Step 4: static scattering tissue around the vessel (14 Dec 2026)
 
 Gijs asked to include static scattering layers in model R, either sandwiching the vascular layer (retina) or under it
-(brain). Models doc, retina tab: "Static scattering tissue around the vessel" and Figure R.5.
+(brain). Models doc, retina tab: "Static scattering tissue around the vessel" and Figures R.5 (the geometries, to scale, with the
+optical properties per layer: `tissue_geometry.py` -> `tissue_geometry.png`, 15 Dec 2026) and R.6 (results).
 
 Geometry and model:
 - Tissue below: static, forward-scattering tissue fills the space between the vessel and each plane (a vessel on top of
@@ -364,3 +365,4 @@ Caveats of step 4:
     sh results_retina/run_tissue_retina.sh            (GPU, retina-like tissue: 2 field runs and model R, about 12 min)
     sh results_retina/run_tissue_checks.sh            (GPU, convergence and seeds, about 20 min)
     python results_retina/tissue_compare.py results_retina/tissue_compare
+    python results_retina/tissue_geometry.py results_retina/tissue_geometry    (geometry figure, from the runs' own arguments)
