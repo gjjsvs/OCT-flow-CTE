@@ -46,6 +46,7 @@ p.add_argument('--cap-deg', type=float, default=0.0, help='cap the junction phas
 p.add_argument('--zgmax', type=float, default=2000.0, help='deepest gate depth tallied (um); paths up to ~2*zgmax')
 p.add_argument('--out', default='results_mcG')
 p.add_argument('--seed', type=int, default=1)
+p.add_argument('--tilt', type=float, default=0.0, help='tilt of the beam from the channel normal, along the flow, inside the medium (deg); tag _tilt<t>; with --check: the single-scattering check at this tilt')
 p.add_argument('--wide', nargs='+', type=float, default=[30.0, 60.0, 90.0], help='angle thresholds (deg) of the Hwide tally (signal by number of events above each); counting only, the walks do not change')
 p.add_argument('--check', action='store_true')
 p.add_argument('--pconst', action='store_true')
@@ -68,13 +69,19 @@ def check():
     from invert_global import vtrue
     from mc_gated import pdf_table
     Zp = np.array([200., 600., 1000., 1400., 1800.]); mus = 0.05
-    M = MCG(mus, Zp, PF_MIE, dlam=a.dlam, xp=xp)
+    M = MCG(mus, Zp, PF_MIE, dlam=a.dlam, xp=xp, tilt=a.tilt)
     t0 = time.time(); o = M.run(TAUS, 400000, 8192, verbose=False)
     V = M.w0 ** 2 / 4 + (1 / (M.k * M.w0)) ** 2 * (Zp - M.zf) ** 2
     pb = pdf_table(PF_MIE, M.k)[1][-1]
     G0a = mus * 1e-3 * pb * M.etendue * np.exp(-2 * mus * 1e-3 * Zp) * M.sig_gate * math.sqrt(2 * math.pi) / (4 * math.pi * V)
     say(f'CHECK single scattering ({time.time() - t0:.0f} s): G(Z,0) MC/analytic ' +
         ' '.join(f'{x:.3f}' for x in o['P0'] / G0a) + '  (+-' + ' '.join(f'{x:.3f}' for x in o['sigG'][:, 0].real / o['P0']) + ')')
+    if a.tilt:                                              # Doppler shift of the single-scattered light: arg g = -2 k sin(tilt) v(Z cos(tilt)) tau
+        th = math.radians(a.tilt); jt = 8; g = o['G'] / o['G'][:, :1]
+        wd = -np.angle(g[:, jt]) / TAUS[jt]; ws = 2 * M.k * math.sin(th) * np.array([float(vtrue(z * math.cos(th))) for z in Zp])
+        say(f'CHECK tilt {a.tilt:g} deg: Doppler frequency -arg g / tau at {TAUS[jt]:.1e} s, MC / 2 k sin(tilt) v(Z cos(tilt)): ' + ' '.join(f'{x:.4f}' for x in wd / ws)
+            + '; |g| there: ' + ' '.join(f'{x:.4f}' for x in abs(g[:, jt])))
+        return
     E = EHFfast(1e-9, 0.9, 10.0, 200)
     dev = []
     for i, z in enumerate(Zp):
@@ -94,9 +101,9 @@ for name in a.media:
     else:
         pf = PF_MIE; mus = float(name[2:]); dz = 10.0
     Zp = np.arange(dz, a.zgmax + 1e-6, dz)
-    tag = name + (f'_d{a.ps_d:g}' if name != 'blood' and a.ps_d != 4.0 else '') + ('_static' if a.bottom == 'static' else '') + ('_pconst' if a.pconst else '')         + (f'_D{a.dch:g}' if a.dch != 2000.0 else '') + (f'_v{a.vmax / 1000:g}' if a.vmax != 5000.0 else '')         + (f'_skew{a.skew:g}' if a.skew != 0.0 else '')         + (f'_{a.profile}' if a.profile != 'poly' else '')         + (f'_musb{a.mus_bottom:g}' if a.mus_bottom is not None else '')         + (f'_zg{a.zgmax:g}' if a.zgmax != 2000.0 else '') + (f'_cap{a.cap_deg:g}' if a.cap_deg > 0 else '')
+    tag = name + (f'_d{a.ps_d:g}' if name != 'blood' and a.ps_d != 4.0 else '') + ('_static' if a.bottom == 'static' else '') + ('_pconst' if a.pconst else '')         + (f'_D{a.dch:g}' if a.dch != 2000.0 else '') + (f'_v{a.vmax / 1000:g}' if a.vmax != 5000.0 else '')         + (f'_skew{a.skew:g}' if a.skew != 0.0 else '')         + (f'_{a.profile}' if a.profile != 'poly' else '')         + (f'_musb{a.mus_bottom:g}' if a.mus_bottom is not None else '')         + (f'_zg{a.zgmax:g}' if a.zgmax != 2000.0 else '') + (f'_cap{a.cap_deg:g}' if a.cap_deg > 0 else '') + (f'_tilt{a.tilt:g}' if a.tilt else '')
     M = MCG(mus, Zp, pf, Dch=a.dch, vmax=a.vmax, skew=a.skew, bottom=a.bottom, dlam=a.dlam, xp=xp, wide=tuple(a.wide),
-            profile=a.profile, mus_bottom=a.mus_bottom)
+            profile=a.profile, mus_bottom=a.mus_bottom, tilt=a.tilt)
     if a.pconst:
         pb = float(M.p_of(xp.asarray([-1.0]))[0]); M.p_of = lambda ct: xp.full_like(ct, pb)
     say(f'{tag}: {pf.name if hasattr(pf, "name") else pf}, mus {mus}/mm, bottom {a.bottom}'

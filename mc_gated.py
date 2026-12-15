@@ -40,6 +40,11 @@ Bottom of the channel (z > Dch): 'matched'  index-matched, non-scattering: photo
 Flow profile in the channel: profile 'poly' (1 - u^2)(1 - skew u), u = 2z/Dch - 1, or the out-of-family test profiles of
 kernel_closure.xprofile ('skewexp', 'blunt3'), all scaled to maximum vmax.
 Paths are stopped when their geometric length exceeds 2 (Zmax + 6 sigma_gate): they can no longer reach any gate.
+Tilted beam (tilt, degrees, inside the medium; 15 Dec 2026, asked by Gijs; track estimator only): the mode's axis is
+(sin tilt, 0, cos tilt), tilted along the flow, entering at the origin; the medium, the flow and the junction slabs keep
+the frame of the channel. The path length is counted from the plane through the origin perpendicular to the axis (the
+top is index-matched), so that Z_g is the distance along the beam and the gate is a disc perpendicular to it; the
+lateral bins are centred on the axis at every depth (x - z tan(tilt)). tilt = 0 leaves the code path unchanged.
 
 Diagnostic tallies (weighted by the NEE contribution, per coarse Z_g bin of 20 um):
   zmax  deepest vertex of the path            -> depth-misassignment kernel P(z_max | Z_g)
@@ -75,12 +80,13 @@ class MCG:
 
     def __init__(self, mus, Zp, pf, Dch=2000.0, vmax=5e3, w0=30.0, zf=1000.0, bottom='matched', dlam=0.100,
                  lam0=LAM0, nidx=NIDX, xp=np, hfine=0.5, coarse=20.0, ngroups=8, wide=(30.0, 60.0, 90.0), nwmax=24,
-                 skew=0.0, profile='poly', mus_bottom=None):
+                 skew=0.0, profile='poly', mus_bottom=None, tilt=0.0):
         assert bottom in ('matched', 'static')
         assert profile in ('poly', 'skewexp', 'blunt3')
         assert profile == 'poly' or skew == 0.0
         assert mus_bottom is None or bottom == 'static'
         self.xp = xp
+        self.tilt = math.radians(tilt); self.tt = math.tan(self.tilt)
         self.skew = skew                                   # profile (1 - u^2)(1 - skew u), max vmax (invert_global.vprof)
         self.profile = profile
         uu = np.linspace(-1, 1, 200001)
@@ -162,6 +168,18 @@ class MCG:
         s = xp.concatenate([st, sz[None]], axis=0)
         r = xp.concatenate([X - st * (self.zf / sz), xp.zeros((1, B))], axis=0)
         return r, s
+
+    def _launch_tilt(self, rs, B):
+        """_launch for the tilted beam: rays of the mode on the plane through the origin perpendicular to the axis,
+        rotated about y (axis -> (sin tilt, 0, cos tilt)) and traced to the surface z = 0. Returns r, s and the signed
+        path length from that plane to the surface."""
+        xp = self.xp; c, sn = math.cos(self.tilt), math.sin(self.tilt)
+        r, s = self._launch(rs, B)
+        rot = lambda q: xp.stack([q[0] * c + q[2] * sn, q[1], -q[0] * sn + q[2] * c])
+        r = rot(r); s = rot(s)
+        t = -r[2] / s[2]
+        r = r + s * t; r[2] = 0.0
+        return r, s, t
 
     def _mode_at(self, rs, R):
         """Detection mode at points R (3, N): areal density I (1/um^2) and a downward mode direction t drawn from
@@ -358,6 +376,7 @@ class MCG:
            count/mpair. Each path is counted once (unique deepest vertex). Biases: lateral binning (as in the plane
            model) and the junction-plane spacing dzj (quadrature in depth)."""
         xp, k = self.xp, self.k
+        assert self.tilt == 0.0 or estimator == 'track', 'tilted beam: track estimator only'
         self.E = xp.asarray(np.concatenate([[-np.inf], np.array([])]))   # placeholder, replaced below
         from mc_core import sinh_edges
         edges = sinh_edges(bin_a, bin_dt, xmax)
@@ -481,8 +500,11 @@ def _walks_track(self, rs, B, NJ, dzj, u0, hp=2.5, kill_lat=150.0):
     A steep track crossing a slab gives total length dzj/|s_z| per slab, as before; a grazing track spreads its length
     over many lateral bins instead of concentrating 1/|s_z| (unbounded) in one, which removes the spikes."""
     xp, k = self.xp, self.k
-    R, s = self._launch(rs, B)
-    L = xp.zeros(B); Om = xp.zeros(B); nev = xp.zeros(B); zr = xp.zeros(B)
+    if self.tilt:
+        R, s, L = self._launch_tilt(rs, B)
+    else:
+        R, s = self._launch(rs, B); L = xp.zeros(B)
+    Om = xp.zeros(B); nev = xp.zeros(B); zr = xp.zeros(B)
     NW = xp.zeros((len(self.cw), B))
     out = dict(key=[], d=[], L=[], Om=[], nev=[], NW=[], ell=[], z=[])
     nb1 = self.nb1
@@ -505,6 +527,7 @@ def _walks_track(self, rs, B, NJ, dzj, u0, hp=2.5, kill_lat=150.0):
             tm = ta[pi] + (ii + 0.5) * dl
             zm = z0[pi] + s[2, pi] * tm
             xm = R[0, pi] + s[0, pi] * tm; ym = R[1, pi] + s[1, pi] * tm
+            if self.tilt: xm = xm - zm * self.tt          # lateral bins centred on the tilted axis
             Lm = L[pi] + tm
             jj = xp.floor(zm / dzj - u0).astype(xp.int64)
             ok = (Lm <= (self.Lmax - zm)) & (jj >= 0) & (jj < NJ)
@@ -522,7 +545,7 @@ def _walks_track(self, rs, B, NJ, dzj, u0, hp=2.5, kill_lat=150.0):
         top = R[2] < 0
         bot = (R[2] > self.Dch) if self.bottom == 'matched' else xp.zeros(n, bool)
         far = (L > (self.Lmax - zr)) | (zr >= zlim - 1e-9)
-        rperp = xp.sqrt(R[0] ** 2 + R[1] ** 2)
+        rperp = xp.sqrt((R[0] - R[2] * self.tt) ** 2 + R[1] ** 2) if self.tilt else xp.sqrt(R[0] ** 2 + R[1] ** 2)
         side = (rperp - kill_lat) > (self.Lmax - L)
         alive = ~(top | bot | far | side)
         if not bool(alive.all()):
