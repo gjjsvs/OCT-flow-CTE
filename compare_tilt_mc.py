@@ -17,8 +17,11 @@ v(Z_g cos(theta)); lags at which |g| crosses 0.9 / 0.7 / 0.5 relative to the 0 d
 window against the coarse one; and, if the model's report exists (results_cte/tilt/tilt_<set>_N<N>.npz), model
 against MC: crossing lags, Doppler frequency, largest difference of |g|.
 
-    python compare_tilt_mc.py --set mid|shallow [--N 32] [--tag ..] [--fine 20 10] [--tref 2.4e-4]
-        -> results_cte/tilt/tilt_mc_<set>.md / .npz / .png
+    python compare_tilt_mc.py --set mid|shallow [--N 32] [--tag ..] [--fine 20 10] [--tref 5e-5] [--depth]
+        -> results_cte/tilt/tilt_mc_<set>_N<N>[_depth].md / .npz / .png
+--depth: the gates of the tilted runs are placed at Z_g = z / cos(theta), z the set's gate centres, so that every angle
+is compared at the same depth z in the channel (MC only; the model's gates are at fixed Z_g). After both sets have been
+run in one mode, tilt_mc_lags[_depth].png shows the change of the crossing lags against depth.
 CPU, seconds."""
 import os, math, argparse
 import numpy as np
@@ -45,10 +48,10 @@ def doppler(g, taus, lim=0.8):
 def gates_mc(Z, G, ZZ, half, T, S, W0):
     """g per gate bin from the MC's G (nz, nt; first lag 0), as the transfer model's report: for each gate centre zc
     and lag, G exp(-i w0 (l - 2 zc)) (l = 2 Z, carrier w0 = W0[gate, lag], rad/um) smoothed with the Gaussian of rms
-    S in l times exp(12 (l - l') / T), then the mean over the bin zc +- half (half weight at the edges)."""
+    S in l times exp(12 (l - l') / T), then the mean over the bin zc +- half (each MC gate weighted by its overlap with the bin)."""
     out = np.zeros((len(ZZ), G.shape[-1]), complex)
     for ig, zc in enumerate(ZZ):
-        dzb = np.abs(Z - zc); wt = np.where(dzb < half - 1e-6, 1.0, np.where(dzb < half + 1e-6, 0.5, 0.0)); sel = wt > 0
+        hz = 0.5 * (Z[1] - Z[0]); wt = np.clip(np.minimum(Z + hz, zc + half) - np.maximum(Z - hz, zc - half), 0.0, 2 * hz) / (2 * hz); sel = wt > 0   # overlap of each MC gate with the bin
         dZ = Z[sel][:, None] - Z[None, :]; KZ = wt[sel] @ np.exp(-0.5 * (2 * dZ / S) ** 2 + 12.0 / T * 2 * dZ)       # (nz,)
         y = (KZ[:, None] * G * np.exp(-2j * W0[ig][None, :] * (Z - zc)[:, None])).sum(0)
         out[ig] = y / y[0].real if y[0].real > 0 else np.nan
@@ -76,28 +79,29 @@ if __name__ == '__main__':
     ap.add_argument('--set', default='mid'); ap.add_argument('--N', type=int, default=32); ap.add_argument('--tag', default='')
     ap.add_argument('--fine', nargs=2, type=float, default=[20.0, 10.0], help='S and half bin (um) of the narrow window')
     ap.add_argument('--tref', type=float, default=5e-5); ap.add_argument('--ntau', type=int, default=20, help='number of MC lags used')
-    ap.add_argument('--out', default='results_cte')
+    ap.add_argument('--out', default='results_cte'); ap.add_argument('--depth', action='store_true')
     a = ap.parse_args(); st = SETS[a.set]; T, S = st['T'], st['S']; z0, z1, dzg, HALF = st['gates']; ZZ = np.arange(z0, z1 + 1.0, dzg)
     name = f'{a.set}_N{a.N}' + (f'_{a.tag}' if a.tag else ''); fm = f'{a.out}/tilt/tilt_{name}.npz'
-    mod = np.load(fm) if os.path.exists(fm) else None
+    mod = np.load(fm) if os.path.exists(fm) and not a.depth else None; sfx = '_depth' if a.depth else ''
     out = {'Z': ZZ}; R = {}; profs = ['pois', 'skewexp']; ths = [0.0, 10.0, 20.0]
     for (pr, th), f in MCF.items():
         d = np.load(f if os.path.exists(f) else '../../../' + f, allow_pickle=True); taus = d['taus'][1:a.ntau + 1]; Zmax = float(d['Z'][-1])
-        g, gg, W0, wb, wbg = process(d, ZZ, HALF, T, S, a.ntau); gf, ggf, _, wbf, _ = process(d, ZZ, a.fine[1], T, a.fine[0], a.ntau)
-        gpl = process(d, ZZ, HALF, T, S, a.ntau, iters=0)[0]
-        ok = ZZ + HALF + S <= Zmax + 1e-6                                        # the window (rms S / 2 in Z_g) reaches 2 rms beyond the bin
-        R[pr, th] = dict(g=g, gg=gg, W0=W0, wb=wb, wbg=wbg, gf=gf, ggf=ggf, wbf=wbf, ok=ok, taus=taus, gpl=gpl)
+        Zb = ZZ / math.cos(math.radians(th)) if a.depth else ZZ                  # gate centres along the beam
+        g, gg, W0, wb, wbg = process(d, Zb, HALF, T, S, a.ntau); gf, ggf, _, wbf, _ = process(d, Zb, a.fine[1], T, a.fine[0], a.ntau)
+        gpl = process(d, Zb, HALF, T, S, a.ntau, iters=0)[0]
+        ok = Zb + HALF + S <= Zmax + 1e-6                                        # the window (rms S / 2 in Z_g) reaches 2 rms beyond the bin
+        R[pr, th] = dict(g=g, gg=gg, W0=W0, wb=wb, wbg=wbg, gf=gf, ggf=ggf, wbf=wbf, ok=ok, taus=taus, gpl=gpl, Zb=Zb)
         k = f'{pr}_{th:g}'; out.update({k + '/g': g, k + '/g_groups': gg, k + '/carrier': W0, k + '/doppler': wb, k + '/g_fine': gf, k + '/g_plain': gpl, k + '/ok': ok})
     out['taus'] = taus; jr = int(np.argmin(abs(taus - a.tref))); ng = len(gg)
     cross = lambda t, y: tau_at(np.r_[0.0, t], np.r_[1.0, y], LEV)
     Ltx = [f'# Tilted beam: gated MC processed as the transfer model\'s report (compare_tilt_mc.py, set {a.set})', '',
-           f'Gates Z_g = {ZZ[0]:.0f}-{ZZ[-1]:.0f} um along the beam, bins +-{HALF:g} um, smoothing {S:g} um rms in path length, carrier removed (the MC\'s own). '
+           (f'Gates at depths z = {ZZ[0]:.0f}-{ZZ[-1]:.0f} um in the channel (Z_g = z / cos(theta) along the beam), bins' if a.depth else f'Gates Z_g = {ZZ[0]:.0f}-{ZZ[-1]:.0f} um along the beam, bins') + f' +-{HALF:g} um, smoothing {S:g} um rms in path length, carrier removed (the MC\'s own). '
            f'Narrow window for comparison: bins +-{a.fine[1]:g} um, {a.fine[0]:g} um rms. MC: blood (GK alpha 0.49, 35 /mm), matched backdrop, 1e7 walk pairs per run, '
            f'cap 15 deg; tilted runs to Z_g = 2000 um, the 0 degree runs are the earlier ones to 6000 um. Errors: standard error over {ng} groups of walks. '
            f'Gates whose smoothing window passes the last MC gate are left out.', '']
     for pr in profs:
         Ltx += [f'## {pr}', '', f'|g| at the lag {taus[jr]:.2e} s and the lag at which |g| crosses 0.5; Doppler frequency in rad/s and relative to 2 K0 sin(theta) v(Z_g cos(theta)); crossing lags of |g| at 0.9 / 0.7 / 0.5 '
-                'relative to the 0 degree MC at the same Z_g (%), with the set\'s window and with the narrow one; crossing lags without the carrier removed (plain smoothing) relative to those with it (%).', '',
+                'relative to the 0 degree MC at the same ' + ('depth' if a.depth else 'Z_g') + ' (%), with the set\'s window and with the narrow one; crossing lags without the carrier removed (plain smoothing) relative to those with it (%).', '',
                 '| gate (um) | angle | depth (um) | abs g | lag at 0.5 (us) | Doppler (rad/s) | / single | crossings vs 0 deg (%) | same, narrow window (%) | plain / demodulated (%) |' + (' model - MC abs g (largest over lags) | model / MC crossings 0.9 / 0.7 / 0.5 (%) | model / MC Doppler - 1 (%) |' if mod is not None else ''),
                 '|---|---|---|---|---|---|---|---|---|---|' + ('---|---|---|' if mod is not None else '')]
         r0 = R[pr, 0.0]
@@ -105,7 +109,7 @@ if __name__ == '__main__':
             for th in ths:
                 r = R[pr, th]
                 if not r['ok'][i]: continue
-                thr = math.radians(th); zc = z * math.cos(thr); ag = abs(r['g'][i]); eg = abs(r['gg'][:, i]).std(0, ddof=1) / math.sqrt(ng)
+                thr = math.radians(th); z = float(r['Zb'][i]); zc = z * math.cos(thr); ag = abs(r['g'][i]); eg = abs(r['gg'][:, i]).std(0, ddof=1) / math.sqrt(ng)
                 ws = 2 * K0 * math.sin(thr) * float(vprof(zc, pr)) if zc < DCH else float('nan'); ew = r['wbg'][:, i].std(ddof=1) / math.sqrt(ng)
                 tc = cross(taus, ag); tc0 = cross(taus, abs(r0['g'][i]))
                 tcg = np.array([cross(taus, abs(x[i])) / cross(taus, abs(y[i])) for x, y in zip(r['gg'], r0['gg'])]); etc = 100 * np.nanstd(tcg, 0, ddof=1) / math.sqrt(ng)
@@ -122,8 +126,9 @@ if __name__ == '__main__':
                                  + (f'{100 * (wm / r["wb"][i] - 1):+.2f}' if th else '-') + ' |')
                     else: line += ' - | - | - |'
                 Ltx.append(line)
+                if th: out[f'{pr}_{th:g}/lagratio'] = np.vstack([out.get(f'{pr}_{th:g}/lagratio', np.zeros((0, 4))), np.r_[zc, tc / tc0]])
         Ltx.append('')
-    fo = f'{a.out}/tilt/tilt_mc_{name}'; np.savez(fo + '.npz', **out)
+    fo = f'{a.out}/tilt/tilt_mc_{name}{sfx}'; np.savez(fo + '.npz', **out)
     open(fo + '.md', 'w', encoding='utf-8', newline='\n').write('\n'.join(Ltx) + '\n'); print('\n'.join(Ltx))
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     col = {0.0: '#2a78d6', 10.0: '#e0791f', 20.0: '#1f9d6b'}; gi = [i for i in np.linspace(0, len(ZZ) - 1, 4).round().astype(int) if R['pois', 20.0]['ok'][i]] or [0]
@@ -140,3 +145,17 @@ if __name__ == '__main__':
             if ir == 1: x.set_xlabel('lag (ms)')
             if ic == 0: x.set_ylabel('|g|')
     ax[0, 0].legend(fontsize=7, frameon=False); ax[0, 0].set_ylim(0, 1.02); fig.tight_layout(); fig.savefig(fo + '.png', dpi=140)
+    # change of the crossing lags against depth, both sets
+    fs = [f'{a.out}/tilt/tilt_mc_{x}_N{a.N}' + (f'_{a.tag}' if a.tag else '') + sfx + '.npz' for x in ('shallow', 'mid')]
+    if all(os.path.exists(x) for x in fs):
+        fig, ax = plt.subplots(1, 2, figsize=(9.6, 4.0), sharey=True)
+        for x, pr in zip(ax, profs):
+            for th in ths[1:]:
+                for ils, (jl, ls) in enumerate(((0, '-'), (2, '--'))):
+                    for iff, ff in enumerate(fs):
+                        d = np.load(ff); k = f'{pr}_{th:g}/lagratio'
+                        if k in d.files: x.plot(d[k][:, 0], 100 * (d[k][:, 1 + jl] - 1), ls, lw=1.6, marker='o', ms=3, color=col[th], label=f'{th:g} deg, |g| = {LEV[jl]:g}' if iff == 0 else None)
+                x.axhline(100 * (1 / math.cos(math.radians(th)) - 1), color=col[th], lw=0.8, ls=':')
+            x.axhline(0, color='0.5', lw=0.6); x.set_title(pr, fontsize=10); x.set_xlabel('depth in the channel (um)' if a.depth else 'gate Z_g along the beam (um)'); x.grid(alpha=0.25, lw=0.5)
+        ax[0].set_ylabel('crossing lag, tilted / 0 deg - 1 (%)'); ax[0].legend(fontsize=8, frameon=False, title='gated MC; dotted: 1 / cos(angle) - 1', title_fontsize=8)
+        fig.tight_layout(); fig.savefig(f'{a.out}/tilt/tilt_mc_lags{sfx}.png', dpi=140)

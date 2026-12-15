@@ -69,6 +69,17 @@ finished. Numbers below: Poiseuille / skewexp.
    0 degrees within 1.3 points from 300 um and within 3 points at 100-250 um (Poiseuille); at the 100 um gate of skewexp
    they differ (coarse +8 / +6 / +1 %, narrow +14 / +16 / +17 % at 20 degrees), because the profile is strongly curved
    over the 50 um bin there.
+4. **The same at equal depth in the channel** (`compare_tilt_mc.py --depth`: gates of the tilted runs at Z_g = z / cos(angle);
+   `results_cte/tilt/tilt_mc_<set>_N32_depth.md`, figure `tilt_mc_lags_depth.png`). About half of the change in result 2
+   was the shallower depth of the gate. What remains, crossing lags at 0.9 / 0.5 against 0 degrees: Poiseuille
+   20 degrees +10 / +14 % at 150 um, +5 / +14 % at 300 um, +0.5 / +8 % at 500 um, -1 / +3 % at 750 um, within 1.6 %
+   at 900-1500 um; Poiseuille 10 degrees +3 / +4 % at 150 um, +0.4 / +2.4 % at 500 um, within 0.6 % from 900 um;
+   skewexp 20 degrees +9 / +11 % at 150 um, +3 / +6 % at 300 um, zero near 500 um, then faster than 0 degrees by
+   2-3 % (0.9) and 1-2 % (0.5) at 900-1500 um; skewexp 10 degrees +2 / +2.5 % at 150 um, within 1 % from 300 um. The
+   early part of the curve (level 0.9) returns to the 0 degree curve at a shallower depth than the late part (0.5).
+   The Doppler frequency relative to the single-scattering value is the same at 10 and 20 degrees at equal depth
+   (0.952 / 0.951 at 100 um, 0.901 / 0.901 at 300 um, 0.803 / 0.796 at 500 um, 0.704 / 0.685 at 750 um, Poiseuille).
+   The 100 um gate of skewexp is not reliable in this comparison (curved profile over the 50 um bin, see result 3).
 
 ## Caveats
 
