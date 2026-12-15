@@ -1,0 +1,8 @@
+blood_cap15_tilt10: GK(alpha=0.49, gGK=0.9617; g=0.9600), mus 35.0/mm, bottom matched, profile poly, gate FWHM 4.04 um, 10000000 walk pairs, batch 16384
+  done in 3875 s -> results_mcG12_tilt\mcC_GX_blood_cap15_tilt10.npz; first crossings per walk 602, pairs per walk 1217; rel. error of G(Z,0) at 0.5/1/1.5/2 mm: 0.002 0.002 0.007 0.011
+blood_cap15_tilt20: GK(alpha=0.49, gGK=0.9617; g=0.9600), mus 35.0/mm, bottom matched, profile poly, gate FWHM 4.04 um, 10000000 walk pairs, batch 16384
+  done in 3743 s -> results_mcG12_tilt\mcC_GX_blood_cap15_tilt20.npz; first crossings per walk 596, pairs per walk 1226; rel. error of G(Z,0) at 0.5/1/1.5/2 mm: 0.001 0.005 0.005 0.008
+blood_skewexp_cap15_tilt10: GK(alpha=0.49, gGK=0.9617; g=0.9600), mus 35.0/mm, bottom matched, profile skewexp, gate FWHM 4.04 um, 10000000 walk pairs, batch 16384
+  done in 3744 s -> results_mcG12_tilt\mcC_GX_blood_skewexp_cap15_tilt10.npz; first crossings per walk 602, pairs per walk 1217; rel. error of G(Z,0) at 0.5/1/1.5/2 mm: 0.001 0.003 0.009 0.011
+blood_skewexp_cap15_tilt20: GK(alpha=0.49, gGK=0.9617; g=0.9600), mus 35.0/mm, bottom matched, profile skewexp, gate FWHM 4.04 um, 10000000 walk pairs, batch 16384
+  done in 3718 s -> results_mcG12_tilt\mcC_GX_blood_skewexp_cap15_tilt20.npz; first crossings per walk 596, pairs per walk 1226; rel. error of G(Z,0) at 0.5/1/1.5/2 mm: 0.001 0.003 0.005 0.007
