@@ -400,3 +400,15 @@ Crossing lags, CTE / MC - 1 in %, two -> four directions (one value: unchanged):
   in g there, 0.007-0.011, sits at the last lag (1.0 ms). Four directions were shown converged against eight for lags
   to 0.73 ms only (section above); at 1.0 ms that is not tested, so this tail deficit is not assigned to a cause.
 - Krylov: largest residual 1.8e-4, 1.1 % of the points above 10 times the tolerance, spaces to 56 vectors in both runs.
+
+Queue 12, third of three: PS 5 um at 10 /mm, mid set (gates 900-2300 um, lags to 0.35 ms), `--nalpha 4 --tag a4`
+(`curve_mid_mie5_mu10_N32_a4.md`) against the two-direction run (`curve_mid_mie5_mu10_N32.md`).
+
+- At these lags the number of directions hardly matters, as expected from the 5 /mm test (the effect starts beyond
+  about 0.5 ms): the crossing lags at levels 0.9 to 0.3 agree between two and four directions to 0.02 % at every gate.
+  Level 0.1 moves at 1100 um only (-1.81 -> -1.54 %).
+- With four directions the crossing lags are within 0.44 % of the MC at levels 0.9-0.5 and within 0.72 % at 0.3 at
+  every gate (largest at 900 um); level 0.1 is -1.5 % at 1100 um and within 0.7 % elsewhere.
+- Largest difference in g, 900-2100 um: 0.0013-0.0066 (two directions 0.0006-0.0079), at the last lag.
+- The 2300 um gate keeps its offset of 0.05 in g at the last lag in both runs. That one is the Krylov tolerance of
+  1e-5 (section of 12 Dec; `..._tol8.md`), not the directions.
