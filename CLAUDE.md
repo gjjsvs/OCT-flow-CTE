@@ -82,7 +82,8 @@ test fails at the far wall because of it. `invert_model_c.py --smooth-wide 200` 
 ## Conventions
 - Units: um, us, um/s internally; v_max = 5 mm/s, channel 2 mm, w0 = 30 um, focus 1000 um, lambda 1.31 um, n = 1.326.
 - Media tags: ps1, ps5, ps10 (4 um PS Mie), blood (GK; alpha 0.49 in the gated runs), suffixes _static, _pconst, _zg<..>, _cap<..>.
-- Symbols (keep consistent): G(Z,tau) = <i(t) i*(t+tau)>, g = G/G(0); Z_g = L/(2n) gate depth; z_m turnaround depth;
+- Symbols (keep consistent): G(Z,tau) = <i(t) i*(t+tau)>, g = G/G(0); Z_g = L_opt/(2n) = L/2 gate depth (L geometric
+  path length, L_opt = nL optical); z_m turnaround depth;
   gamma path, e event, l EHF layer, j plane; Omega path Doppler frequency; x_d = -v(Z) tau; p phase function per sr.
 - Errors are reported as median (rms) of v_est - v_true in % of v_max per depth band 0-0.5 / 0.5-1 / 1-1.5 / 1.5-2 mm.
 
