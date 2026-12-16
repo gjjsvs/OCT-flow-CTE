@@ -3,3 +3,8 @@
 15 19:06:37 poly tilt 20 ended (exit 0)
 15 20:09:20 skewexp tilt 10 ended (exit 0)
 15 21:11:27 skewexp tilt 20 ended (exit 0)
+15 23:59:35 tilted MC queue to 2600 um started
+16 01:16:46 poly tilt 10 zg2600 ended (exit 0)
+16 02:33:24 poly tilt 20 zg2600 ended (exit 0)
+16 03:47:46 skewexp tilt 10 zg2600 ended (exit 0)
+16 04:51:03 skewexp tilt 20 zg2600 ended (exit 0)

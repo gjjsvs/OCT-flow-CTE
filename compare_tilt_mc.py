@@ -17,8 +17,9 @@ v(Z_g cos(theta)); lags at which |g| crosses 0.9 / 0.7 / 0.5 relative to the 0 d
 window against the coarse one; and, if the model's report exists (results_cte/tilt/tilt_<set>_N<N>.npz), model
 against MC: crossing lags, Doppler frequency, largest difference of |g|.
 
-    python compare_tilt_mc.py --set mid|shallow [--N 32] [--tag ..] [--fine 20 10] [--tref 5e-5] [--depth]
-        -> results_cte/tilt/tilt_mc_<set>_N<N>[_depth].md / .npz / .png
+    python compare_tilt_mc.py --set mid|shallow [--N 32] [--tag ..] [--fine 20 10] [--tref 5e-5] [--depth] [--zg 2600]
+        -> results_cte/tilt/tilt_mc_<set>_N<N>[_zg2600][_depth].md / .npz / .png
+--zg 2600: the tilted runs with gates to 2600 um along the beam (through the far wall) instead of those to 2000 um.
 --depth: the gates of the tilted runs are placed at Z_g = z / cos(theta), z the set's gate centres, so that every angle
 is compared at the same depth z in the channel (MC only; the model's gates are at fixed Z_g). After both sets have been
 run in one mode, tilt_mc_lags[_depth].png shows the change of the crossing lags against depth.
@@ -79,12 +80,13 @@ if __name__ == '__main__':
     ap.add_argument('--set', default='mid'); ap.add_argument('--N', type=int, default=32); ap.add_argument('--tag', default='')
     ap.add_argument('--fine', nargs=2, type=float, default=[20.0, 10.0], help='S and half bin (um) of the narrow window')
     ap.add_argument('--tref', type=float, default=5e-5); ap.add_argument('--ntau', type=int, default=20, help='number of MC lags used')
-    ap.add_argument('--out', default='results_cte'); ap.add_argument('--depth', action='store_true')
+    ap.add_argument('--out', default='results_cte'); ap.add_argument('--depth', action='store_true'); ap.add_argument('--zg', type=int, default=2000, help='tilted runs with gates to 2000 or 2600 um (files _zg2600; output tag _zg2600)')
     a = ap.parse_args(); st = SETS[a.set]; T, S = st['T'], st['S']; z0, z1, dzg, HALF = st['gates']; ZZ = np.arange(z0, z1 + 1.0, dzg)
     name = f'{a.set}_N{a.N}' + (f'_{a.tag}' if a.tag else ''); fm = f'{a.out}/tilt/tilt_{name}.npz'
-    mod = np.load(fm) if os.path.exists(fm) and not a.depth else None; sfx = '_depth' if a.depth else ''
+    mod = np.load(fm) if os.path.exists(fm) and not a.depth else None; sfx = ('' if a.zg == 2000 else f'_zg{a.zg}') + ('_depth' if a.depth else '')
     out = {'Z': ZZ}; R = {}; profs = ['pois', 'skewexp']; ths = [0.0, 10.0, 20.0]
     for (pr, th), f in MCF.items():
+        if th and a.zg != 2000: f = f.replace('_cap15', f'_zg{a.zg}_cap15')
         d = np.load(f if os.path.exists(f) else '../../../' + f, allow_pickle=True); taus = d['taus'][1:a.ntau + 1]; Zmax = float(d['Z'][-1])
         Zb = ZZ / math.cos(math.radians(th)) if a.depth else ZZ                  # gate centres along the beam
         g, gg, W0, wb, wbg = process(d, Zb, HALF, T, S, a.ntau); gf, ggf, _, wbf, _ = process(d, Zb, a.fine[1], T, a.fine[0], a.ntau)
@@ -97,7 +99,7 @@ if __name__ == '__main__':
     Ltx = [f'# Tilted beam: gated MC processed as the transfer model\'s report (compare_tilt_mc.py, set {a.set})', '',
            (f'Gates at depths z = {ZZ[0]:.0f}-{ZZ[-1]:.0f} um in the channel (Z_g = z / cos(theta) along the beam), bins' if a.depth else f'Gates Z_g = {ZZ[0]:.0f}-{ZZ[-1]:.0f} um along the beam, bins') + f' +-{HALF:g} um, smoothing {S:g} um rms in path length, carrier removed (the MC\'s own). '
            f'Narrow window for comparison: bins +-{a.fine[1]:g} um, {a.fine[0]:g} um rms. MC: blood (GK alpha 0.49, 35 /mm), matched backdrop, 1e7 walk pairs per run, '
-           f'cap 15 deg; tilted runs to Z_g = 2000 um, the 0 degree runs are the earlier ones to 6000 um. Errors: standard error over {ng} groups of walks. '
+           f'cap 15 deg; tilted runs to Z_g = {a.zg} um, the 0 degree runs are the earlier ones to 6000 um. Errors: standard error over {ng} groups of walks. '
            f'Gates whose smoothing window passes the last MC gate are left out.', '']
     for pr in profs:
         Ltx += [f'## {pr}', '', f'|g| at the lag {taus[jr]:.2e} s and the lag at which |g| crosses 0.5; Doppler frequency in rad/s and relative to 2 K0 sin(theta) v(Z_g cos(theta)); crossing lags of |g| at 0.9 / 0.7 / 0.5 '

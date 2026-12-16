@@ -81,6 +81,29 @@ finished. Numbers below: Poiseuille / skewexp.
    (0.952 / 0.951 at 100 um, 0.901 / 0.901 at 300 um, 0.803 / 0.796 at 500 um, 0.704 / 0.685 at 750 um, Poiseuille).
    The 100 um gate of skewexp is not reliable in this comparison (curved profile over the 50 um bin, see result 3).
 
+## Runs to 2600 um along the beam (16 Dec 2026)
+
+The four cases again with `--zgmax 2600` (files `mcC_GX_blood[_skewexp]_zg2600_cap15_tilt<angle>.npz`; 4621, 4589, 4453 and
+3789 s, beside 11 CPU processes), so that the gates reach through the far wall (2031 um along the beam at 10 degrees,
+2128 um at 20 degrees). The other file name changes the random stream, so these are independent of the runs above.
+
+- **The two sets agree.** Processed alike (`compare_tilt_mc.py --zg 2600`, tables `results_cte/tilt/tilt_mc_<set>_N32_zg2600[_depth].md`),
+  at the gates both cover: |g| differs by at most 0.0024 at any gate and lag, the crossing lags by at most 0.36 %
+  (0.26 % for the shallow gates), the Doppler frequency by at most 0.2 %. Rms of the difference of |g| over its
+  standard error (8 groups each): 0.9-1.4, except Poiseuille 10 degrees at the shallow gates, 2.0 (the errors there
+  are 1e-5 to 1e-4; I have not looked further).
+- **Deep gates at equal depth** (crossing lags at 0.9 / 0.7 / 0.5 against 0 degrees, errors 0.1-0.3): the tilted curves
+  are slightly faster down to and below the wall. Poiseuille 20 degrees -1.5 / -0.3 / +1.7 % at 900 um,
+  -1.6 / -1.1 / -0.2 % at 1500 um, -2.0 / -1.7 / -1.2 % at 1900 um, -2.6 / -2.3 / -1.7 % at 2100 um; Poiseuille
+  10 degrees within 0.8 % throughout; skewexp 20 degrees -2.4 to -3.1 % (0.9) and -1.2 to -2.2 % (0.5) from 900 to
+  2100 um; skewexp 10 degrees -0.5 to -0.8 %. A path to a given depth is 1 / cos(angle) longer (1.5 and 6.4 %).
+- **At equal Z_g** the tilted and 0 degree curves of the gates at 1500-2300 um agree within 1 % (Poiseuille) and within
+  1.7 % (skewexp, level 0.5 at 20 degrees).
+- **Doppler frequency below the wall**: it keeps its value (Poiseuille 10 degrees 6.9, 6.8, 6.7, 6.6 krad/s at
+  Z_g = 1700, 1900, 2100, 2300 um; skewexp 8.8, 8.8, 8.7, 8.7 krad/s), where the single-scattering value is zero.
+
+The first caveat below (gates to 2000 um only) applies to the first set of runs, not to these.
+
 ## Caveats
 
 - Gates to 2000 um along the beam only (see Geometry); in the mid set the gates at 900-1500 um are clean, the one at
