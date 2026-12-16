@@ -349,3 +349,28 @@ lags to 0.73 ms at 5 mm/s (v tau to 3.6 um); eight are not needed. The remainder
 (15-20 times the MC scatter of the crossing) is therefore not the directions, not the wavenumber grid and not the
 Krylov tolerance (nor the ordinates, checked earlier); left are the Bromwich integral (untested at long lags) and the MC.
 It is present already at level 0.9 (-0.6, -0.7 %), so it is in part a deficit of the rate and not only of the tail.
+
+### PS shallow sets with four directions (16 Dec 2026)
+
+Queue 12, first of three: PS 5 um at 5 /mm, shallow set, lags to 1.05 ms, `--nalpha 4 --tag a4 --nmax 64`
+(`curve_shallow_mie5_mu5_N32_a4.md`; 16.7 h on 11 processes, part of it beside the tilted MC on the GPU) against the
+same run with two directions (`..._t13.md`). Crossing lags, CTE / MC - 1 in %, two -> four directions:
+
+| gate (um) | 0.9 | 0.7 | 0.5 | max abs diff of g |
+|---|---|---|---|---|
+| 150 | +0.42 -> +0.45 | not reached | | 0.0011 -> 0.0012 |
+| 300 | -0.52 -> -0.48 | -1.57 -> -0.04 | | 0.0059 -> 0.0008 |
+| 400 | -0.86 -> -0.84 | -2.59 -> -0.52 | | 0.0148 -> 0.0018 |
+| 500 | -1.10 -> -1.09 | -3.13 -> -0.86 | | 0.0212 -> 0.0025 |
+| 600 | -1.00 -> -1.00 | -2.55 -> -1.20 | -6.82 -> -1.13 | 0.0253 -> 0.0039 |
+| 650 | -1.03 -> -1.03 | -2.50 -> -1.34 | -7.40 -> -1.32 | 0.0260 -> 0.0050 |
+| 700 | -0.81 -> -0.81 | -1.95 -> -1.29 | -7.41 -> -1.21 | 0.0256 -> 0.0056 |
+| 750 | -0.71 -> -0.71 | -1.37 -> -1.03 | -6.32 -> -1.10 | 0.0247 -> 0.0058 |
+
+- The deficit of 6-7 % at level 0.5 was the direction quadrature here too; with four directions it is 1.1-1.3 %.
+- What remains is the same at the three levels, -0.7 to -1.3 % at 450-750 um (MC scatter of the crossing 0.1-0.2 %):
+  a deficit of the rate, as at 1100-1300 um in the mid set, not of the tail. Largest difference in g 0.006.
+- Level 0.9 does not change (0.04 at most), as expected: two directions suffice at short lags.
+- The Krylov spaces are at their limit of 64 vectors at most wavenumbers in both runs (largest residual 3.6e-4,
+  2.1 % of the points above 10 times the tolerance); the two runs share this, so it does not enter the difference,
+  but its effect on the remainder is not tested.
