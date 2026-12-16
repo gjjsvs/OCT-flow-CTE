@@ -374,3 +374,29 @@ same run with two directions (`..._t13.md`). Crossing lags, CTE / MC - 1 in %, t
 - The Krylov spaces are at their limit of 64 vectors at most wavenumbers in both runs (largest residual 3.6e-4,
   2.1 % of the points above 10 times the tolerance); the two runs share this, so it does not enter the difference,
   but its effect on the remainder is not tested.
+
+Queue 12, second of three: PS 5 um at 10 /mm, shallow set, same lags, `--nalpha 4 --tag a4 --nmax 56`
+(`curve_shallow_mie5_mu10_N32_a4.md`) against the two-direction run with the same Krylov limit (`..._v56.md`).
+Crossing lags, CTE / MC - 1 in %, two -> four directions (one value: unchanged):
+
+| gate (um) | 0.7 | 0.5 | 0.3 | 0.1 | max abs diff of g |
+|---|---|---|---|---|---|
+| 200 | -0.47 -> -0.29 | not reached | | | 0.0024 -> 0.0010 |
+| 300 | -0.82 -> -0.75 | -2.23 -> -0.65 | not reached | | 0.0134 -> 0.0027 |
+| 400 | -0.58 -> -0.56 | -1.49 -> -0.87 | -6.02 -> -0.69 | not reached | 0.0267 -> 0.0029 |
+| 500 | -0.24 -> -0.23 | -0.40 -> -0.34 | -3.33 -> -0.64 | not reached | 0.0269 -> 0.0020 |
+| 600 | -0.27 | -0.36 -> -0.35 | -1.13 -> -0.87 | -14.97 -> -3.66 | 0.0258 -> 0.0074 |
+| 650 | -0.22 | -0.32 -> -0.31 | -0.85 -> -0.70 | -11.74 -> -3.65 | 0.0267 -> 0.0105 |
+| 700 | -0.31 | -0.45 -> -0.44 | -0.98 -> -0.91 | -7.74 -> -3.37 | 0.0237 -> 0.0109 |
+| 750 | -0.24 | -0.30 | -0.49 -> -0.47 | -5.02 -> -1.81 | 0.0202 -> 0.0097 |
+
+- Level 0.9 is unchanged at every gate (+0.30 at 100 um, -0.08 to -0.52 % from 150 um).
+- With four directions the crossing lags at levels 0.9 to 0.3 are within 0.9 % of the MC at every gate (MC scatter
+  of the 0.5 crossing 0.04-0.15 %). The two-direction deficits of 1.5-6 % at levels 0.5 and 0.3 were the direction
+  quadrature, as at 5 /mm.
+- What remains at those levels is -0.2 to -0.9 %, largest at 250-450 um; at 5 /mm it was -0.7 to -1.3 % at
+  450-750 um. The largest difference in g up to 550 um is 0.004.
+- Level 0.1 is reached at 600-750 um only: -1.8 to -3.7 % (two directions: -5 to -15 %), and the largest difference
+  in g there, 0.007-0.011, sits at the last lag (1.0 ms). Four directions were shown converged against eight for lags
+  to 0.73 ms only (section above); at 1.0 ms that is not tested, so this tail deficit is not assigned to a cause.
+- Krylov: largest residual 1.8e-4, 1.1 % of the points above 10 times the tolerance, spaces to 56 vectors in both runs.
